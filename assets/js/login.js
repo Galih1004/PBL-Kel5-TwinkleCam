@@ -1,24 +1,25 @@
-/* [REVISI CEPAT] Validasi form: fungsi validate/submit | Google: fungsi initGoogle() + verifyCredential() | Client ID: assets/js/config.js | Verifikasi server: api/google-verify.js */
-/* TWINKLE CAM — Login / Sign Up (demo front-end) + Lanjutkan dengan Google */
 const $ = (id) => document.getElementById(id);
 let mode = "login";
 
-/* Tujuan setelah login: ?next=<kunci halaman>, hanya halaman yang terdaftar */
 const next = new URLSearchParams(location.search).get("next");
 const destination = next && TC.hasPage(next) ? TC.link(next) : TC.link("home");
 
-/* ---------- Email: wajib, dinormalkan, divalidasi ---------- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const normalizeEmail = (v) => String(v || "").trim().toLowerCase();
 const validEmail = (v) => v.length <= 254 && EMAIL_RE.test(v);
 
-/* Menyimpan sesi. HANYA data minimum (nama, email, foto profil, penyedia). Tidak ada password dan tidak ada token Google yang disimpan. */
-function saveSession({ name, email, picture = "", provider }) {
-    TC.store.set("twinkle_user", { name: String(name).slice(0, 80), email, picture, provider });
+function saveSession({ id_pengguna = null, name, email, picture = "", provider, token = "" }) {
+    TC.store.set("twinkle_user", {
+        id_pengguna,
+        name: String(name).slice(0, 80),
+        email,
+        picture,
+        provider,
+        token,
+    });
     location.href = destination;
 }
 
-/* ---------- Tab Login | Sign Up ---------- */
 document.querySelectorAll(".tab").forEach((tab) =>
     tab.addEventListener("click", () => {
         mode = tab.dataset.mode;
@@ -28,12 +29,11 @@ document.querySelectorAll(".tab").forEach((tab) =>
         $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
         $("formError").textContent = "";
         $("googleError").textContent = "";
-        renderGoogleButton(); // teks tombol Google ikut berubah (Masuk / Daftar)
+        renderGoogleButton();
     }),
 );
 
-/* ---------- Form email + password ---------- */
-$("authForm").addEventListener("submit", (e) => {
+$("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("name").value.trim(),
         email = normalizeEmail($("email").value),
@@ -47,26 +47,43 @@ $("authForm").addEventListener("submit", (e) => {
     $("formError").textContent = error;
     if (error) return;
 
-    saveSession({ name: name || email.split("@")[0], email, provider: "email" });
+    const btn = $("submitBtn");
+    btn.disabled = true;
+    try {
+        const res = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: mode, name, email, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            $("formError").textContent = data.error || "Login gagal.";
+            btn.disabled = false;
+            return;
+        }
+        saveSession({
+            id_pengguna: data.user.id_pengguna,
+            name: data.user.nama,
+            email: data.user.email,
+            picture: data.user.url_foto || "",
+            provider: data.user.provider,
+            token: data.token,
+        });
+    } catch {
+        $("formError").textContent = "Server tidak merespons. Pastikan dijalankan lewat npx vercel dev.";
+        btn.disabled = false;
+    }
 });
 
-/* =========================================================
-   LOGIN DENGAN GOOGLE (Google Identity Services)
-   Alur: tombol Google -> Google mengirim ID token (JWT) ke handleCredential()
-         -> verifyCredential(): coba server (/api/google-verify), jika API tidak ada pakai pemeriksaan di browser
-         -> email WAJIB ada dan terverifikasi -> saveSession().
-   ========================================================= */
 const GOOGLE_ID = (window.TC_CONFIG && window.TC_CONFIG.googleClientId) || "";
 let gsiReady = false;
 
-/* Membaca payload JWT (tanpa memeriksa tanda tangan: hanya untuk cadangan di browser) */
 function decodeJwt(token) {
     const part = String(token).split(".")[1] || "";
     const bin = atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="));
     return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
 }
 
-/* Memeriksa isi token: aud, iss, exp, dan email terverifikasi. Melempar Error berisi pesan ramah jika gagal. */
 function checkClaims(t) {
     const issOk = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
     if (t.aud !== GOOGLE_ID || !issOk || !(Number(t.exp) * 1000 > Date.now())) throw new Error("Login Google tidak valid atau kedaluwarsa. Coba lagi.");
@@ -76,7 +93,6 @@ function checkClaims(t) {
     return { name: t.name || email.split("@")[0], email, picture: typeof t.picture === "string" && t.picture.startsWith("https://") ? t.picture : "" };
 }
 
-/* Verifikasi token. Utama: server (tanda tangan Google dicek di sana). Cadangan: pemeriksaan klaim di browser. */
 async function verifyCredential(credential) {
     try {
         const r = await fetch("/api/google-verify", {
@@ -89,17 +105,21 @@ async function verifyCredential(credential) {
             const u = await r.json();
             const email = normalizeEmail(u.email);
             if (!validEmail(email)) throw new Error("Akun Google ini tidak punya email. Email wajib untuk membuat akun.");
-            return { name: u.name || email.split("@")[0], email, picture: u.picture || "" };
+            return {
+                id_pengguna: u.id_pengguna || null,
+                name: u.name || email.split("@")[0],
+                email,
+                picture: u.picture || "",
+                token: u.token || "",
+            };
         }
         if (r.status === 401 || r.status === 403) throw new Error("Login Google ditolak server. Coba lagi.");
-        /* 404/5xx: API belum dipasang (hosting statis) -> pakai cadangan */
     } catch (e) {
         if (e instanceof Error && /^(Login|Akun)/.test(e.message)) throw e;
     }
     return checkClaims(decodeJwt(credential));
 }
 
-/* Callback dari Google */
 async function handleCredential(response) {
     const box = $("googleError");
     box.textContent = "";
@@ -111,7 +131,6 @@ async function handleCredential(response) {
     }
 }
 
-/* Menampilkan tombol Google. Tanpa Client ID: tombol cadangan yang menjelaskan cara mengaktifkan. */
 function renderGoogleButton() {
     const holder = $("googleBtn");
     holder.innerHTML = "";
@@ -138,7 +157,6 @@ function renderGoogleButton() {
     holder.appendChild(b);
 }
 
-/* Memuat skrip Google hanya jika Client ID sudah diisi */
 function initGoogle() {
     renderGoogleButton();
     if (!GOOGLE_ID) return;

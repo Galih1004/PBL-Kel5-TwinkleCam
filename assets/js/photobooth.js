@@ -685,38 +685,24 @@ async function saveAlbum(){
     await jobP;
     const pb=await new Promise(r=>cv.toBlob(r,'image/png')),t=document.createElement('canvas');
     t.width=200;t.height=Math.round(200*cv.height/cv.width);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
-    await TCDB.add(TC.auth.albumKey(),pb,gifBlob,t.toDataURL('image/jpeg',.7),LAY[LK()].name,null,null);
-    b.textContent='Tersimpan';toast('Tersimpan di Riwayat Album');
-  }catch(e){b.disabled=false;toast('Gagal menyimpan. Penyimpanan browser mungkin penuh atau diblokir.')}
-}
-$('#btnAlbum').onclick=saveAlbum;
-/* [FITUR] FOTO CONTOH (tombol "Foto contoh") — gambar di assets/images/selfiecontoh1-4.jpg */
-const SMP=[1,2,3,4].map(n=>{const i=new Image();i.src=TC.asset('images/selfiecontoh'+n+'.jpg');return i});
-$('#btnSample').onclick=async()=>{try{await Promise.all(SMP.map(i=>i.decode()))}catch(e){}
-  for(let i=0;i<cnt();i++){const s=SMP[i%4];S.photos[i]=grab(s,s.naturalWidth,s.naturalHeight,false,W*K,H*K);S.clips[i]=null}buildSlots();toast('Foto contoh dipakai')};
-
-/* ---------- galeri template, statistik, tema ---------- */
-function buildGallery(){
-  if(typeof TPL==='undefined')return;
-  const g=$('#gal');
-  TPL.forEach(t=>{const b=document.createElement('button');b.className='gcard';b.innerHTML='<img alt="" loading="lazy"><b></b><small></small>';
-    b.querySelector('img').src=t.src;b.querySelector('b').textContent=t.name;b.querySelector('small').textContent=t.slots.length+' foto';
-    b.onclick=()=>{const k='t_'+t.id;if(LAY[k].n!==cnt()){S.photos=[];S.clips=[]}S.lay=k;S.zoom=1.3;S.grow=1;tplImg(t);location.hash='#/setup'};g.appendChild(b)});
-  $('#stT').textContent=TPL.length;
-}
-
-if(document.fonts)CAPF.forEach(f=>document.fonts.load(f.w+' 24px "'+f.n+'"').then(()=>{if(document.body.dataset.view==='edit')render()}).catch(()=>{}));
-if(location.protocol==='file:')$('#fileNote').hidden=false;
-/* ---------- Kirim ke HP: QR + transfer langsung antar perangkat (WebRTC lewat PeerJS) ---------- */
-const PEER_OPTS=window.PEER_OPTS||{},CHUNK=64*1024;
-let qPeer=null;
-const setQ=(t,bad)=>{const e=$('#qrStat');e.textContent=t;e.classList.toggle('bad',!!bad)};
-function closePeer(){if(qPeer){try{qPeer.destroy()}catch(e){}qPeer=null}}
-function qrDraw(text,cv2=$('#qrCanvas')){
-  const qr=qrcode(0,'M');qr.addData(text);qr.make();
-  const n=qr.getModuleCount(),q=4,s=Math.max(3,Math.floor(560/(n+q*2)));cv2.width=cv2.height=s*(n+q*2);
-  const g=cv2.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv2.width,cv2.height);g.fillStyle='#1c1740';
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect((c+q)*s,(r+q)*s,s,s);
+    const f=FR[S.fr];
+    const kodeLayout=(!S.custom&&f&&f.ti)?({1:'p1',2:'s2',3:'s3',4:'s4'}[f.n]||'s4'):S.lay;
+    const kodeTemplate=(!S.custom&&f)?f.id:null;
+    const meta={
+      durasi_timer:S.timer,
+      mode:roomOn()?'bersama':'solo',
+      caption:S.cap,
+      kode_layout:kodeLayout,
+      nama_filter:(FI[S.fi]&&FI[S.fi].name)||'Asli',
+      kode_template:kodeTemplate,
+      warna_kustom:S.custom,
+      gaya_huruf:(CAPF[S.capF]&&CAPF[S.capF].n)||'Bricolage Grotesque',
+      mode_cermin:S.mirror?1:0,
+      stiker_bebas:S.free
+    };
+    await TCDB.add(TC.auth.albumKey(),pb,gifBlob,t.toDataURL('image/jpeg',.7),LAY[LK()].name,null,null,Date.now(),meta);
+    b.textContent='Tersimpan';toast('Tersimpan di Riwayat Album & Database');
+  }catch(e){b.disabled=false;toast(e.message||'Gagal menyimpan ke database.')}
 }
 async function collectFiles(){
   const out=[];
