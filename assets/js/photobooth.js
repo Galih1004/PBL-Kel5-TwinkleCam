@@ -1,21 +1,4 @@
-/* =====================================================================
-   TWINKLE CAM — photobooth.js  (SEMUA logika halaman Photobooth)
-   Diadaptasi dari twinkle_cam.zip; login & batas unduh dari rev5.
-   PETA BAGIAN (cari teks "[BAGIAN]" untuk melompat):
-    1. DATA        : LAY (tata letak), FR (bingkai), FI (filter), ST (set stiker), POSE (ide pose)
-    2. GAMBAR      : back() latar bingkai, card() foto, caption(), paint()/render() menggambar hasil
-    3. STATE & BATAS UNDUH : const S (pilihan pengguna), gate() batas guest
-    4. LANGKAH 1   : buildLays()  - pilih tata letak + timer
-    5. LANGKAH 2   : buildTemplates() - pilih template/bingkai
-    6. LANGKAH 3   : shoot()/auto() - kamera, hitung mundur, ambil foto; startCam()
-    7. LANGKAH 4   : buildTabs()/buildOpts() - hias (filter, set stiker, tempel, teks)
-    8. LANGKAH 5   : showResult(), makeGif() (live photo), tombol unduh/bagikan/album
-    9. ROUTER      : route() mengatur langkah mana yang tampil (hash URL)
-   10. KIRIM KE HP : openQR(), serve(), startReceive() (QR + PeerJS)
-   Cara revisi cepat: lihat PANDUAN-REVISI.md di folder utama.
-   ===================================================================== */
-/* TWINKLE CAM rev6 — Alur photobooth: Pilih > Jepret > Hias > Simpan.
-   Mesin kanvas, GIF, video, dan QR diadaptasi dari twinkle_cam.zip; login/limit unduh dari rev5. */
+
 const $=s=>document.querySelector(s);
 /* [BAGIAN 1: DATA] Ukuran dasar (piksel): W,H = ukuran satu foto, P = tepi bingkai, G = jarak antar foto, F = tinggi area teks bawah, M = jumlah frame klip video */
 /* [KUALITAS] K = skala ketajaman hasil. K=2 -> foto diambil 960x720 dan strip dirender 2x lebih besar (ubah ke 1 untuk mode ringan, 3 untuk lebih tajam tapi berat) */

@@ -1,19 +1,13 @@
-/* [REVISI CEPAT] Menu/halaman: const PAGES + navLinks | Template (warna & jumlah foto): TC.TEMPLATES | Login/tema/toast/modal: fungsi bernama sama di bawah | Nama kunci localStorage: twinkle_* */
-/* =========================================================
-   TWINKLE CAM — Komponen bersama (header, footer, auth, modal)
-   Dipakai semua halaman. Setiap <body> menandai kedalamannya
-   lewat data-root: "" untuk index.html, "../" untuk akun/ & menu/.
-   ========================================================= */
 (() => {
     const ROOT = document.body.dataset.root || "";
 
     /* ---------- Peta halaman: satu tempat untuk semua tautan ---------- */
     const PAGES = {
-        home: "index.html",
-        booth: "menu/photobooth.html",
-        album: "menu/album.html",
-        templates: "menu/templates.html",
-        login: "akun/login.html",
+        home: "index.php",
+        booth: "menu/photobooth.php",
+        album: "menu/album.php",
+        templates: "menu/templates.php",
+        login: "akun/login.php",
     };
     const GATED = new Set(["album"]); // halaman yang wajib login
     const hasPage = (key) => Object.prototype.hasOwnProperty.call(PAGES, key);
@@ -63,23 +57,51 @@
         },
     };
 
-    /* ---------- Auth (front-end/demo) ----------
-       Semua pengecekan login lewat objek ini. Saat backend siap,
-       cukup ganti isi user()/logout() dengan sesi dari server.      */
+    /* ---------- Auth (sinkron dengan session PHP & token JWT) ---------- */
     const auth = {
-        user: () => store.get("twinkle_user", null),
+        user: () => {
+            const local = store.get("twinkle_user", null);
+            const phpUser = window.TC_PHP_USER || null;
+            if (local && local.email) {
+                if (!local.token) {
+                    try {
+                        const tok = localStorage.getItem("twinkle_token");
+                        if (tok) local.token = tok;
+                    } catch {}
+                }
+                return local;
+            }
+            if (phpUser && phpUser.email) {
+                let tok = "";
+                try {
+                    tok = localStorage.getItem("twinkle_token") || "";
+                } catch {}
+                return { ...phpUser, token: tok };
+            }
+            return null;
+        },
+        login(u) {
+            store.set("twinkle_user", u);
+            if (u && u.token) {
+                try {
+                    localStorage.setItem("twinkle_token", u.token);
+                } catch {}
+            }
+        },
         isLoggedIn: () => auth.user() !== null,
         albumKey: () => `twinkle_albums_${auth.user()?.email ?? "guest"}`,
         logout() {
             try {
                 localStorage.removeItem("twinkle_user");
+                localStorage.removeItem("twinkle_token");
             } catch {}
+            window.location.href = ROOT + "akun/logout.php";
         },
     };
 
     /* ---------- Toast ---------- */
     function toast(message) {
-        document.querySelectorAll(".toast").forEach((t) => t.remove()); // satu notifikasi sekali tampil
+        document.querySelectorAll(".toast").forEach((t) => t.remove());
         const el = document.createElement("div");
         el.className = "toast";
         el.textContent = message;
@@ -118,7 +140,7 @@
         });
 
         dlg.addEventListener("click", (e) => {
-            if (e.target === dlg) dlg.close(); // klik area gelap
+            if (e.target === dlg) dlg.close();
         });
         dlg.addEventListener("close", () => dlg.remove());
         document.body.append(dlg);
@@ -156,21 +178,24 @@
     };
 
     /* ---------- Header ---------- */
-    const currentFile = location.pathname.split("/").pop() || "index.html";
+    const currentFile = location.pathname.split("/").pop() || "index.php";
     const user = auth.user();
     const gate = (key) => (GATED.has(key) ? ` data-requires-login="${key}"` : "");
 
     const navLinks = [
-        /* rev14: menu "Photobooth" dihapus dari header; masuk lewat tombol "Mulai foto" */
         ["home", "Beranda"],
         ["album", "Riwayat Album"],
         ["templates", "Templates"],
     ]
         .map(([key, label]) => {
-            const active = PAGES[key].split("/").pop() === currentFile;
+            const targetFile = PAGES[key].split("/").pop();
+            const active =
+                targetFile === currentFile || targetFile.replace(".php", "") === currentFile;
             return `<a href="${link(key)}" class="nav__link${active ? " is-active" : ""}"${gate(key)}>${label}</a>`;
         })
         .join("");
+
+    const isBooth = currentFile === "photobooth.php" || currentFile === "photobooth";
 
     document.getElementById("site-header").innerHTML = `
         <a href="${link("home")}" class="brand" aria-label="Twinkle Cam, ke Beranda">
@@ -183,7 +208,7 @@
                 <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                 <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
             </button>
-            ${currentFile === "photobooth.html" ? "" : `<a href="${link("booth")}" class="btn btn--cta btn--sm header__cta">Mulai foto</a>`}
+            ${isBooth ? "" : `<a href="${link("booth")}" class="btn btn--cta btn--sm header__cta">Mulai foto</a>`}
             ${
                 user
                     ? '<button class="btn btn--outline" id="logout" type="button"></button>'
@@ -197,7 +222,6 @@
         logoutBtn.textContent = `Keluar · ${user.name}`;
         logoutBtn.addEventListener("click", () => {
             auth.logout();
-            location.href = link("home");
         });
     }
 
@@ -243,8 +267,7 @@
     if ("serviceWorker" in navigator && isSecureContext)
         addEventListener("load", () => navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {}));
 
-    /* ---------- Fitur khusus login: kunci tautan untuk guest ----------
-       Tambahkan data-requires-login="<kunci halaman>" ke elemen apa pun. */
+    /* ---------- Fitur khusus login: kunci tautan untuk guest ---------- */
     const LOCK_ICON =
         '<svg class="lock-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 

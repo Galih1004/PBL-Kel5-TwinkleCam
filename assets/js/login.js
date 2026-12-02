@@ -1,173 +1,183 @@
-const $ = (id) => document.getElementById(id);
-let mode = "login";
+(() => {
+    const tabs = document.querySelectorAll(".tab[data-mode]");
+    const form = document.getElementById("authForm");
+    const nameField = document.getElementById("nameField");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const passInput = document.getElementById("password");
+    const formError = document.getElementById("formError");
+    const submitBtn = document.getElementById("submitBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const googleError = document.getElementById("googleError");
 
-const next = new URLSearchParams(location.search).get("next");
-const destination = next && TC.hasPage(next) ? TC.link(next) : TC.link("home");
+    let mode = "login";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const normalizeEmail = (v) => String(v || "").trim().toLowerCase();
-const validEmail = (v) => v.length <= 254 && EMAIL_RE.test(v);
+    function getRedirectTarget() {
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get("next");
+        if (next === "album") return "../menu/album.php";
+        if (next === "photobooth") return "../menu/photobooth.php";
+        return "../index.php";
+    }
 
-function saveSession({ id_pengguna = null, name, email, picture = "", provider, token = "" }) {
-    TC.store.set("twinkle_user", {
-        id_pengguna,
-        name: String(name).slice(0, 80),
-        email,
-        picture,
-        provider,
-        token,
-    });
-    location.href = destination;
-}
+    function saveSessionAndRedirect(data) {
+        const userObj = {
+            id_pengguna: data.id_pengguna,
+            name: data.name,
+            email: data.email,
+            picture: data.picture || "",
+            token: data.token || "",
+        };
+        try {
+            localStorage.setItem("twinkle_user", JSON.stringify(userObj));
+            if (data.token) {
+                localStorage.setItem("twinkle_token", data.token);
+            }
+            if (window.TC && TC.auth && typeof TC.auth.login === "function") {
+                TC.auth.login(userObj);
+            }
+        } catch {}
+        window.location.href = getRedirectTarget();
+    }
 
-document.querySelectorAll(".tab").forEach((tab) =>
-    tab.addEventListener("click", () => {
-        mode = tab.dataset.mode;
-        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t === tab));
-        $("nameField").hidden = mode !== "signup";
-        $("submitBtn").textContent = mode === "signup" ? "Buat akun" : "Login";
-        $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
-        $("formError").textContent = "";
-        $("googleError").textContent = "";
-        renderGoogleButton();
-    }),
-);
+    // 1. Ganti Tab Login / Sign Up
+    tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            mode = tab.dataset.mode === "signup" ? "signup" : "login";
+            tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
 
-$("authForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = $("name").value.trim(),
-        email = normalizeEmail($("email").value),
-        pass = $("password").value;
-
-    let error = "";
-    if (mode === "signup" && !name) error = "Isi nama dulu ya.";
-    else if (!email) error = "Email wajib diisi.";
-    else if (!validEmail(email)) error = "Format email belum benar.";
-    else if (pass.length < 6) error = "Password minimal 6 karakter.";
-    $("formError").textContent = error;
-    if (error) return;
-
-    const btn = $("submitBtn");
-    btn.disabled = true;
-    try {
-        const res = await fetch("/api/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: mode, name, email, password: pass }),
+            if (nameField) nameField.hidden = mode !== "signup";
+            if (passInput) {
+                passInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
+            }
+            if (submitBtn) {
+                submitBtn.textContent = mode === "signup" ? "Sign Up" : "Login";
+            }
+            if (formError) formError.textContent = "";
         });
-        const data = await res.json();
-        if (!res.ok) {
-            $("formError").textContent = data.error || "Login gagal.";
-            btn.disabled = false;
+    });
+
+    // 2. Submit Form Email (Login & Sign Up ke PostgreSQL)
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (formError) formError.textContent = "";
+
+            const name = nameInput ? nameInput.value.trim() : "";
+            const email = emailInput ? emailInput.value.trim() : "";
+            const password = passInput ? passInput.value : "";
+
+            if (mode === "signup" && name.length < 2) {
+                if (formError) formError.textContent = "Nama minimal 2 karakter.";
+                return;
+            }
+            if (!email || !email.includes("@")) {
+                if (formError) formError.textContent = "Masukkan alamat email yang valid.";
+                return;
+            }
+            if (password.length < 6) {
+                if (formError) formError.textContent = "Password minimal 6 karakter.";
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Memproses...";
+            }
+
+            try {
+                const res = await fetch("/api/auth", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: mode, name, email, password }),
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    if (formError) formError.textContent = data.error || "Gagal memproses akun.";
+                    return;
+                }
+
+                saveSessionAndRedirect(data);
+            } catch {
+                if (formError) formError.textContent = "Tidak dapat terhubung ke server PHP.";
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = mode === "signup" ? "Sign Up" : "Login";
+                }
+            }
+        });
+    }
+
+    // 3. Login dengan Google (Google Identity Services -> /api/google-verify)
+    async function handleGoogleCallback(response) {
+        if (googleError) googleError.textContent = "";
+        if (!response || !response.credential) {
+            if (googleError) googleError.textContent = "Token Google tidak diterima.";
             return;
         }
-        saveSession({
-            id_pengguna: data.user.id_pengguna,
-            name: data.user.nama,
-            email: data.user.email,
-            picture: data.user.url_foto || "",
-            provider: data.user.provider,
-            token: data.token,
-        });
-    } catch {
-        $("formError").textContent = "Server tidak merespons. Pastikan dijalankan lewat npx vercel dev.";
-        btn.disabled = false;
-    }
-});
 
-const GOOGLE_ID = (window.TC_CONFIG && window.TC_CONFIG.googleClientId) || "";
-let gsiReady = false;
+        try {
+            const res = await fetch("/api/google-verify", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ credential: response.credential }),
+            });
+            const data = await res.json();
 
-function decodeJwt(token) {
-    const part = String(token).split(".")[1] || "";
-    const bin = atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="));
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-}
+            if (!res.ok) {
+                if (googleError) googleError.textContent = data.error || "Login Google gagal diverifikasi.";
+                return;
+            }
 
-function checkClaims(t) {
-    const issOk = t.iss === "accounts.google.com" || t.iss === "https://accounts.google.com";
-    if (t.aud !== GOOGLE_ID || !issOk || !(Number(t.exp) * 1000 > Date.now())) throw new Error("Login Google tidak valid atau kedaluwarsa. Coba lagi.");
-    const email = normalizeEmail(t.email);
-    if (!email || !validEmail(email)) throw new Error("Akun Google ini tidak punya email. Email wajib untuk membuat akun.");
-    if (t.email_verified !== true && t.email_verified !== "true") throw new Error("Email akun Google belum terverifikasi.");
-    return { name: t.name || email.split("@")[0], email, picture: typeof t.picture === "string" && t.picture.startsWith("https://") ? t.picture : "" };
-}
-
-async function verifyCredential(credential) {
-    try {
-        const r = await fetch("/api/google-verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ credential }),
-        });
-        if (r.ok) {
-            const u = await r.json();
-            const email = normalizeEmail(u.email);
-            if (!validEmail(email)) throw new Error("Akun Google ini tidak punya email. Email wajib untuk membuat akun.");
-            return {
-                id_pengguna: u.id_pengguna || null,
-                name: u.name || email.split("@")[0],
-                email,
-                picture: u.picture || "",
-                token: u.token || "",
-            };
+            saveSessionAndRedirect(data);
+        } catch {
+            if (googleError) googleError.textContent = "Gagal menghubungi server saat login Google.";
         }
-        if (r.status === 401 || r.status === 403) throw new Error("Login Google ditolak server. Coba lagi.");
-    } catch (e) {
-        if (e instanceof Error && /^(Login|Akun)/.test(e.message)) throw e;
     }
-    return checkClaims(decodeJwt(credential));
-}
 
-async function handleCredential(response) {
-    const box = $("googleError");
-    box.textContent = "";
-    try {
-        const user = await verifyCredential(response.credential);
-        saveSession({ ...user, provider: "google" });
-    } catch (e) {
-        box.textContent = e.message || "Login Google gagal. Coba lagi.";
+    function initGoogleSignIn() {
+        if (!googleBtn) return;
+        const clientId = window.TC_CONFIG && window.TC_CONFIG.googleClientId;
+
+        if (!clientId || clientId.includes("TEMPEL_CLIENT_ID")) {
+            if (googleError) {
+                googleError.textContent = "GOOGLE_CLIENT_ID belum diisi di assets/js/config.js.";
+            }
+            return;
+        }
+
+        const renderBtn = () => {
+            if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+            window.google.accounts.id.initialize({
+                client_id: clientId,
+                callback: handleGoogleCallback,
+            });
+            window.google.accounts.id.renderButton(googleBtn, {
+                theme: "outline",
+                size: "large",
+                width: Math.min(googleBtn.offsetWidth || 320, 360),
+                text: "continue_with",
+            });
+        };
+
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+            renderBtn();
+        } else {
+            const script = document.createElement("script");
+            script.src = "https://accounts.google.com/gsi/client";
+            script.async = true;
+            script.defer = true;
+            script.onload = renderBtn;
+            script.onerror = () => {
+                if (googleError) googleError.textContent = "Gagal memuat layanan Google Sign-In.";
+            };
+            document.head.appendChild(script);
+        }
     }
-}
 
-function renderGoogleButton() {
-    const holder = $("googleBtn");
-    holder.innerHTML = "";
-    if (gsiReady && window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.renderButton(holder, {
-            theme: "filled_black",
-            size: "large",
-            shape: "pill",
-            width: Math.min(holder.parentElement.clientWidth || 320, 400),
-            text: mode === "signup" ? "signup_with" : "signin_with",
-            logo_alignment: "left",
-        });
-        return;
-    }
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn btn--outline btn--block btn--google";
-    b.textContent = mode === "signup" ? "Daftar dengan Google" : "Lanjutkan dengan Google";
-    b.addEventListener("click", () => {
-        $("googleError").textContent = GOOGLE_ID
-            ? "Layanan Google belum termuat. Cek koneksi internet lalu muat ulang halaman."
-            : "Login Google belum diaktifkan: isi googleClientId di assets/js/config.js (lihat PANDUAN-REVISI.md).";
-    });
-    holder.appendChild(b);
-}
-
-function initGoogle() {
-    renderGoogleButton();
-    if (!GOOGLE_ID) return;
-    const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.async = true;
-    s.onload = () => {
-        google.accounts.id.initialize({ client_id: GOOGLE_ID, callback: handleCredential, auto_select: false, cancel_on_tap_outside: true });
-        gsiReady = true;
-        renderGoogleButton();
-    };
-    document.head.appendChild(s);
-}
-initGoogle();
+    initGoogleSignIn();
+})();

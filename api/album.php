@@ -36,13 +36,31 @@ if ($method === 'GET') {
          ORDER BY s.id_sesi DESC"
     );
     $stmt->execute(['id' => $idPengguna]);
-    echo json_encode(['items' => $stmt->fetchAll()]);
+    $rows = $stmt->fetchAll();
+
+    $result = array_map(function ($r) {
+        $rawTime = $r['created_at'] ?? ($r['waktu_sesi'] ?? null);
+        $tsMs    = $rawTime ? (strtotime($rawTime) * 1000) : (time() * 1000);
+        return [
+            'id'      => $r['id_sesi'],
+            'photo'   => $r['url_foto'],
+            'gif'     => $r['url_gif'],
+            'thumb'   => $r['url_foto'],
+            'lay'     => $r['layout'] ?? 'strip',
+            'layout'  => $r['layout'] ?? 'strip',
+            'filter'  => $r['filter'] ?? 'normal',
+            'caption' => $r['caption'] ?? '',
+            't'       => $tsMs,
+        ];
+    }, $rows);
+
+    echo json_encode($result);
     exit;
 }
 
 if ($method === 'POST') {
     $input   = json_decode(file_get_contents('php://input'), true) ?? [];
-    $layout  = $input['layout'] ?? 'strip';
+    $layout  = $input['layout'] ?? ($input['lay'] ?? 'strip');
     $filter  = $input['filter'] ?? 'normal';
     $caption = $input['caption'] ?? '';
     $fotoUrl = simpanBase64File($input['photoData'] ?? ($input['image'] ?? null), 'foto', 'png');
@@ -89,7 +107,13 @@ if ($method === 'POST') {
         }
 
         $pdo->commit();
-        echo json_encode(['ok' => true, 'id_sesi' => $idSesi, 'url_foto' => $fotoUrl, 'url_gif' => $gifUrl]);
+        echo json_encode([
+            'ok'       => true,
+            'id'       => $idSesi,
+            'id_sesi'  => $idSesi,
+            'url_foto' => $fotoUrl,
+            'url_gif'  => $gifUrl,
+        ]);
     } catch (Throwable $e) {
         $pdo->rollBack();
         http_response_code(500);

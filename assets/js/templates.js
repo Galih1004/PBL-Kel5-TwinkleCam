@@ -1,9 +1,3 @@
-/* [REVISI CEPAT] Kartu katalog dibuat di fungsi cardImg() / cardPlain() di bawah. Ukuran chip: const SIZES. */
-/* TWINKLE CAM — Halaman Templates (rev14)
-   Filter ukuran: Semua | 1x1 | 2x1 | 3x1 | 4x1 | 2x2 | 3x2 | 4x2 
-   - 2x1 / 3x1 / 4x1 : template GAMBAR (assets/js/template-images.js)
-   - 1x1 / 2x2 / 3x2 / 4x2    : bingkai POLOS (frames-data.js + 5 template favorit di layout.js)
-   "Semua" = seluruh template gambar. */
 const IMG = window.TIMG || [];
 /* Bingkai polos = 5 template favorit (layout.js) + bingkai warna/pola (frames-data.js) */
 const PLAIN = [
@@ -28,13 +22,13 @@ const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));
 const countFor = (k) => (GRID[k] ? PLAIN.length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
 
-/* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.html?template=ti-<id> */
+/* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.php?template=ti-<id> */
 const cardImg = (t) => `<article class="tpl">
         <div class="tpl__img"><img src="${TC.asset("images/template/" + t.ov)}" alt="Template ${t.name}" loading="lazy" style="aspect-ratio:${t.w}/${t.h}"></div>
         <h3 class="tpl__name">${t.name} <small>${t.n} foto</small></h3>
-        <a class="btn btn--outline btn--block" href="photobooth.html?template=ti-${t.id}">Pakai template</a></article>`;
+        <a class="btn btn--outline btn--block" href="photobooth.php?template=ti-${t.id}">Pakai template</a></article>`;
 
-/* Kartu bingkai polos: kotak bernomor mengikuti ukuran. Tombol Pakai -> photobooth.html?template=<id>&grid=<kunci tata letak> */
+/* Kartu bingkai polos: kotak bernomor mengikuti ukuran. Tombol Pakai -> photobooth.php?template=<id>&grid=<kunci tata letak> */
 function cardPlain(f, size) {
     const g = GRID[size];
     const boxes = Array.from({ length: g.n }, (_, i) => `<span class="tpl__ph" aria-hidden="true">${i + 1}</span>`).join("");
@@ -42,7 +36,7 @@ function cardPlain(f, size) {
     return `<article class="tpl">
         <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:3px solid ${f.fg}">${boxes}<span class="tpl__brand">Twinkle Cam</span></div>
         <h3 class="tpl__name">${f.name} <small>${size.replace("x", "×")} · ${g.n} foto</small></h3>
-        <a class="btn btn--outline btn--block" href="photobooth.html?template=${f.id}&grid=${g.lay}">Pakai template</a></article>`;
+        <a class="btn btn--outline btn--block" href="photobooth.php?template=${f.id}&grid=${g.lay}">Pakai template</a></article>`;
 }
 
 const grid = document.getElementById("tiGrid");
