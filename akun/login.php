@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (isset($_SESSION['user'])) {
+    header('Location: ../index.php');
+    exit;
+}
+?>
 <!doctype html>
 <html lang="id">
     <head>
@@ -26,9 +33,8 @@
     <body data-root="../">
         <header class="header" id="site-header"></header>
 
-        <!-- ISI: kartu login/sign up (tab Login | Sign Up). Logika: assets/js/login.js (demo di browser, tanpa server). -->
-        
-<main class="page auth">
+        <!-- ISI: kartu login/sign up (tab Login | Sign Up). Logika: assets/js/login.js -->
+        <main class="page auth">
             <div class="auth__card">
                 <div class="tabs" role="tablist">
                     <button class="tab is-active" role="tab" data-mode="login" type="button">Login</button>
@@ -41,8 +47,7 @@
                 </div>
                 <div class="auth__or" aria-hidden="true"><span>atau pakai email</span></div>
                 <!-- FORM: kolom nama hanya tampil saat mode Sign Up -->
-                
-<form id="authForm" novalidate>
+                <form id="authForm" novalidate>
                     <label class="field" id="nameField" hidden
                         >Nama
                         <input type="text" id="name" autocomplete="name" placeholder="Nama panggilanmu" />
@@ -70,7 +75,7 @@
                     <p class="form-error" id="formError" role="alert"></p>
                     <button class="btn btn--cta btn--block" type="submit" id="submitBtn">Login</button>
                 </form>
-                <p class="note">Email wajib diisi dan hanya dipakai untuk akunmu. Versi demo: data akun disimpan di browser ini, tanpa password dan tanpa token Google.</p>
+                <p class="note">Email wajib diisi dan hanya dipakai untuk akunmu.</p>
             </div>
         </main>
         <footer class="footer" id="site-footer"></footer>

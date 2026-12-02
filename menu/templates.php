@@ -1,3 +1,7 @@
+<?php
+session_start();
+$user = $_SESSION['user'] ?? null;
+?>
 <!doctype html>
 <html lang="id">
     <head>
@@ -21,6 +25,7 @@
             } catch {
                 document.documentElement.dataset.theme = "dark";
             }
+            window.TC_PHP_USER = <?= json_encode($user, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         </script>
     </head>
     <body data-root="../">
@@ -28,7 +33,7 @@
 
         <!-- ISI: katalog template. Semua kartu dibuat assets/js/templates.js.
              Data: template-images.js (template gambar, strip 2x1/3x1/4x1, semua landscape) dan frames-data.js (bingkai polos untuk 1x1, 2x2, 3x2, 4x2).
-             Tombol "Pakai template" membuka photobooth.html?template=ID (&grid=KUNCI untuk bingkai polos) -->
+             Tombol "Pakai template" membuka photobooth.php?template=ID (&grid=KUNCI untuk bingkai polos) -->
         <main class="page">
             <h1 class="page__title">Templates</h1>
             <p class="page__lead">

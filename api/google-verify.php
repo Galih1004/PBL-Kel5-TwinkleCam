@@ -1,0 +1,67 @@
+<?php
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+require_once dirname(__DIR__) . '/config/db.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['error' => 'Gunakan POST']);
+    exit;
+}
+
+$clientId   = getenv('GOOGLE_CLIENT_ID');
+$input      = json_decode(file_get_contents('php://input'), true) ?? [];
+$credential = $input['credential'] ?? '';
+
+if (!$clientId || !$credential) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Client ID atau token Google tidak valid']);
+    exit;
+}
+
+$verifyJson = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($credential));
+if ($verifyJson === false) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Token ditolak Google']);
+    exit;
+}
+
+$t = json_decode($verifyJson, true);
+if (($t['aud'] ?? '') !== $clientId || ($t['email_verified'] ?? '') !== 'true') {
+    http_response_code(401);
+    echo json_encode(['error' => 'Token Google tidak sesuai aplikasi ini']);
+    exit;
+}
+
+$email   = strtolower($t['email']);
+$nama    = substr($t['name'] ?? explode('@', $email)[0], 0, 80);
+$picture = (isset($t['picture']) && str_starts_with($t['picture'], 'https://')) ? $t['picture'] : null;
+
+$stmt = $pdo->prepare(
+    "INSERT INTO pengguna (nama, email, url_foto, provider)
+     VALUES (:nama, :email, :foto, 'google')
+     ON CONFLICT (email) DO UPDATE
+       SET nama = EXCLUDED.nama,
+           url_foto = COALESCE(EXCLUDED.url_foto, pengguna.url_foto)
+     RETURNING id_pengguna, nama, email, url_foto"
+);
+$stmt->execute(['nama' => $nama, 'email' => $email, 'foto' => $picture]);
+$user = $stmt->fetch();
+
+$secret = getenv('JWT_SECRET') ?: 'twinklecam_secret_key_2026';
+$token  = createJwt(['id_pengguna' => $user['id_pengguna'], 'email' => $user['email']], $secret);
+
+$_SESSION['user'] = [
+    'id_pengguna' => $user['id_pengguna'],
+    'name'        => $user['nama'],
+    'email'       => $user['email'],
+    'picture'     => $user['url_foto'] ?? '',
+];
+
+echo json_encode([
+    'id_pengguna' => $user['id_pengguna'],
+    'name'        => $user['nama'],
+    'email'       => $user['email'],
+    'picture'     => $user['url_foto'] ?? '',
+    'token'       => $token,
+]);
