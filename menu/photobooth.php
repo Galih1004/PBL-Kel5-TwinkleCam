@@ -116,7 +116,7 @@ $user =$_SESSION['user'] ?? null;
                     <div class="card side">
                         <div class="between"><h2>Foto kamu</h2><span class="muted" id="prog">0/0</span></div>
                         <div class="bar2"><i id="barI"></i></div>
-                        <!-- PRATINJAU TEMPLATE LANGSUNG: foto muncul di template setiap selesai diambil. Tombol ↻ per foto dibuat renderLive() di photobooth.js -->
+                        // PRATINJAU TEMPLATE LANGSUNG: foto muncul di template setiap selesai diambil. Tombol ↻ per foto dibuat renderLive() di photobooth.js 
                         <div class="live"><div class="livewrap"><canvas id="liveCv" aria-label="Pratinjau hasil di template"></canvas><div id="liveBtns"></div></div></div>
                         <p class="muted tiny roomnote" id="roomNote" hidden></p>
                         <div class="between"><h3>Timer</h3><div class="seg"><button data-timer="3">3 detik</button><button data-timer="5">5 detik</button></div></div>
@@ -127,8 +127,7 @@ $user =$_SESSION['user'] ?? null;
     <div class="actions"><button class="btn btn--outline" data-go="template">← Template</button><button class="btn btn--cta" id="btnNext" data-go="edit" disabled>Lanjut hias →</button></div>
   </section>
 
-  <!-- ===== LANGKAH 4: HIAS =====
-                 Kiri: pratinjau hasil (canvas #strip). Kanan: tab (#tabs) + pilihan (#opts). Tab didefinisikan di const TABS, isinya di buildOpts(). -->
+  // ===== LANGKAH 4: HIAS =====
   
 <section id="v-edit" class="view" hidden>
     <div class="stage"><canvas id="strip" aria-label="Pratinjau hasil"></canvas></div>
@@ -140,8 +139,8 @@ $user =$_SESSION['user'] ?? null;
     </div>
   </section>
 
-  <!-- ===== LANGKAH 5: SIMPAN =====
-                 Hasil: Foto PNG (#out, ukuran #size) dan Live photo animasi (#gifBox). Tombol unduh dibatasi gate() (batas guest). Simpan album butuh login. -->
+  // ===== LANGKAH 5: SIMPAN =====
+                 Hasil: Foto PNG (#out, ukuran #size) dan Live photo animasi (#gifBox). 
   
 <section id="v-result" class="view" hidden>
     <div class="pagehead"><h1>Hasil kamu siap! </h1><p>Unduh sesukamu, simpan ke album, atau bagikan ke teman.</p></div>
@@ -156,8 +155,8 @@ $user =$_SESSION['user'] ?? null;
     <div class="actions center"><button class="btn btn--cta btn--sm" id="btnQR">Kirim ke HP (QR)</button><button class="btn btn--outline btn--sm" data-go="edit">← Edit lagi</button><button class="btn btn--outline btn--sm" id="btnAlbum">Simpan ke album</button><button class="btn btn--outline btn--sm" data-go="album">Lihat album</button><button class="btn btn--cta btn--sm" id="btnNew">Foto baru </button></div>
   </section>
 
-  <!-- ===== HALAMAN TEMAN (dibuka dari QR "Undang teman" di HP): kamera HP dipakai untuk foto giliran teman.
-                 Logika: startJoin() di photobooth.js. Host mengirim aba-aba "shoot", HP menghitung mundur lalu mengirim fotonya balik (PeerJS). ===== -->
+  // ===== HALAMAN TEMAN (dibuka dari QR "Undang teman" di HP): kamera HP dipakai untuk foto giliran teman.
+                 Logika: startJoin() di photobooth.js. Host mengirim aba-aba "shoot"
   <section id="v-join" class="view" hidden>
     <div class="pagehead"><h1>Foto bareng</h1><p id="joinStat" class="qrstat">Menghubungkan…</p></div>
     <div class="card join">
@@ -170,9 +169,9 @@ $user =$_SESSION['user'] ?? null;
       <p class="muted" id="joinTurn">Tunggu giliranmu. Foto diambil bergantian dengan temanmu.</p>
       <div class="actions center"><button class="btn btn--outline btn--sm" id="btnJoinRetry" type="button" hidden>Coba aktifkan kamera lagi</button><button class="btn btn--outline" id="btnJoinLeave" type="button">Keluar dari room</button></div>
     </div>
-  </section>
+  </section>`
 
-  <!-- ===== HALAMAN PENERIMA (dibuka dari QR di HP): menerima foto/video/GIF langsung dari perangkat lain (PeerJS) ===== -->
+  // ===== HALAMAN PENERIMA (dibuka dari QR di HP): menerima foto/video/GIF langsung dari perangkat lain =====
   
 <section id="v-terima" class="view" hidden>
     <div class="pagehead"><h1>Terima foto</h1><p id="recvStat" class="qrstat">Menghubungkan…</p></div>
@@ -185,9 +184,9 @@ $user =$_SESSION['user'] ?? null;
   
         </main>
         <footer class="footer" id="site-footer"></footer>
-        <!-- POP-UP KIRIM KE HP: QR + tautan. Logika: openQR() dan serve() di photobooth.js (pustaka vendor/qrcode.js, peerjs.min.js) -->
+        // POP-UP KIRIM KE HP: QR + tautan. Logika: openQR() dan serve() di photobooth.js (pustaka vendor/qrcode.js, peerjs.min.js) 
         
-<!-- POP-UP UNDANG TEMAN: QR + tautan room foto bersama (PeerJS). Logika: openRoom() di photobooth.js -->
+// POP-UP UNDANG TEMAN: QR + tautan room foto bersama (PeerJS). Logika: openRoom() di photobooth.js 
 <div id="roomModal" class="sheet" role="dialog" aria-modal="true" aria-label="Undang teman">
   <div class="card qr">
     <h2>Undang teman</h2>
@@ -212,7 +211,7 @@ $user =$_SESSION['user'] ?? null;
   </div>
 </div>
 
-        <!-- SCRIPT: layout.js (header/login/tema) -> tutorial.js (pengunjung baru) -> vendor (QR & transfer HP) -> albumdb.js (penyimpanan album) -> photobooth.js (SEMUA logika photobooth) -->
+        // SCRIPT: layout.js (header/login/tema) -> tutorial.js (pengunjung baru) -> vendor (QR & transfer HP) -> albumdb.js (penyimpanan album) -> photobooth.js (SEMUA logika photobooth) 
         
 <script src="../assets/js/layout.js"></script>
         <script src="../assets/js/template-images.js"></script>
