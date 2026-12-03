@@ -285,7 +285,7 @@ function buildLays(){
 function setTimer(v){S.timer=v;{const t=$('#camTimer');if(t)t.textContent='Timer '+v+' dtk'}document.querySelectorAll('[data-timer]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.timer===v)))}
 document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>setTimer(+b.dataset.timer));
 
-function setupTab(t){$('#lays').hidden=t;$('#tpls').hidden=!t;$('#tabLay').setAttribute('aria-pressed',String(!t));$('#tabTpl').setAttribute('aria-pressed',String(t))}
+function setupTab(t){$('#lays').hidden=t;$('#tpls').hidden=!t;$('#tabLay')?.setAttribute('aria-pressed',String(!t));$('#tabTpl')?.setAttribute('aria-pressed',String(t))}
 
 
 /* ---------- halaman 2: template (bingkai) setelah memilih tata letak ---------- */
@@ -572,7 +572,7 @@ function route(){
   if(prevV==='join'&&v!=='join')stopJoin();
   if(prevV==='result'&&v!=='result'){gifTk++;$('#qrModal').classList.remove('on');closePeer()}
   if(prevV==='terima'&&v!=='terima')closePeer();
-  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  VIEWS.forEach(x=>{const el=$('#v-'+x);if(el)el.hidden=x!==v});
   document.body.dataset.view=v;
   const at=VIEWS.indexOf(v);
   document.querySelectorAll('#steps li').forEach((li,i)=>li.className=i===at?'on':i<at?'past':'');
@@ -686,6 +686,23 @@ async function saveAlbum(){
     await TCDB.add(TC.auth.albumKey(),pb,gifBlob,t.toDataURL('image/jpeg',.7),LAY[LK()].name,null,null,Date.now(),meta);
     b.textContent='Tersimpan';toast('Tersimpan di Riwayat Album & Database');
   }catch(e){b.disabled=false;toast(e.message||'Gagal menyimpan ke database.')}
+}
+$('#btnAlbum').onclick=saveAlbum;
+/* [FITUR] FOTO CONTOH (tombol "Foto contoh") — gambar di assets/images/selfiecontoh1-4.jpg */
+const SMP=[1,2,3,4].map(n=>{const i=new Image();i.src=TC.asset('images/selfiecontoh'+n+'.jpg');return i});
+$('#btnSample').onclick=async()=>{try{await Promise.all(SMP.map(i=>i.decode()))}catch(e){}
+  for(let i=0;i<cnt();i++){const s=SMP[i%4];S.photos[i]=grab(s,s.naturalWidth,s.naturalHeight,false,W*K,H*K);S.clips[i]=null}buildSlots();toast('Foto contoh dipakai')};
+if(location.protocol==='file:')$('#fileNote').hidden=false;
+/* ---------- Kirim ke HP: QR + transfer langsung antar perangkat (WebRTC lewat PeerJS) ---------- */
+const PEER_OPTS=window.PEER_OPTS||{},CHUNK=64*1024;
+let qPeer=null;
+const setQ=(t,bad)=>{const e=$('#qrStat');e.textContent=t;e.classList.toggle('bad',!!bad)};
+function closePeer(){if(qPeer){try{qPeer.destroy()}catch(e){}qPeer=null}}
+function qrDraw(text,cv2=$('#qrCanvas')){
+  const qr=qrcode(0,'M');qr.addData(text);qr.make();
+  const n=qr.getModuleCount(),q=4,s=Math.max(3,Math.floor(560/(n+q*2)));cv2.width=cv2.height=s*(n+q*2);
+  const g=cv2.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv2.width,cv2.height);g.fillStyle='#1c1740';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))g.fillRect((c+q)*s,(r+q)*s,s,s);
 }
 async function collectFiles(){
   const out=[];

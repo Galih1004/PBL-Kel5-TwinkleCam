@@ -15,8 +15,8 @@
     function getRedirectTarget() {
         const params = new URLSearchParams(window.location.search);
         const next = params.get("next");
-        if (next === "album") return "../menu/album.php";
-        if (next === "photobooth") return "../menu/photobooth.php";
+        if (next === "album") return "../menu/menu.php";
+        if (next === "photobooth" || next === "booth") return "../menu/photobooth.php";
         return "../index.php";
     }
 
@@ -86,7 +86,7 @@
             }
 
             try {
-                const res = await fetch("/api/auth", {
+                const res = await fetch(TC.api("auth"), {
                     method: "POST",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/json" },
@@ -120,7 +120,7 @@
         }
 
         try {
-            const res = await fetch("/api/google-verify", {
+            const res = await fetch(TC.api("google-verify"), {
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json" },

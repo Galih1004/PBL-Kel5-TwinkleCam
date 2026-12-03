@@ -31,7 +31,12 @@ $user =$_SESSION['user'] ?? null;
     </head>
     <body data-root="../" data-view="setup">
         <!-- HEADER: diisi otomatis oleh assets/js/layout.js -->
-        <header class="header" id="site-header"></header>
+        <header class="header" id="site-header">
+            <!-- Cadangan statis: diganti otomatis oleh layout.js. Tampil hanya jika JavaScript gagal. -->
+            <a href="../index.php" class="brand"><span class="brand__name">Twinkle Cam</span></a>
+            <nav class="nav" style="position:static;visibility:visible;opacity:1;translate:none;flex-direction:row;padding:0;background:none;border:0"><a class="nav__link" href="../index.php">Beranda</a><a class="nav__link" href="../menu/menu.php">Riwayat Album</a><a class="nav__link" href="../menu/templates.php">Templates</a><a class="nav__link" href="../menu/photobooth.php">Photobooth</a></nav>
+        </header>
+        <noscript><p style="padding:1rem;text-align:center;color:#fff">Twinkle Cam membutuhkan JavaScript. Aktifkan JavaScript di browser-mu.</p></noscript>
 
         <!-- ======= ALUR PHOTOBOOTH: 5 langkah dalam satu halaman =======
              Perpindahan langkah lewat hash URL (#/setup, #/template, #/shoot, #/edit, #/result, #/terima/ID).
@@ -114,4 +119,108 @@ $user =$_SESSION['user'] ?? null;
                         <!-- PRATINJAU TEMPLATE LANGSUNG: foto muncul di template setiap selesai diambil. Tombol ↻ per foto dibuat renderLive() di photobooth.js -->
                         <div class="live"><div class="livewrap"><canvas id="liveCv" aria-label="Pratinjau hasil di template"></canvas><div id="liveBtns"></div></div></div>
                         <p class="muted tiny roomnote" id="roomNote" hidden></p>
-                        <div class="between"><h3>Timer</h3><div class="seg"><button data-timer="3">3 detik
+                        <div class="between"><h3>Timer</h3><div class="seg"><button data-timer="3">3 detik</button><button data-timer="5">5 detik</button></div></div>
+        <button class="btn btn--cta" id="btnAuto" disabled>Mulai jepret</button>
+        <button class="btn btn--outline btn--sm btn--block" id="btnReset" type="button">Ulang semua foto</button>
+      </div>
+    </div>
+    <div class="actions"><button class="btn btn--outline" data-go="template">← Template</button><button class="btn btn--cta" id="btnNext" data-go="edit" disabled>Lanjut hias →</button></div>
+  </section>
+
+  <!-- ===== LANGKAH 4: HIAS =====
+                 Kiri: pratinjau hasil (canvas #strip). Kanan: tab (#tabs) + pilihan (#opts). Tab didefinisikan di const TABS, isinya di buildOpts(). -->
+  
+<section id="v-edit" class="view" hidden>
+    <div class="stage"><canvas id="strip" aria-label="Pratinjau hasil"></canvas></div>
+    <div class="panel card">
+      <div class="row" style="margin:0 0 .8rem"><button class="btn btn--outline btn--sm" data-go="template" type="button">Ganti template</button></div>
+      <div class="chips" id="tabs"></div>
+      <div class="opts" id="opts"></div>
+      <div class="actions in"><button class="btn btn--outline btn--sm" data-go="shoot">← Foto</button><button class="btn btn--cta" data-go="result">Simpan hasil →</button></div>
+    </div>
+  </section>
+
+  <!-- ===== LANGKAH 5: SIMPAN =====
+                 Hasil: Foto PNG (#out, ukuran #size) dan Live photo animasi (#gifBox). Tombol unduh dibatasi gate() (batas guest). Simpan album butuh login. -->
+  
+<section id="v-result" class="view" hidden>
+    <div class="pagehead"><h1>Hasil kamu siap! </h1><p>Unduh sesukamu, simpan ke album, atau bagikan ke teman.</p></div>
+    <div class="results">
+      <figure class="card"><figcaption>Foto</figcaption><div class="gifbox"><img id="out" alt="Hasil foto"></div>
+        <label class="size">Ukuran unduhan <select id="size"><option value="0">Asli, paling tajam (untuk layar)</option><option value="600x1800">Strip 2×6 inci (600×1800)</option><option value="1200x1800">Kartu 4R / 4×6 inci (1200×1800)</option><option value="900x1200">Kartu 3×4 inci (900×1200)</option></select></label>
+        <div class="row"><button class="btn btn--cta btn--sm" id="btnSave">Unduh PNG</button><button class="btn btn--outline btn--sm" id="btnShare">Bagikan</button></div></figure>
+      <figure class="card"><figcaption>Live photo</figcaption><div class="gifbox" id="gifBox"></div>
+        <div class="row"><button class="btn btn--cta btn--sm" id="btnGif" disabled>Unduh live photo</button></div></figure>
+    </div>
+    <p class="hint2 limit" id="limitHint"></p>
+    <div class="actions center"><button class="btn btn--cta btn--sm" id="btnQR">Kirim ke HP (QR)</button><button class="btn btn--outline btn--sm" data-go="edit">← Edit lagi</button><button class="btn btn--outline btn--sm" id="btnAlbum">Simpan ke album</button><button class="btn btn--outline btn--sm" data-go="album">Lihat album</button><button class="btn btn--cta btn--sm" id="btnNew">Foto baru </button></div>
+  </section>
+
+  <!-- ===== HALAMAN TEMAN (dibuka dari QR "Undang teman" di HP): kamera HP dipakai untuk foto giliran teman.
+                 Logika: startJoin() di photobooth.js. Host mengirim aba-aba "shoot", HP menghitung mundur lalu mengirim fotonya balik (PeerJS). ===== -->
+  <section id="v-join" class="view" hidden>
+    <div class="pagehead"><h1>Foto bareng</h1><p id="joinStat" class="qrstat">Menghubungkan…</p></div>
+    <div class="card join">
+      <div class="cam" id="jcam">
+        <video id="jvideo" autoplay playsinline muted></video>
+        <div id="jhint"><strong>Menyalakan kamera…</strong><span>Izinkan akses kamera saat browser meminta.</span></div>
+        <div id="jcount" aria-live="assertive"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/></svg><b id="jcountNum"></b></div>
+        <div id="jflash"></div>
+      </div>
+      <p class="muted" id="joinTurn">Tunggu giliranmu. Foto diambil bergantian dengan temanmu.</p>
+      <div class="actions center"><button class="btn btn--outline btn--sm" id="btnJoinRetry" type="button" hidden>Coba aktifkan kamera lagi</button><button class="btn btn--outline" id="btnJoinLeave" type="button">Keluar dari room</button></div>
+    </div>
+  </section>
+
+  <!-- ===== HALAMAN PENERIMA (dibuka dari QR di HP): menerima foto/video/GIF langsung dari perangkat lain (PeerJS) ===== -->
+  
+<section id="v-terima" class="view" hidden>
+    <div class="pagehead"><h1>Terima foto</h1><p id="recvStat" class="qrstat">Menghubungkan…</p></div>
+    <div class="bar2"><i id="recvBar"></i></div>
+    <div class="results" id="recvItems" style="margin-top:16px"></div>
+    <p class="hint2">Di iPhone: kalau tombol Simpan tidak langsung menyimpan, tekan lama gambarnya lalu pilih "Simpan ke Foto".</p>
+    <div class="actions"><button class="btn btn--outline" data-go="home">Ke beranda</button><button class="btn btn--cta" data-go="setup">Foto sendiri </button></div>
+  </section>
+
+  
+        </main>
+        <footer class="footer" id="site-footer"></footer>
+        <!-- POP-UP KIRIM KE HP: QR + tautan. Logika: openQR() dan serve() di photobooth.js (pustaka vendor/qrcode.js, peerjs.min.js) -->
+        
+<!-- POP-UP UNDANG TEMAN: QR + tautan room foto bersama (PeerJS). Logika: openRoom() di photobooth.js -->
+<div id="roomModal" class="sheet" role="dialog" aria-modal="true" aria-label="Undang teman">
+  <div class="card qr">
+    <h2>Undang teman</h2>
+    <p class="muted">Minta temanmu memindai QR ini dari HP, atau kirim link-nya. Foto diambil <b>bergantian</b>: kamu, lalu temanmu, dan seterusnya.</p>
+    <canvas id="roomCanvas" width="280" height="280" aria-label="Kode QR undangan"></canvas>
+    <p class="qrstat" id="roomStat">Menyiapkan…</p>
+    <div class="row"><input type="text" id="roomLink" readonly aria-label="Link undangan"><button class="btn btn--outline btn--sm" id="roomCopy" type="button">Salin link</button></div>
+    <p class="tiny muted">Jangan tutup halaman ini selama foto bersama. Foto tidak diunggah ke server; PeerJS hanya mempertemukan dua perangkat.</p>
+    <div class="row" style="justify-content:center"><button class="btn btn--outline btn--sm" id="roomEnd" type="button">Akhiri room</button><button class="btn btn--cta btn--sm" id="roomClose" type="button">Tutup</button></div>
+  </div>
+</div>
+
+<div id="qrModal" class="sheet" role="dialog" aria-modal="true" aria-label="Kirim ke HP">
+  <div class="card qr">
+    <h2>Kirim ke HP</h2>
+    <p class="muted">Pindai QR dengan kamera HP untuk menyimpan foto dan live photo. File dikirim langsung antar perangkat.</p>
+    <canvas id="qrCanvas" width="280" height="280" aria-label="Kode QR"></canvas>
+    <p class="qrstat" id="qrStat">Menyiapkan…</p>
+    <div class="row"><input type="text" id="qrLink" readonly aria-label="Link"><button class="sm" id="qrCopy">Salin link</button></div>
+    <p class="tiny muted">Jangan tutup halaman ini sebelum unduhan di HP selesai. Foto tidak diunggah ke server. Layanan PeerJS hanya mempertemukan dua perangkat.</p>
+    <button class="sm" id="qrClose">Tutup</button>
+  </div>
+</div>
+
+        <!-- SCRIPT: layout.js (header/login/tema) -> tutorial.js (pengunjung baru) -> vendor (QR & transfer HP) -> albumdb.js (penyimpanan album) -> photobooth.js (SEMUA logika photobooth) -->
+        
+<script src="../assets/js/layout.js"></script>
+        <script src="../assets/js/template-images.js"></script>
+        <script src="../assets/js/frames-data.js"></script>
+        <script src="../assets/js/tutorial.js"></script>
+        <script src="../assets/js/vendor/qrcode.js"></script>
+        <script src="../assets/js/vendor/peerjs.min.js"></script>
+        <script src="../assets/js/albumdb.js"></script>
+        <script src="../assets/js/photobooth.js"></script>
+    </body>
+</html>

@@ -1,5 +1,7 @@
 const TCDB = (() => {
     let cache = [];
+    // Server mengirim "/assets/uploads/x.png"; di folder XAMPP harus jadi "<root>/assets/uploads/x.png"
+    const fixUrl = (u) => (typeof u === "string" && /^\/?assets\//.test(u) ? TC.ROOT + u.replace(/^\//, "") : u);
     const getToken = () => {
         try {
             const u = window.TC && TC.auth && typeof TC.auth.user === "function" ? TC.auth.user() : null;
@@ -34,7 +36,7 @@ const TCDB = (() => {
                 blobToDataUrl(gif),
                 blobToDataUrl(thumb),
             ]);
-            const res = await fetch("/api/album", {
+            const res = await fetch(TC.api("album"), {
                 method: "POST",
                 credentials: "same-origin",
                 headers: headers(),
@@ -52,14 +54,20 @@ const TCDB = (() => {
             return data.id;
         },
         async list() {
-            const res = await fetch("/api/album", {
+            const res = await fetch(TC.api("album"), {
                 credentials: "same-origin",
                 headers: headers(),
             });
             if (!res.ok) throw new Error("Gagal memuat album");
             const rows = await res.json();
             const list = Array.isArray(rows) ? rows : rows.items || [];
-            cache = list.map((x) => ({ ...x, t: Number(x.t) || Date.now() }));
+            cache = list.map((x) => ({
+                ...x,
+                photo: fixUrl(x.photo),
+                gif: fixUrl(x.gif),
+                thumb: fixUrl(x.thumb),
+                t: Number(x.t) || Date.now(),
+            }));
             return cache;
         },
         async get(id) {
@@ -74,7 +82,7 @@ const TCDB = (() => {
             return { id: item.id, photo, gif, vid: null };
         },
         async del(id) {
-            const res = await fetch(`/api/album?id=${encodeURIComponent(id)}`, {
+            const res = await fetch(`${TC.api("album")}?id=${encodeURIComponent(id)}`, {
                 method: "DELETE",
                 credentials: "same-origin",
                 headers: headers(),

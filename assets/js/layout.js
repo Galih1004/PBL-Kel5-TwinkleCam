@@ -1,3 +1,28 @@
+/* =========================================================
+   JARING PENGAMAN: kalau ada error JavaScript, tampilkan pesan + tombol
+   (bukan halaman kosong). Gaya ditulis inline supaya tetap tampil walau CSS gagal.
+   ========================================================= */
+(() => {
+    let shown = false;
+    window.addEventListener("error", (e) => {
+        if (shown || e.target !== window) return; // abaikan gagal-muat gambar/skrip biasa
+        shown = true;
+        console.error("[Twinkle Cam] Error halaman:", e.message, e.filename + ":" + e.lineno);
+        const root = (document.body && document.body.dataset.root) || "";
+        const bar = document.createElement("div");
+        bar.setAttribute("role", "alert");
+        bar.style.cssText =
+            "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:10px;" +
+            "padding:12px 16px;border-radius:14px;background:#1c1433;color:#fff;border:1px solid #7c3aed;font:500 14px system-ui,sans-serif;" +
+            "box-shadow:0 10px 40px rgba(0,0,0,.5)";
+        bar.innerHTML =
+            '<span style="flex:1;min-width:200px">Ups, halaman ini belum termuat sempurna.</span>' +
+            '<a href="" style="color:#fff;font-weight:700">Muat ulang</a>' +
+            `<a href="${root}index.php" style="color:#c084fc;font-weight:700">Ke Beranda</a>`;
+        (document.body || document.documentElement).append(bar);
+    });
+})();
+
 (() => {
     const ROOT = document.body.dataset.root || "";
 
@@ -5,7 +30,7 @@
     const PAGES = {
         home: "index.php",
         booth: "menu/photobooth.php",
-        album: "menu/album.php",
+        album: "menu/menu.php", // halaman Riwayat Album
         templates: "menu/templates.php",
         login: "akun/login.php",
     };
@@ -13,6 +38,8 @@
     const hasPage = (key) => Object.prototype.hasOwnProperty.call(PAGES, key);
     const link = (key) => ROOT + PAGES[key];
     const asset = (path) => `${ROOT}assets/${path}`;
+    /* Alamat endpoint API (PHP). Relatif ke root, jadi jalan di folder XAMPP maupun php -S */
+    const api = (name) => `${ROOT}api/${name}.php`;
 
     /* ---------- Template / bingkai ----------
        shots : jumlah foto (default 4)
@@ -171,6 +198,7 @@
         toast,
         link,
         asset,
+        api,
         hasPage,
         swatch,
         openModal,
