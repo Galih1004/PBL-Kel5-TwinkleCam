@@ -175,15 +175,13 @@ function gifEncode(frames,w,h,delay,pal){
 /* [FITUR] LK() = kunci tata letak yang AKTIF. Jika kamu mencentang "susunan foto asli template" (S.native) dan bingkai terpilih adalah template gambar, hasilnya t_<id>; selain itu tata letak dari langkah 1 (S.lay). Semua kode memakai LAY[LK()] */
 /* rev14: template gambar SELALU memakai susunan aslinya, jadi hasil akhir persis seperti gambar template (bingkai di atas foto) */
 const LK=()=>{const f=FR[S.fr];return !S.custom&&f&&f.ti?'t_'+f.tpl:S.lay};
-const S={native:false,cntPrev:null,lay:'s4',fr:FR.findIndex(f=>f.id==='twinkle'),fi:1,st:1,cap:'Twinkle Cam ✨',photos:[],clips:[],custom:null,mirror:true,busy:false,timer:3,tab:'fi',tips:true,free:[],sel:null,zoom:1,grow:1,capF:0};
+const S={native:false,cntPrev:null,lay:'s4',fr:FR.findIndex(f=>f.id==='twinkle'),fi:1,st:1,cap:'Twinkle Cam ✨',photos:[],clips:[],custom:null,mirror:true,busy:false,timer:3,tab:'fi',free:[],sel:null,zoom:1,grow:1,capF:0};
 /* [FITUR] ?template=<id>[&grid=<kunci LAY>] dari halaman Templates: mengisi tata letak + bingkai terpilih */
 {const sp=new URLSearchParams(location.search),q=sp.get('template'),g=sp.get('grid'),i=FR.findIndex(f=>f.id===q);if(i>=0){const f=FR[i];S.fr=i;
   if(f.ti)S.lay=window.TSIZE_LAY[window.tsizeOf({n:f.n})]||'s4';
   else S.lay=LAY[g]&&window.TSIZE_PLAIN.includes(window.TSIZE[g])?g:'g4'}}
 const cv=$('#strip'),ctx=cv.getContext('2d'),video=$('#video');
 let jobP=Promise.resolve(),gifBlob=null,stream=null,gifUrl=null,gifTk=0,prevV='setup';
-/* [DATA] IDE POSE yang muncul di kamera saat menghitung mundur. Tambah/ubah kalimat di sini */
-const POSE=['Senyum lebar 😁','Pose peace ✌️','Bikin bentuk hati 🫶','Pura-pura kaget 😲','Gaya model 💅','Tertawa lepas 🤣','Pipi imut 🥺','Angkat tangan 🙌','Bibir manyun 😗','Gaya detektif 🕵️','Peluk diri sendiri 🤗','Tatap teman sebelahmu 👀','Pose kucing 🐱','Gaya cool 😎'];let lastPose=-1;
 const load=(box,t)=>{box.innerHTML='<div class="spin"></div><p></p>';box.lastChild.textContent=t};
 const waitC=async ms=>{const t=Date.now();while(Date.now()-t<ms){if(S.cancel)return true;await sleep(Math.min(50,ms))}return !!S.cancel};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -389,7 +387,7 @@ function buildSlots(){
   updateInvite();
   {const f=S.photos.filter(Boolean).length;$('#prog').textContent=f+'/'+cnt()+' foto';$('#barI').style.width=(100*f/cnt())+'%'}
 }
-/* [FITUR] AMBIL SATU FOTO: hitung mundur (S.timer detik) di #count + cincin, ide pose, rekam klip video pendek, kilatan #flash. Batal lewat S.cancel */
+/* [FITUR] AMBIL SATU FOTO: hitung mundur (S.timer detik) di #count + cincin, rekam klip video pendek, kilatan #flash. Batal lewat S.cancel */
 async function shoot(i){
   // [FITUR] FOTO BERSAMA: dalam room, foto bergantian. Urutan 1,3,5.. kamera kamu; 2,4,6.. HP teman
   if(ROOM.peer&&guestTurn(i)){if(roomOn())return shootGuest(i);toast('Teman belum/tidak terhubung, foto ini kamu ambil sendiri')}
@@ -397,14 +395,13 @@ async function shoot(i){
   if(S.busy)return;S.busy=true;S.cancel=false;
   const c=$('#count'),cam=$('#cam'),clip=[],vw=video.videoWidth,vh=video.videoHeight;
   document.body.classList.add('shooting');cam.classList.add('busy');$('#camStat').textContent='Foto '+(i+1)+' dari '+cnt();
-  const end=()=>{c.classList.remove('on');$('#pose').classList.remove('on');cam.classList.remove('busy');document.body.classList.remove('shooting');S.busy=false;S.cancel=false};
-  if(S.tips){let k;do{k=Math.random()*POSE.length|0}while(k===lastPose);lastPose=k;$('#pose').textContent=POSE[k];$('#pose').classList.add('on')}
+  const end=()=>{c.classList.remove('on');cam.classList.remove('busy');document.body.classList.remove('shooting');S.busy=false;S.cancel=false};
   for(let t=S.timer;t>0;t--){
     $('#countNum').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
     if(t>1){if(await waitC(1000)){end();toast('Dibatalkan');return false}}
     else for(let k=0;k<M;k++){clip.push(grab(video,vw,vh,S.mirror));if(await waitC(80)){end();toast('Dibatalkan');return false}}
   }
-  c.classList.remove('on');$('#pose').classList.remove('on');
+  c.classList.remove('on');
   const f=$('#flash');f.classList.add('on');
   const photo=grab(video,vw,vh,S.mirror,W*K,H*K); // foto akhir diambil resolusi tinggi; frame klip video tetap ringan
   S.photos[i]=photo;clip.push(photo);S.clips[i]=clip;
@@ -560,7 +557,7 @@ async function makeGif(){
   box.innerHTML='';const im=new Image();im.src=gifUrl;im.alt='Hasil live photo';box.appendChild(im);btn.disabled=false;
 }
 /* [FITUR] menampilkan hasil: PNG, lalu membuat live photo (GIF) di latar belakang */
-function showResult(){renderLimit();S.sel=null;render(false);$('#btnAlbum').disabled=false;$('#btnAlbum').textContent='Simpan ke album';cv.toBlob(b=>{if(!b)return;if(window.outObj)URL.revokeObjectURL(window.outObj);window.outObj=URL.createObjectURL(b);$('#out').src=window.outObj});jobP=(async()=>{
+function showResult(){renderLimit();S.sel=null;render(false);$('#btnAlbum').disabled=false;$('#btnAlbum').textContent='Simpan ke album';cv.toBlob(b=>{if(!b)return;if(window.outObj)URL.revokeObjectURL(window.outObj);window.outObj=URL.createObjectURL(b);const out=$('#out');out.src=window.outObj;out.title='Klik untuk memperbesar pratinjau';out.onclick=()=>{const dlg=$('#resZoomModal'),zi=$('#resZoomImg');if(dlg&&zi&&window.outObj){zi.src=window.outObj;dlg.showModal()}}});jobP=(async()=>{
     try{await makeGif()}catch(e){console.error(e);$('#gifBox').textContent='Live photo gagal dibuat. Foto tetap bisa diunduh.'}
   })()}
 
@@ -598,7 +595,6 @@ $('#btnCam').onclick=()=>startCam();
 $('#btnAuto').onclick=auto;
 $('#btnMirror').onclick=e=>{S.mirror=!S.mirror;e.target.setAttribute('aria-pressed',String(S.mirror));
   e.target.textContent='Cermin: '+(S.mirror?'nyala':'mati');$('#cam').classList.toggle('nomirror',!S.mirror)};
-$('#btnTips').onclick=e=>{S.tips=!S.tips;e.target.setAttribute('aria-pressed',String(S.tips));e.target.textContent='Ide pose: '+(S.tips?'nyala':'mati')};
 $('#btnCancel').onclick=()=>{S.cancel=true};
 $('#camTimer').onclick=()=>{if(!S.busy)setTimer(S.timer===3?5:3)};
 $('#btnReset').onclick=()=>{if(S.busy)return;S.photos=[];S.clips=[];buildSlots();toast('Semua foto diulang. Tekan Mulai jepret')};
@@ -746,6 +742,8 @@ function openQR(){
 }
 $('#btnQR').onclick=gate(openQR);
 $('#qrClose').onclick=()=>{$('#qrModal').classList.remove('on');closePeer()};
+if($('#resZoomClose'))$('#resZoomClose').onclick=()=>$('#resZoomModal').close();
+if($('#resZoomModal'))$('#resZoomModal').addEventListener('click',e=>{if(e.target===$('#resZoomModal'))$('#resZoomModal').close()});
 $('#qrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#qrLink').value);toast('Link disalin')}catch(e){$('#qrLink').select();toast('Tekan Salin manual (Ctrl+C)')}};
 /* sisi HP: menerima file */
 function startReceive(id){
@@ -857,15 +855,14 @@ async function shootGuest(i){
   if(S.busy)return;S.busy=true;S.cancel=false;
   const c=$('#count'),cam=$('#cam');
   document.body.classList.add('shooting');cam.classList.add('busy');$('#camStat').textContent='Foto '+(i+1)+' dari '+cnt()+' · giliran temanmu 📱';
-  const end=()=>{c.classList.remove('on');$('#pose').classList.remove('on');cam.classList.remove('busy');document.body.classList.remove('shooting');S.busy=false;S.cancel=false;ROOM.wait=null;updateInvite()};
+  const end=()=>{c.classList.remove('on');cam.classList.remove('busy');document.body.classList.remove('shooting');S.busy=false;S.cancel=false;ROOM.wait=null;updateInvite()};
   const got=new Promise(res=>{ROOM.wait={i,resolve:res}});
   ROOM.conn.send(JSON.stringify({t:'shoot',i,timer:S.timer,n:cnt(),tw:W*K,th:H*K}));
-  if(S.tips){$('#pose').textContent='Giliran temanmu! Bersiap di HP 📱';$('#pose').classList.add('on')}
   for(let t=S.timer;t>0;t--){
     $('#countNum').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
     if(await waitC(1000)){try{ROOM.conn.send(JSON.stringify({t:'cancel'}))}catch(e){}end();toast('Dibatalkan');return false}
   }
-  c.classList.remove('on');$('#pose').classList.remove('on');
+  c.classList.remove('on');
   const f=$('#flash');f.classList.add('on');
   const blob=await Promise.race([got,sleep(20000).then(()=>null)]);
   f.classList.remove('on');

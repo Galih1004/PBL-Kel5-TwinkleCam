@@ -108,7 +108,7 @@ $user = $_SESSION['user'] ?? null;
                 <h2 class="section__title">Cara pakai Twinkle Cam</h2>
                 <ol class="steps">
                     <li class="step"><span class="step__no">1</span><h3>Pilih</h3><p>Tentukan tata letak dan timer 3 atau 5 detik.</p></li>
-                    <li class="step"><span class="step__no">2</span><h3>Jepret</h3><p>Izinkan kamera, ikuti ide pose, dan semua foto diambil otomatis.</p></li>
+                    <li class="step"><span class="step__no">2</span><h3>Jepret</h3><p>Izinkan kamera, atur timer, dan semua foto diambil otomatis.</p></li>
                     <li class="step"><span class="step__no">3</span><h3>Hias</h3><p>Ganti bingkai, filter, stiker, dan tulisan. Pratinjau langsung berubah.</p></li>
                     <li class="step"><span class="step__no">4</span><h3>Simpan</h3><p>Tamu bisa unduh gratis sekali. Login untuk tanpa batas dan Riwayat Album.</p></li>
                 </ol>

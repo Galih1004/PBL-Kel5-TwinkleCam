@@ -61,13 +61,24 @@ const TCDB = (() => {
             if (!res.ok) throw new Error("Gagal memuat album");
             const rows = await res.json();
             const list = Array.isArray(rows) ? rows : rows.items || [];
-            cache = list.map((x) => ({
-                ...x,
-                photo: fixUrl(x.photo),
-                gif: fixUrl(x.gif),
-                thumb: fixUrl(x.thumb),
-                t: Number(x.t) || Date.now(),
-            }));
+            const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            cache = list
+                .map((x) => {
+                    const t = Number(x.t) || now;
+                    const expiresAt = Number(x.expiresAt) || t + MAX_AGE_MS;
+                    const daysLeft = Math.max(0, Math.ceil((expiresAt - now) / 86400000));
+                    return {
+                        ...x,
+                        photo: fixUrl(x.photo),
+                        gif: fixUrl(x.gif),
+                        thumb: fixUrl(x.thumb),
+                        t,
+                        expiresAt,
+                        daysLeft,
+                    };
+                })
+                .filter((x) => now - x.t <= MAX_AGE_MS);
             return cache;
         },
         async get(id) {

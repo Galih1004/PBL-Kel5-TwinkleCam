@@ -170,8 +170,6 @@ body[data-view=terima] .stepper{display:none}
 /* [FITUR] HITUNG MUNDUR di kamera (angka + cincin). Aturan terbaru ada di blok "TIMER & HITUNG MUNDUR" paling bawah */
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(6rem,18vw,10rem);font-weight:300;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none}
 #count.on{animation:pop .9s var(--ease) both}
-#pose{position:absolute;left:50%;bottom:14px;translate:-50% 0;background:var(--bg);color:var(--text);padding:.35rem .9rem;border-radius:99px;font-size:.85rem;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap}
-#pose.on{opacity:1}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .08s}#flash.on{opacity:.95}
 #btnCancel{position:absolute;right:12px;top:12px;display:none}.cam.busy #btnCancel{display:inline-flex}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line-strong);border-top-color:var(--accent);animation:sp .8s linear infinite}@keyframes sp{to{rotate:360deg}}
@@ -541,3 +539,44 @@ body[data-view=join] .stepper{display:none}
  .ad-pager{justify-content:center}
 }
 #pfGrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.9rem}
+
+/* ===== rev18.2: Perbesar Preview Frame (Jepret, Hias, Simpan) & Pindah Tombol Jepret ===== */
+.page.flow{max-width:1220px}
+/* Langkah 3 (Jepret): tombol Mulai jepret & Ulang semua foto di bawah kamera; preview kanan jauh lebih besar */
+.shoot{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.1rem;align-items:stretch}
+.shoot .cam{width:min(100%,calc((100vh - 20.5rem) * var(--ar,1.7778)));min-width:260px;margin-inline:auto}
+.shoot-controls{display:flex;gap:.65rem;margin-top:.85rem;align-items:stretch}
+.shoot-controls #btnAuto{flex:2 1 12rem;padding:.78rem 1.4rem;font-size:1rem}
+.shoot-controls #btnReset{flex:1 1 9.5rem;padding:.75rem 1.1rem;font-size:.9rem}
+.shoot-sub{margin-top:.65rem}
+.shoot .card.side{display:flex;flex-direction:column;gap:.65rem;padding:.95rem}
+.shoot .card.side .live{flex:1;display:grid;place-items:center;min-height:0}
+#liveCv{max-height:calc(100vh - 15.5rem);min-height:280px;border-radius:6px}
+#liveBtns .rt{width:32px;height:32px;font-size:1.1rem}
+
+/* Langkah 4 (Hias) & Langkah 5 (Simpan): perbesar Preview Frame setelah foto */
+#v-edit:not([hidden]){grid-template-columns:minmax(0,1.35fr) minmax(340px,390px);gap:1.4rem}
+.stage{top:calc(var(--header-h) + .75rem)}
+#strip{max-height:calc(100vh - 6.5rem);border-radius:6px}
+.results{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem}
+.results .gifbox{min-height:380px;padding:1rem}
+.results .gifbox img,.results .gifbox video{max-height:min(70vh,580px);max-width:100%;width:auto;height:auto;border-radius:8px;box-shadow:var(--shadow)}
+#out{cursor:zoom-in}
+#resZoomModal.lightbox{max-width:min(94vw,680px);width:auto}
+#resZoomModal img{max-height:82vh;width:auto;max-width:100%;border-radius:6px}
+
+/* Badge sisa hari penyimpanan album (maks 2 minggu) */
+.album-item{position:relative}
+.album-exp{font-size:.74rem;color:var(--accent-text);font-weight:600}
+
+@media(max-width:900px){
+ .shoot,#v-edit:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .shoot .cam{width:min(100%,calc((100vh - 16rem) * var(--ar,1.7778)))}
+ #liveCv{max-height:58vh;min-height:240px}
+ #strip{max-height:68vh}
+ .results .gifbox{min-height:300px}
+ .results .gifbox img,.results .gifbox video{max-height:56vh}
+}
+@media(max-width:520px){
+ .shoot-controls{flex-direction:column}
+}

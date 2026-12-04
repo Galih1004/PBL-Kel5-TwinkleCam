@@ -146,9 +146,19 @@ function activePlan(PDO $pdo, int $idPengguna): array {
     return $row;
 }
 
-/* Jumlah foto (sesi tersimpan) milik pengguna. */
+/* Masa simpan album maksimal 2 minggu (14 hari); lewat dari itu foto otomatis disembunyikan (hide). */
+define('ALBUM_RETENTION_DAYS', 14);
+
+function sesiVisibleSql(string $alias = 's'): string {
+    $t    = sesiTimeSql($alias);
+    $days = ALBUM_RETENTION_DAYS;
+    return "COALESCE((to_jsonb($alias)->>'disembunyikan')::boolean, FALSE) = FALSE AND ($t IS NULL OR $t >= NOW() - INTERVAL '$days days')";
+}
+
+/* Jumlah foto aktif (belum disembunyikan / <= 2 minggu) milik pengguna. */
 function countPhotos(PDO $pdo, int $idPengguna): int {
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM sesi_foto WHERE id_pengguna = :id');
+    $vis  = sesiVisibleSql('s');
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM sesi_foto s WHERE s.id_pengguna = :id AND $vis");
     $stmt->execute(['id' => $idPengguna]);
     return (int) $stmt->fetchColumn();
 }

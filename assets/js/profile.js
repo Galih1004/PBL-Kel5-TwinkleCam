@@ -138,13 +138,18 @@
         $("#gridTitle").textContent = activeBoard ? activeBoard + " · " + list.length + " foto" : "Semua foto · " + list.length;
         list.forEach((m) => {
             const d = fmtDate(m.t);
+            const sisa = typeof m.daysLeft === "number" ? m.daysLeft : Math.max(0, Math.ceil(((m.t + 14 * 86400000) - Date.now()) / 86400000));
             const b = el("button", "album-item");
             b.type = "button";
             const img = new Image();
             img.alt = "Strip foto " + d;
             img.loading = "lazy";
             img.src = m.thumb || m.photo;
-            b.append(img, el("span", "", d + " · " + (m.lay || "strip") + (m.gif ? " · live photo" : "")));
+            b.append(
+                img,
+                el("span", "", d + " · " + (m.lay || "strip") + (m.gif ? " · live photo" : "")),
+                el("small", "album-exp", sisa > 0 ? "Tersimpan " + sisa + " hari lagi" : "Hari terakhir sebelum disembunyikan"),
+            );
             b.addEventListener("click", () => openViewer(m));
             g.append(b);
         });

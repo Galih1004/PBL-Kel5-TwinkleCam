@@ -82,7 +82,7 @@ $user = $_SESSION['user'] ?? null;
                         <p>Belum ada foto tersimpan.</p>
                         <a href="photobooth.php" class="btn btn--cta">Mulai foto sekarang</a>
                     </div>
-                    <p class="pf-note"><a href="menu.php">Kelola dan hapus foto di Riwayat Album →</a></p>
+                    <p class="pf-note">Penyimpanan album maksimal 2 minggu (14 hari), setelah itu foto otomatis disembunyikan. <a href="menu.php">Kelola dan hapus foto di Riwayat Album →</a></p>
                 </section>
 
                 <!-- TAB MEMBERSHIP: Bronze → Silver → Gold → Platinum -->

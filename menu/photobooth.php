@@ -96,20 +96,23 @@ $user =$_SESSION['user'] ?? null;
                  Kanan: pratinjau template (#liveCv), timer 3/5 detik, tombol Mulai jepret (#btnAuto). Logika: shoot() dan auto() di photobooth.js. -->
             <section id="v-shoot" class="view" hidden>
                 <div class="shoot">
-                    <div class="card">
-                        <!-- AREA KAMERA: semua overlay (hitung mundur, kilatan #flash, ide pose #pose, tombol Batal) berada DI DALAM kotak ini -->
+                    <div class="card shoot-cam">
+                        <!-- AREA KAMERA: semua overlay (hitung mundur, kilatan #flash, tombol Batal) berada DI DALAM kotak ini -->
                         <div class="cam" id="cam">
                             <video id="video" autoplay playsinline muted></video>
                             <div id="hint"><strong>Kamera belum aktif</strong><span>Izinkan akses saat browser meminta, atau pakai Foto contoh.</span></div>
-                            <button class="btn btn--outline btn--sm" id="btnCancel" type="button">Batal</button><div id="pose"></div><div id="count" aria-live="assertive"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/></svg><b id="countNum"></b></div><button class="camtimer" id="camTimer" type="button" aria-label="Ganti timer">Timer 3 dtk</button><div class="camstat" id="camStat" aria-live="polite"></div><div id="flash"></div>
+                            <button class="btn btn--outline btn--sm" id="btnCancel" type="button">Batal</button><div id="count" aria-live="assertive"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/></svg><b id="countNum"></b></div><button class="camtimer" id="camTimer" type="button" aria-label="Ganti timer">Timer 3 dtk</button><div class="camstat" id="camStat" aria-live="polite"></div><div id="flash"></div>
                         </div>
-                        <div class="row">
+                        <div class="shoot-controls">
+                            <button class="btn btn--cta" id="btnAuto" disabled>Mulai jepret</button>
+                            <button class="btn btn--outline" id="btnReset" type="button">Ulang semua foto</button>
+                        </div>
+                        <div class="row shoot-sub">
                             <select id="camSel" aria-label="Pilih kamera" hidden></select>
                             <button class="btn btn--outline btn--sm" id="btnCam">Nyalakan kamera</button>
                             <button class="btn btn--outline btn--sm" id="btnSample" type="button">Foto contoh</button>
                             <!-- [FITUR] UNDANG TEMAN: ruang foto bersama (room). Hanya aktif jika tata letak 2 foto atau lebih. Logika: bagian "FOTO BERSAMA" di photobooth.js -->
                             <button class="btn btn--outline btn--sm" id="btnInvite" type="button">👫 Undang teman</button>
-                            <button class="chip" type="button" id="btnTips" aria-pressed="true">Ide pose: nyala</button>
                             <button class="chip" type="button" id="btnMirror" aria-pressed="true">Cermin: nyala</button>
                         </div>
                     </div>
@@ -120,12 +123,10 @@ $user =$_SESSION['user'] ?? null;
                         <div class="live"><div class="livewrap"><canvas id="liveCv" aria-label="Pratinjau hasil di template"></canvas><div id="liveBtns"></div></div></div>
                         <p class="muted tiny roomnote" id="roomNote" hidden></p>
                         <div class="between"><h3>Timer</h3><div class="seg"><button data-timer="3">3 detik</button><button data-timer="5">5 detik</button></div></div>
-        <button class="btn btn--cta" id="btnAuto" disabled>Mulai jepret</button>
-        <button class="btn btn--outline btn--sm btn--block" id="btnReset" type="button">Ulang semua foto</button>
-      </div>
-    </div>
-    <div class="actions"><button class="btn btn--outline" data-go="template">← Template</button><button class="btn btn--cta" id="btnNext" data-go="edit" disabled>Lanjut hias →</button></div>
-  </section>
+                    </div>
+                </div>
+                <div class="actions"><button class="btn btn--outline" data-go="template">← Template</button><button class="btn btn--cta" id="btnNext" data-go="edit" disabled>Lanjut hias →</button></div>
+            </section>
 
   <!-- ===== LANGKAH 4: HIAS =====
                  Kiri: pratinjau hasil (canvas #strip). Kanan: tab (#tabs) + pilihan (#opts). Tab didefinisikan di const TABS, isinya di buildOpts(). -->
@@ -187,6 +188,13 @@ $user =$_SESSION['user'] ?? null;
         <footer class="footer" id="site-footer"></footer>
         <!-- POP-UP KIRIM KE HP: QR + tautan. Logika: openQR() dan serve() di photobooth.js (pustaka vendor/qrcode.js, peerjs.min.js) -->
         
+<dialog class="lightbox" id="resZoomModal" aria-label="Perbesar pratinjau hasil">
+  <img id="resZoomImg" alt="Pratinjau hasil diperbesar">
+  <div class="booth__controls">
+    <button class="btn btn--outline" id="resZoomClose" type="button">Tutup</button>
+  </div>
+</dialog>
+
 <!-- POP-UP UNDANG TEMAN: QR + tautan room foto bersama (PeerJS). Logika: openRoom() di photobooth.js -->
 <div id="roomModal" class="sheet" role="dialog" aria-modal="true" aria-label="Undang teman">
   <div class="card qr">

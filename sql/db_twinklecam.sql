@@ -410,6 +410,10 @@ ALTER TABLE stiker_terpasang ADD COLUMN IF NOT EXISTS kode_stiker VARCHAR(255) N
 ALTER TABLE stiker_terpasang ALTER COLUMN id_stiker DROP NOT NULL;
 ALTER TABLE stiker_terpasang ALTER COLUMN ukuran DROP NOT NULL;
 
+-- sesi_foto: penanda sembunyi otomatis setelah 2 minggu (14 hari)
+ALTER TABLE sesi_foto ADD COLUMN IF NOT EXISTS disembunyikan BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE INDEX IF NOT EXISTS idx_sesi_foto_waktu_mulai ON sesi_foto (waktu_mulai);
+
 -- =====================================================================
 -- TWINKLE CAM — Rev18: Profil, Membership (Bronze→Platinum), dan peran Admin
 -- ADITIF: hanya menambah kolom/tabel baru, tidak menghapus data. Aman dijalankan berulang.

@@ -28,29 +28,57 @@ function simpanBase64File(?string $dataUrl, string $prefix, string $ext): ?strin
 }
 
 if ($method === 'GET') {
+    $t   = sesiTimeSql('s');
+    $vis = sesiVisibleSql('s');
+    $days = ALBUM_RETENTION_DAYS;
+
+    /* Tandai otomatis foto yang sudah lewat 2 minggu (14 hari) sebagai disembunyikan (jika kolom tersedia) */
+    try {
+        $pdo->prepare(
+            "UPDATE sesi_foto s
+             SET disembunyikan = TRUE
+             WHERE s.id_pengguna = :id
+               AND COALESCE(s.disembunyikan, FALSE) = FALSE
+               AND $t IS NOT NULL
+               AND $t < NOW() - INTERVAL '$days days'"
+        )->execute(['id' => $idPengguna]);
+    } catch (Throwable $e) {
+        /* Abaikan jika kolom disembunyikan belum dimigrasi; filter SQL di bawah tetap menyembunyikan */
+    }
+
     $stmt = $pdo->prepare(
-        "SELECT s.*, h.url_foto, h.url_gif
+        "SELECT s.*, h.url_foto, h.url_gif,
+                $t AS waktu_buat,
+                ($t + INTERVAL '$days days') AS waktu_kadaluarsa
          FROM sesi_foto s
          LEFT JOIN hasil_foto h ON h.id_sesi = s.id_sesi
          WHERE s.id_pengguna = :id
+           AND $vis
          ORDER BY s.id_sesi DESC"
     );
     $stmt->execute(['id' => $idPengguna]);
     $rows = $stmt->fetchAll();
 
-    $result = array_map(function ($r) {
-        $rawTime = $r['created_at'] ?? ($r['waktu_sesi'] ?? null);
-        $tsMs    = $rawTime ? (strtotime($rawTime) * 1000) : (time() * 1000);
+    $now = time();
+    $retentionSec = $days * 86400;
+
+    $result = array_map(function ($r) use ($now, $retentionSec) {
+        $rawTime = $r['waktu_buat'] ?? ($r['created_at'] ?? ($r['waktu_mulai'] ?? ($r['waktu_sesi'] ?? null)));
+        $tsSec   = $rawTime ? strtotime($rawTime) : $now;
+        $expSec  = $tsSec + $retentionSec;
+        $daysLeft = max(0, (int) ceil(($expSec - $now) / 86400));
         return [
-            'id'      => $r['id_sesi'],
-            'photo'   => $r['url_foto'],
-            'gif'     => $r['url_gif'],
-            'thumb'   => $r['url_foto'],
-            'lay'     => $r['layout'] ?? 'strip',
-            'layout'  => $r['layout'] ?? 'strip',
-            'filter'  => $r['filter'] ?? 'normal',
-            'caption' => $r['caption'] ?? '',
-            't'       => $tsMs,
+            'id'        => $r['id_sesi'],
+            'photo'     => $r['url_foto'],
+            'gif'       => $r['url_gif'],
+            'thumb'     => $r['url_foto'],
+            'lay'       => $r['layout'] ?? 'strip',
+            'layout'    => $r['layout'] ?? 'strip',
+            'filter'    => $r['filter'] ?? 'normal',
+            'caption'   => $r['caption'] ?? '',
+            't'         => $tsSec * 1000,
+            'expiresAt' => $expSec * 1000,
+            'daysLeft'  => $daysLeft,
         ];
     }, $rows);
 

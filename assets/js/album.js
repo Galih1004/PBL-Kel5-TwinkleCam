@@ -6,15 +6,20 @@ const locked=$('#locked');
 function showLockedState(){locked.hidden=false;$('#albumGrid').hidden=$('#empty').hidden=true;TC.requireLogin({next:'album'})}
 const KEY=TC.auth.albumKey();
 /* Pindahkan album lama (localStorage, rev5) ke penyimpanan baru */
+const MAX_ALBUM_AGE_MS=14*24*60*60*1000;
 async function migrate(){const old=TC.store.get(KEY,[]);if(!old.length)return;
-  try{for(const a of old.slice().reverse()){const b=await (await fetch(a.img)).blob();await TCDB.add(KEY,b,null,a.img,a.tpl,null,null,new Date(a.date).getTime())}TC.store.set(KEY,[])}catch(e){}}
+  const now=Date.now();
+  try{for(const a of old.slice().reverse()){const ts=new Date(a.date).getTime()||now;if(now-ts>MAX_ALBUM_AGE_MS)continue;const b=await (await fetch(a.img)).blob();await TCDB.add(KEY,b,null,a.img,a.tpl,null,null,ts)}TC.store.set(KEY,[])}catch(e){}}
 async function build(){
   const g=$('#albumGrid');let list=[];
   try{list=await TCDB.list(KEY)}catch(e){TC.toast('Album tidak bisa dibuka di browser ini')}
   g.innerHTML='';$('#empty').hidden=list.length>0;
   list.forEach(m=>{const b=document.createElement('button'),d=new Date(m.t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
-    b.className='album-item';b.type='button';b.innerHTML='<img alt=""><span></span>';b.firstChild.src=m.thumb;b.firstChild.alt='Strip foto '+d;
-    b.lastChild.textContent=d+' · '+m.lay+(m.vid||m.gif?' · live photo':'');b.onclick=()=>openViewer(m.id);g.appendChild(b)});
+    const sisa=typeof m.daysLeft==='number'?m.daysLeft:Math.max(0,Math.ceil(((m.t+MAX_ALBUM_AGE_MS)-Date.now())/86400000));
+    b.className='album-item';b.type='button';b.innerHTML='<img alt=""><span></span><small class="album-exp"></small>';b.children[0].src=m.thumb;b.children[0].alt='Strip foto '+d;
+    b.children[1].textContent=d+' · '+m.lay+(m.vid||m.gif?' · live photo':'');
+    b.children[2].textContent=sisa>0?'Tersimpan '+sisa+' hari lagi':'Hari terakhir sebelum disembunyikan';
+    b.onclick=()=>openViewer(m.id);g.appendChild(b)});
 }
 let vid=null,vi=0,vUrls=[],vItems=[];
 function setV(i){

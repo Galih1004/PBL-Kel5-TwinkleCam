@@ -20,10 +20,11 @@ function profilPayload(PDO $pdo, array $me): array {
     $plan = activePlan($pdo, $uid);
     $t    = sesiTimeSql('s');
 
+    $vis  = sesiVisibleSql('s');
     $stmt = $pdo->prepare(
-        "SELECT COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE $t >= date_trunc('month', NOW())) AS bulan_ini,
-                MAX($t) AS terakhir
+        "SELECT COUNT(*) FILTER (WHERE $vis) AS total,
+                COUNT(*) FILTER (WHERE $vis AND $t >= date_trunc('month', NOW())) AS bulan_ini,
+                MAX($t) FILTER (WHERE $vis) AS terakhir
          FROM sesi_foto s WHERE s.id_pengguna = :id"
     );
     $stmt->execute(['id' => $uid]);

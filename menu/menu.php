@@ -39,7 +39,7 @@ $user = $_SESSION['user'] ?? null;
         <!-- ISI: Riwayat Album. Khusus login (guest melihat panel #locked). Daftar #albumGrid dibuat album.js -->
         <main class="page">
             <h1 class="page__title">Riwayat Album</h1>
-            <p class="page__lead">Foto dan live photo yang kamu simpan tersimpan di akunmu.</p>
+            <p class="page__lead">Foto dan live photo disimpan maksimal 2 minggu (14 hari), setelah itu otomatis disembunyikan.</p>
             <!-- PANEL TERKUNCI: tampil kalau belum login -->
             <section class="locked" id="locked" hidden>
                 <div class="locked__icon" aria-hidden="true">🔒</div>
