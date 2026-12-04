@@ -26,9 +26,9 @@ $parts = parse_url($dbUrl);
 
 $host   = $parts['host'] ?? 'localhost';
 $port   = $parts['port'] ?? 5432;
-$dbname = ltrim($parts['path'] ?? '/twinklecam', '/');
-$user   = $parts['user'] ?? 'postgres';
-$pass   = $parts['pass'] ?? '';
+$dbname = rawurldecode(ltrim($parts['path'] ?? '/twinklecam', '/'));
+$user   = rawurldecode($parts['user'] ?? 'postgres');
+$pass   = rawurldecode($parts['pass'] ?? ''); // password boleh berisi karakter khusus bila ditulis URL-encoded (@ jadi %40)
 
 try {
     $pdo = new PDO(
@@ -99,4 +99,65 @@ function getAuthUser(): ?array {
         }
     }
     return null;
+}
+
+/* ---------------------------------------------------------------------
+   Rev18: membership & admin
+   --------------------------------------------------------------------- */
+
+/* Pengguna yang sedang login + data segarnya dari database (role dibaca dari DB, bukan dari token/localStorage). */
+function currentUserRow(PDO $pdo): ?array {
+    $auth = getAuthUser();
+    if (!$auth) return null;
+    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, url_foto, provider, role FROM pengguna WHERE id_pengguna = :id');
+    $stmt->execute(['id' => (int) $auth['id_pengguna']]);
+    return $stmt->fetch() ?: null;
+}
+
+/* Hentikan request dengan JSON error kalau bukan admin. Mengembalikan baris pengguna admin. */
+function requireAdmin(PDO $pdo): array {
+    $u = currentUserRow($pdo);
+    if (!$u) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Silakan login terlebih dahulu']);
+        exit;
+    }
+    if (($u['role'] ?? 'user') !== 'admin') {
+        http_response_code(403);
+        echo json_encode(['error' => 'Khusus admin']);
+        exit;
+    }
+    return $u;
+}
+
+/* Paket aktif pengguna: baris paket_membership + 'berakhir'. Tanpa langganan aktif => Bronze. */
+function activePlan(PDO $pdo, int $idPengguna): array {
+    $stmt = $pdo->prepare(
+        "SELECT p.kode, p.nama, p.tingkat, p.harga_bulanan, p.kuota_album, p.fitur, l.mulai, l.berakhir
+         FROM langganan l JOIN paket_membership p ON p.kode = l.kode_paket
+         WHERE l.id_pengguna = :id AND l.status = 'aktif' AND (l.berakhir IS NULL OR l.berakhir > NOW())
+         ORDER BY p.tingkat DESC LIMIT 1"
+    );
+    $stmt->execute(['id' => $idPengguna]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        $row = $pdo->query("SELECT kode, nama, tingkat, harga_bulanan, kuota_album, fitur, NULL AS mulai, NULL AS berakhir FROM paket_membership WHERE kode = 'bronze'")->fetch();
+    }
+    return $row;
+}
+
+/* Jumlah foto (sesi tersimpan) milik pengguna. */
+function countPhotos(PDO $pdo, int $idPengguna): int {
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM sesi_foto WHERE id_pengguna = :id');
+    $stmt->execute(['id' => $idPengguna]);
+    return (int) $stmt->fetchColumn();
+}
+
+/* Waktu pembuatan sesi_foto. Skema repo memakai waktu_mulai, tetapi album.php lama memakai created_at/waktu_sesi;
+   to_jsonb() membuat kueri tetap jalan di keduanya (kolom yang tidak ada hasilnya NULL, bukan error). */
+function sesiTimeSql(string $alias = 's'): string {
+    return "COALESCE((to_jsonb($alias)->>'waktu_mulai'), (to_jsonb($alias)->>'created_at'), (to_jsonb($alias)->>'waktu_sesi'))::timestamp";
+}
+function penggunaJoinSql(string $alias = 'p'): string {
+    return "COALESCE((to_jsonb($alias)->>'dibuat_pada'), (to_jsonb($alias)->>'created_at'))::timestamp";
 }

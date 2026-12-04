@@ -60,6 +60,18 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $input   = json_decode(file_get_contents('php://input'), true) ?? [];
+
+    /* Rev18: kuota album sesuai paket membership (NULL = tanpa batas) */
+    $plan = activePlan($pdo, $idPengguna);
+    if ($plan['kuota_album'] !== null && countPhotos($pdo, $idPengguna) >= (int) $plan['kuota_album']) {
+        http_response_code(403);
+        echo json_encode([
+            'error' => 'Album penuh (' . $plan['kuota_album'] . ' foto untuk paket ' . $plan['nama'] . '). Hapus foto lama atau upgrade paket di halaman Profil.',
+            'kode'  => 'album_penuh',
+        ]);
+        exit;
+    }
+
     $layout  = $input['layout'] ?? ($input['lay'] ?? 'strip');
     $filter  = $input['filter'] ?? 'normal';
     $caption = $input['caption'] ?? '';

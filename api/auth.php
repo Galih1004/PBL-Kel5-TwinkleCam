@@ -34,12 +34,12 @@ if ($action === 'signup') {
     $stmt = $pdo->prepare(
         "INSERT INTO pengguna (nama, email, password, provider)
          VALUES (:nama, :email, :password, 'local')
-         RETURNING id_pengguna, nama, email, url_foto"
+         RETURNING id_pengguna, nama, email, url_foto, role"
     );
     $stmt->execute(['nama' => $nama, 'email' => $email, 'password' => $hash]);
     $user = $stmt->fetch();
 } else {
-    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto FROM pengguna WHERE email = :email');
+    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto, role FROM pengguna WHERE email = :email');
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
 
@@ -58,6 +58,7 @@ $_SESSION['user'] = [
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'role'        => $user['role'] ?? 'user',
 ];
 
 echo json_encode([
@@ -65,5 +66,6 @@ echo json_encode([
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'role'        => $user['role'] ?? 'user',
     'token'       => $token,
 ]);

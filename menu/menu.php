@@ -19,7 +19,7 @@ $user = $_SESSION['user'] ?? null;
         <link rel="manifest" href="../manifest.webmanifest" />
         <link rel="icon" href="../assets/images/logo.jpg" type="image/jpeg" />
         <script>
-            // Terapkan tema tersimpan sebelum render agar tidak berkedip 
+            /* Terapkan tema tersimpan sebelum render agar tidak berkedip */
             try {
                 document.documentElement.dataset.theme = localStorage.getItem("twinkle_theme") || "dark";
             } catch {
@@ -30,17 +30,17 @@ $user = $_SESSION['user'] ?? null;
     </head>
     <body data-root="../">
         <header class="header" id="site-header">
-            // Cadangan statis: diganti otomatis oleh layout.js. Tampil hanya jika JavaScript gagal. 
+            <!-- Cadangan statis: diganti otomatis oleh layout.js. Tampil hanya jika JavaScript gagal. -->
             <a href="../index.php" class="brand"><span class="brand__name">Twinkle Cam</span></a>
             <nav class="nav" style="position:static;visibility:visible;opacity:1;translate:none;flex-direction:row;padding:0;background:none;border:0"><a class="nav__link" href="../index.php">Beranda</a><a class="nav__link" href="../menu/menu.php">Riwayat Album</a><a class="nav__link" href="../menu/templates.php">Templates</a><a class="nav__link" href="../menu/photobooth.php">Photobooth</a></nav>
         </header>
         <noscript><p style="padding:1rem;text-align:center;color:#fff">Twinkle Cam membutuhkan JavaScript. Aktifkan JavaScript di browser-mu.</p></noscript>
 
-        // ISI: Riwayat Album. Khusus login (guest melihat panel #locked). Daftar #albumGrid dibuat album.js 
+        <!-- ISI: Riwayat Album. Khusus login (guest melihat panel #locked). Daftar #albumGrid dibuat album.js -->
         <main class="page">
             <h1 class="page__title">Riwayat Album</h1>
             <p class="page__lead">Foto dan live photo yang kamu simpan tersimpan di akunmu.</p>
-            // PANEL TERKUNCI: tampil kalau belum login 
+            <!-- PANEL TERKUNCI: tampil kalau belum login -->
             <section class="locked" id="locked" hidden>
                 <div class="locked__icon" aria-hidden="true">🔒</div>
                 <h2>Fitur ini khusus pengguna login</h2>
@@ -52,7 +52,7 @@ $user = $_SESSION['user'] ?? null;
                 <p>Belum ada foto tersimpan.</p>
                 <a href="photobooth.php" class="btn btn--cta">Mulai foto sekarang</a>
             </div>
-            // PENAMPIL HASIL: tab Foto/Video/GIF (#vTabs), unduh (#vSave), hapus (#vDel). Logika di album.js 
+            <!-- PENAMPIL HASIL: tab Foto/Video/GIF (#vTabs), unduh (#vSave), hapus (#vDel). Logika di album.js -->
             <dialog class="lightbox" id="viewer" aria-label="Lihat hasil">
                 <div class="seg" id="vTabs" hidden></div>
                 <img id="vImg" alt="Hasil dari album" /><video id="vVid" controls loop playsinline hidden></video>

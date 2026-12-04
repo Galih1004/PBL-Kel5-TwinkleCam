@@ -43,7 +43,7 @@ $stmt = $pdo->prepare(
      ON CONFLICT (email) DO UPDATE
        SET nama = EXCLUDED.nama,
            url_foto = COALESCE(EXCLUDED.url_foto, pengguna.url_foto)
-     RETURNING id_pengguna, nama, email, url_foto"
+     RETURNING id_pengguna, nama, email, url_foto, role"
 );
 $stmt->execute(['nama' => $nama, 'email' => $email, 'foto' => $picture]);
 $user = $stmt->fetch();
@@ -56,6 +56,7 @@ $_SESSION['user'] = [
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'role'        => $user['role'] ?? 'user',
 ];
 
 echo json_encode([
@@ -63,5 +64,6 @@ echo json_encode([
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'role'        => $user['role'] ?? 'user',
     'token'       => $token,
 ]);

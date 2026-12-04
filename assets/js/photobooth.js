@@ -230,6 +230,8 @@ function caption(c,fr,w,h){const f=CAPF[S.capF]||CAPF[0];c.fillStyle=fr.ink;c.te
 const tImgs={};
 function tplImg(t){let e=tImgs[t.id];if(!e){e=tImgs[t.id]=new Image();e.onload=()=>{const v=document.body.dataset.view;if(v==='edit')render();else if(v==='template')tplSummary()}; // gambar siap -> gambar ulang pratinjau
     e.src=t.src}return e.complete&&e.naturalWidth?e:null}
+/* [FITUR] tplLoad(t): menunggu gambar bingkai (overlay .webp) template selesai dimuat. Tanpa ini kartu pratinjau tergambar putih (hanya kotak bernomor) karena gambarnya belum siap */
+function tplLoad(t){tplImg(t);const e=tImgs[t.id];return new Promise(r=>{if(e.complete)return r();e.addEventListener('load',()=>r());e.addEventListener('error',()=>r())})}
 function paintT(c,t,upTo,cur){
   const im=tplImg(t);
   if(t.over){c.fillStyle='#fff';c.fillRect(0,0,t.w,t.h)} // template bergaris transparan: foto digambar DULU, bingkai di atasnya
@@ -346,14 +348,15 @@ async function buildTemplates(){
   FR.forEach((f,i)=>{
     if(!frameOk(f))return; // hanya template yang cocok dengan grid
     const b=document.createElement('button');b.type='button';b.className='tile tpl-tile';b.dataset.i=i;b.setAttribute('aria-pressed',String(!S.custom&&S.fr===i));
-    b.innerHTML='<span class="tpl-ph"></span><span></span>';b.lastChild.textContent=f.name;if(f.ti){const s=document.createElement('small');s.textContent=f.n+' foto'+'';b.appendChild(s)}
+    b.innerHTML='<span class="tpl-ph"></span><span></span>';b.lastChild.textContent=f.name;if(f.ti){const q=LAY['t_'+f.tpl].tpl;b.firstChild.style.aspectRatio=q.w+'/'+q.h} // placeholder seukuran template (tidak melompat saat gambar tiba)if(f.ti){const s=document.createElement('small');s.textContent=f.n+' foto'+'';b.appendChild(s)}
     b.onclick=()=>{S.fr=i;S.custom=null;document.querySelectorAll('.tpl-tile').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');syncCount();tplSummary()};
     (f.ti||f.upload?ti:ids.includes(f.id)?fav:more).appendChild(b);todo.push([b,i])});
   // judul grup yang kosong disembunyikan
   [['#tplFav',fav],['#tplTi',ti],['#tplMore',more]].forEach(([id,box])=>{const h=box.previousElementSibling;if(h)h.hidden=!box.children.length});
   tplSummary();
-  // gambar pratinjau satu per satu supaya halaman tetap responsif
-  for(const[b,i]of todo){await frLoad(FR[i]);await new Promise(r=>setTimeout(r,0));if(document.body.dataset.view!=='template')return;b.firstChild.replaceWith(Object.assign(previewCanvas(i,.34,false),{className:'tpl-cv'}))}
+  // muat SEMUA gambar template sekaligus (paralel), lalu gambar kartu satu per satu supaya halaman tetap responsif
+  todo.forEach(([,i])=>{const f=FR[i];if(f.img)frImg(f);if(f.ti)tplImg(LAY['t_'+f.tpl].tpl)});
+  for(const[b,i]of todo){await frLoad(FR[i]);if(FR[i].ti)await tplLoad(LAY['t_'+FR[i].tpl].tpl);await new Promise(r=>setTimeout(r,0));if(document.body.dataset.view!=='template')return;b.firstChild.replaceWith(Object.assign(previewCanvas(i,.34,false),{className:'tpl-cv'}))}
   tplSummary();
 }
 

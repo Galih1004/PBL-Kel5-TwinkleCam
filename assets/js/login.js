@@ -16,6 +16,8 @@
         const params = new URLSearchParams(window.location.search);
         const next = params.get("next");
         if (next === "album") return "../menu/menu.php";
+        if (next === "profil") return "../menu/profil.php";
+        if (next === "admin") return "../menu/admin.php";
         if (next === "photobooth" || next === "booth") return "../menu/photobooth.php";
         return "../index.php";
     }
@@ -26,6 +28,7 @@
             name: data.name,
             email: data.email,
             picture: data.picture || "",
+            role: data.role || "user",
             token: data.token || "",
         };
         try {

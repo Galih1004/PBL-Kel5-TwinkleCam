@@ -31,10 +31,12 @@
         home: "index.php",
         booth: "menu/photobooth.php",
         album: "menu/menu.php", // halaman Riwayat Album
+        profil: "menu/profil.php", // Profil + Membership (khusus login)
+        admin: "menu/admin.php", // Panel admin (khusus role admin; server tetap memeriksa)
         templates: "menu/templates.php",
         login: "akun/login.php",
     };
-    const GATED = new Set(["album"]); // halaman yang wajib login
+    const GATED = new Set(["album", "profil", "admin"]); // halaman yang wajib login
     const hasPage = (key) => Object.prototype.hasOwnProperty.call(PAGES, key);
     const link = (key) => ROOT + PAGES[key];
     const asset = (path) => `${ROOT}assets/${path}`;
@@ -210,11 +212,16 @@
     const user = auth.user();
     const gate = (key) => (GATED.has(key) ? ` data-requires-login="${key}"` : "");
 
-    const navLinks = [
+    /* Menu Profil muncul setelah login; menu Admin hanya untuk role admin (hanya tampilan, server tetap memeriksa) */
+    const navItems = [
         ["home", "Beranda"],
         ["album", "Riwayat Album"],
         ["templates", "Templates"],
-    ]
+    ];
+    if (user) navItems.push(["profil", "Profil"]);
+    if (user && user.role === "admin") navItems.push(["admin", "Admin"]);
+
+    const navLinks = navItems
         .map(([key, label]) => {
             const targetFile = PAGES[key].split("/").pop();
             const active =
