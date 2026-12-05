@@ -294,7 +294,7 @@ function setupTab(t){$('#lays').hidden=t;$('#tpls').hidden=!t;$('#tabLay')?.setA
 /* [FITUR] KOTAK KOSONG BERNOMOR: pratinjau template TIDAK memakai foto. Tiap slot = warna polos + angka urutan pengambilan foto (1, 2, 3, ...). Ubah warna/ukuran angka di numberedCanvases() */
 /* setAr(a): ubah rasio foto (mis. 16/9 atau 4/3) sesuai kamera. Mengembalikan true jika berubah */
 function setAr(a){a=Math.max(.5,Math.min(2.4,Math.round(a*1000)/1000));if(!(a>0)||Math.abs(a-AR)<.01)return false;
-  AR=a;H=Math.round(W/a);NUMC=null;SMPC=null;try{localStorage.setItem('twinkle_cam_ar',String(a))}catch(e){}applyAr();return true}
+  AR=a;H=Math.round(W/a);NUMC=null;try{localStorage.setItem('twinkle_cam_ar',String(a))}catch(e){}applyAr();return true}
 /* applyAr(): kotak kamera (#cam) memakai rasio yang sama dengan foto, jadi yang terlihat = yang terfoto */
 function applyAr(){document.querySelectorAll('#cam').forEach(c=>c.style.setProperty('--ar',String(AR)))}
 let NUMC=null;
@@ -304,8 +304,6 @@ function numberedCanvases(){
     g.fillStyle='#3b1d6e';g.font='800 '+Math.round(c.height*.5)+'px Outfit,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
     g.fillText(String(i+1),c.width/2,c.height/2+c.height*.03);return c});           // angka urutan
   return NUMC}
-let SMPC=null;
-function sampleCanvases(){if(!SMPC)SMPC=SMP.map(i=>grab(i,i.naturalWidth,i.naturalHeight,false));return Array.from({length:8},(_,k)=>SMPC[k%4])}
 function previewCanvas(idx,s,real){
   // real=false -> pratinjau kartu (selalu pakai tata letak pilihan langkah 1); real=true -> pratinjau besar (ikut "susunan asli")
   const keep={fr:S.fr,custom:S.custom,photos:S.photos,free:S.free,native:S.native,fi:S.fi,st:S.st},has=done(); // has: foto sudah lengkap -> pratinjau memakai fotomu
@@ -391,7 +389,7 @@ function buildSlots(){
 async function shoot(i){
   // [FITUR] FOTO BERSAMA: dalam room, foto bergantian. Urutan 1,3,5.. kamera kamu; 2,4,6.. HP teman
   if(ROOM.peer&&guestTurn(i)){if(roomOn())return shootGuest(i);toast('Teman belum/tidak terhubung, foto ini kamu ambil sendiri')}
-  if(!stream){toast('Nyalakan kamera dulu, atau pakai Foto contoh ya');return}
+  if(!stream){toast('Nyalakan kamera dulu ya');return}
   if(S.busy)return;S.busy=true;S.cancel=false;
   const c=$('#count'),cam=$('#cam'),clip=[],vw=video.videoWidth,vh=video.videoHeight;
   document.body.classList.add('shooting');cam.classList.add('busy');$('#camStat').textContent='Foto '+(i+1)+' dari '+cnt();
@@ -416,13 +414,13 @@ async function auto(){
   toast('Semua foto masuk! Lanjut hias ✨');
 }
 /* [FITUR] KAMERA: pesan error ramah (izin ditolak, kamera dipakai aplikasi lain, dll) + startCam()/stopCam() + pemilih kamera */
-const CAMERR={NotAllowedError:'Izin kamera ditolak. Klik ikon gembok di address bar, pilih Izinkan untuk kamera, lalu tekan Coba lagi.',PermissionDeniedError:'Izin kamera ditolak. Klik ikon gembok di address bar, pilih Izinkan untuk kamera, lalu tekan Coba lagi.',NotFoundError:'Tidak ada kamera yang terdeteksi. Sambungkan webcam atau pakai Foto contoh.',DevicesNotFoundError:'Tidak ada kamera yang terdeteksi. Sambungkan webcam atau pakai Foto contoh.',NotReadableError:'Kamera sedang dipakai aplikasi lain (Zoom, Meet, dll). Tutup aplikasi itu lalu tekan Coba lagi.',TrackStartError:'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu tekan Coba lagi.',SecurityError:'Browser memblokir kamera di alamat ini. Buka lewat http://localhost atau HTTPS.'};
+const CAMERR={NotAllowedError:'Izin kamera ditolak. Klik ikon gembok di address bar, pilih Izinkan untuk kamera, lalu tekan Coba lagi.',PermissionDeniedError:'Izin kamera ditolak. Klik ikon gembok di address bar, pilih Izinkan untuk kamera, lalu tekan Coba lagi.',NotFoundError:'Tidak ada kamera yang terdeteksi. Sambungkan webcam lalu tekan Coba lagi.',DevicesNotFoundError:'Tidak ada kamera yang terdeteksi. Sambungkan webcam lalu tekan Coba lagi.',NotReadableError:'Kamera sedang dipakai aplikasi lain (Zoom, Meet, dll). Tutup aplikasi itu lalu tekan Coba lagi.',TrackStartError:'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu tekan Coba lagi.',SecurityError:'Browser memblokir kamera di alamat ini. Buka lewat http://localhost atau HTTPS.'};
 let camBusy=false;
 function camHint(title,text,retry){const h=$('#hint');h.style.display='';h.innerHTML='<strong></strong><span></span>'+(retry?'<button class="btn btn--cta btn--sm" id="hintRetry" type="button">Coba lagi</button>':'');h.firstChild.textContent=title;h.children[1].textContent=text;if(retry)$('#hintRetry').onclick=()=>startCam()}
 async function startCam(devId){
   if(camBusy||stream&&!devId)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    camHint('Kamera tidak bisa dipakai di sini',location.protocol==='file:'?'Browser memblokir kamera untuk file yang dibuka langsung. Jalankan jalankan-lokal.bat (Windows) atau jalankan-lokal.command (Mac/Linux), lalu buka http://localhost:5500. Di hosting HTTPS kamera langsung jalan.':'Browser hanya mengizinkan kamera lewat HTTPS atau http://localhost. Buka lewat salah satunya, atau pakai Foto contoh.',false);return}
+    camHint('Kamera tidak bisa dipakai di sini',location.protocol==='file:'?'Browser memblokir kamera untuk file yang dibuka langsung. Jalankan jalankan-lokal.bat (Windows) atau jalankan-lokal.command (Mac/Linux), lalu buka http://localhost:5500. Di hosting HTTPS kamera langsung jalan.':'Browser hanya mengizinkan kamera lewat HTTPS atau http://localhost. Buka lewat salah satunya.',false);return}
   camBusy=true;const h=$('#hint');h.style.display='';h.innerHTML='<span class="spin"></span><span>Menyalakan kamera…</span>';
   // Coba resolusi tinggi dulu (1080p), lalu 720p, lalu apa saja yang tersedia
   const dev=devId?{deviceId:{exact:devId}}:{facingMode:'user'};
@@ -430,14 +428,14 @@ async function startCam(devId){
   let err=null;
   for(const c of tries){try{stream=await navigator.mediaDevices.getUserMedia(c);err=null;break}catch(e){err=e;if(/NotAllowed|Permission|Security|NotReadable|NotFound/.test(e.name))break}}
   camBusy=false;
-  if(err){stream=null;camHint('Kamera belum aktif',CAMERR[err.name]||'Kamera tidak bisa dibuka ('+err.name+'). Muat ulang halaman, atau pakai Foto contoh.',true);return}
+  if(err){stream=null;camHint('Kamera belum aktif',CAMERR[err.name]||'Kamera tidak bisa dibuka ('+err.name+'). Muat ulang halaman lalu coba lagi.',true);return}
   video.srcObject=stream;try{await video.play()}catch(e){}
   if(video.videoWidth&&setAr(video.videoWidth/video.videoHeight)){S.photos=[];S.clips=[];buildSlots()} // rasio kamera berbeda: ukuran foto menyesuaikan
   video.style.filter=FI[S.fi].css;h.style.display='none';$('#btnAuto').disabled=false;$('#btnCam').textContent='Kamera nyala';
   try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),sel=$('#camSel');
     if(ds.length>1){sel.hidden=false;sel.innerHTML=ds.map((d,i)=>'<option></option>').join('');[...sel.options].forEach((o,i)=>{o.value=ds[i].deviceId;o.textContent=ds[i].label||'Kamera '+(i+1)});const cur=stream.getVideoTracks()[0].getSettings().deviceId;if(cur)sel.value=cur}}catch(e){}
 }
-function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;camHint('Kamera belum aktif','Izinkan akses saat browser meminta, atau pakai Foto contoh.',false);$('#btnAuto').disabled=true;$('#btnCam').textContent='Nyalakan kamera'}
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;camHint('Kamera belum aktif','Izinkan akses saat browser meminta.',false);$('#btnAuto').disabled=true;$('#btnCam').textContent='Nyalakan kamera'}
 $('#camSel').onchange=e=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;startCam(e.target.value)};
 
 /* ---------- halaman 3: hias ---------- */
@@ -597,7 +595,7 @@ $('#btnMirror').onclick=e=>{S.mirror=!S.mirror;e.target.setAttribute('aria-press
   e.target.textContent='Cermin: '+(S.mirror?'nyala':'mati');$('#cam').classList.toggle('nomirror',!S.mirror)};
 $('#btnCancel').onclick=()=>{S.cancel=true};
 $('#camTimer').onclick=()=>{if(!S.busy)setTimer(S.timer===3?5:3)};
-$('#btnReset').onclick=()=>{if(S.busy)return;S.photos=[];S.clips=[];buildSlots();toast('Semua foto diulang. Tekan Mulai jepret')};
+$('#btnReset').onclick=()=>{if(S.busy)return;S.photos=[];S.clips=[];buildSlots();toast('Semua foto diulang. Tekan Mulai foto')};
 $('#btnNew').onclick=()=>{S.photos=[];S.clips=[];S.free=[];S.sel=null;location.hash='#/setup'};
 /* [FITUR] menghasilkan PNG sesuai ukuran pilihan (#size) */
 /* [FITUR] outBlob(): membuat file PNG sesuai ukuran pilihan (#size) sebagai Blob. Blob dipakai (bukan data URL) agar unduhan besar tidak gagal */
@@ -687,10 +685,6 @@ async function saveAlbum(){
   }catch(e){b.disabled=false;toast(e.message||'Gagal menyimpan ke database.')}
 }
 $('#btnAlbum').onclick=saveAlbum;
-/* [FITUR] FOTO CONTOH (tombol "Foto contoh") — gambar di assets/images/selfiecontoh1-4.jpg */
-const SMP=[1,2,3,4].map(n=>{const i=new Image();i.src=TC.asset('images/selfiecontoh'+n+'.jpg');return i});
-$('#btnSample').onclick=async()=>{try{await Promise.all(SMP.map(i=>i.decode()))}catch(e){}
-  for(let i=0;i<cnt();i++){const s=SMP[i%4];S.photos[i]=grab(s,s.naturalWidth,s.naturalHeight,false,W*K,H*K);S.clips[i]=null}buildSlots();toast('Foto contoh dipakai')};
 if(location.protocol==='file:')$('#fileNote').hidden=false;
 /* ---------- Kirim ke HP: QR + transfer langsung antar perangkat (WebRTC lewat PeerJS) ---------- */
 const PEER_OPTS=window.PEER_OPTS||{},CHUNK=64*1024;

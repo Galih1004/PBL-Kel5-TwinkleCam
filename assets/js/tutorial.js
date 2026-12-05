@@ -23,7 +23,7 @@
         {
             emoji: "📸",
             title: "Jepret sendiri atau bareng teman",
-            text: "Tekan Mulai jepret, tiap foto ada hitung mundur. Pilih tata letak 2 foto atau lebih, lalu tekan Undang teman: foto diambil bergantian dari kameramu dan HP temanmu.",
+            text: "Tekan Mulai foto, tiap foto ada hitung mundur. Pilih tata letak 2 foto atau lebih, lalu tekan Undang teman: foto diambil bergantian dari kameramu dan HP temanmu.",
         },
         {
             emoji: "✨",

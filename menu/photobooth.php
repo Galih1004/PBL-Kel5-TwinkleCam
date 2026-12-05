@@ -100,17 +100,16 @@ $user =$_SESSION['user'] ?? null;
                         <!-- AREA KAMERA: semua overlay (hitung mundur, kilatan #flash, tombol Batal) berada DI DALAM kotak ini -->
                         <div class="cam" id="cam">
                             <video id="video" autoplay playsinline muted></video>
-                            <div id="hint"><strong>Kamera belum aktif</strong><span>Izinkan akses saat browser meminta, atau pakai Foto contoh.</span></div>
+                            <div id="hint"><strong>Kamera belum aktif</strong><span>Izinkan akses saat browser meminta.</span></div>
                             <button class="btn btn--outline btn--sm" id="btnCancel" type="button">Batal</button><div id="count" aria-live="assertive"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/></svg><b id="countNum"></b></div><button class="camtimer" id="camTimer" type="button" aria-label="Ganti timer">Timer 3 dtk</button><div class="camstat" id="camStat" aria-live="polite"></div><div id="flash"></div>
                         </div>
                         <div class="shoot-controls">
-                            <button class="btn btn--cta" id="btnAuto" disabled>Mulai jepret</button>
+                            <button class="btn btn--cta" id="btnAuto" disabled>Mulai foto</button>
                             <button class="btn btn--outline" id="btnReset" type="button">Ulang semua foto</button>
                         </div>
                         <div class="row shoot-sub">
                             <select id="camSel" aria-label="Pilih kamera" hidden></select>
                             <button class="btn btn--outline btn--sm" id="btnCam">Nyalakan kamera</button>
-                            <button class="btn btn--outline btn--sm" id="btnSample" type="button">Foto contoh</button>
                             <!-- [FITUR] UNDANG TEMAN: ruang foto bersama (room). Hanya aktif jika tata letak 2 foto atau lebih. Logika: bagian "FOTO BERSAMA" di photobooth.js -->
                             <button class="btn btn--outline btn--sm" id="btnInvite" type="button">👫 Undang teman</button>
                             <button class="chip" type="button" id="btnMirror" aria-pressed="true">Cermin: nyala</button>
