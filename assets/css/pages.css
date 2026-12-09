@@ -580,3 +580,50 @@ body[data-view=join] .stepper{display:none}
 @media(max-width:520px){
  .shoot-controls{flex-direction:column}
 }
+
+/* =========================================================
+   rev19 — ROOM FOTO BERSAMA (sisi pengundang): panel undangan, lobby, chat
+   ========================================================= */
+.room{position:relative;width:min(100%,440px);text-align:left}
+.room h2{text-align:center}.room .muted{text-align:center}
+.rp-x{position:absolute;top:.6rem;right:.6rem;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--text-soft);font-size:1.1rem;cursor:pointer}.rp-x:hover{background:var(--hover);color:var(--text)}
+#roomSetup,#roomLobby{display:grid;gap:.8rem;justify-items:center}
+#roomSetup>*,#roomLobby>*{max-width:100%}
+.room .chips{justify-content:center} #rsChips{max-width:380px}
+.rs-sum{text-align:center;font-size:1.05rem}
+.rs-plan{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin:0;padding:0;list-style:none}
+.rs-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .65rem .2rem .25rem;border-radius:99px;border:1px solid var(--line-strong);font-size:.78rem}
+.rs-pill b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-2);font-size:.75rem}
+.rs-pill.host b{background:var(--cta);color:#fff}
+.warn{color:var(--error)}
+.rs-count{font-weight:700;font-size:.9rem}
+.rs-roster{width:100%;margin:0;padding:0;list-style:none;display:grid;gap:.4rem}
+.rs-row{display:flex;align-items:center;gap:.7rem;padding:.45rem .7rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:.88rem}
+.rs-row div{flex:1;min-width:0}.rs-row b,.rs-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-row small{color:var(--text-soft);font-size:.75rem}
+.rs-state{font-size:.72rem;color:var(--text-soft)}.rs-row.on .rs-state{color:#3ddc97}
+#roomLobby .row,#roomSetup .row{justify-content:center}
+#roomStart{width:100%}#rsCreate{width:100%}
+
+/* avatar (dipakai juga oleh chat) */
+.chatpanel .avatar,.rs-row .avatar{width:34px;height:34px;font-size:.95rem}
+
+/* ----- Tombol & panel chat ----- */
+.chatfab{position:fixed;right:1rem;bottom:1rem;z-index:80;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--cta);color:#fff;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);transition:transform .2s var(--ease)}
+.chatfab:hover{transform:scale(1.07)}
+.chatfab__badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.chatpanel{position:fixed;right:1rem;bottom:1rem;z-index:85;width:min(380px,calc(100vw - 2rem));height:min(560px,calc(100dvh - 2rem));display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.7);animation:um-pop .2s var(--ease)}
+.chatpanel[hidden]{display:none}
+.chatpanel__head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.8rem 1rem;border-bottom:1px solid var(--line)}
+.chatpanel__head small{display:block;color:var(--text-soft);font-size:.75rem}
+.chatpanel__head button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer}.chatpanel__head button:hover{background:var(--hover)}
+.chatlist{flex:1;overflow-y:auto;margin:0;padding:.9rem 1rem;list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.chat-msg{display:flex;gap:.6rem;max-width:90%}.chat-msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.chat-msg p{margin:0}
+.chat-who{display:flex;gap:.5rem;align-items:baseline;font-size:.75rem;color:var(--text-soft)}.chat-who b{color:var(--text)}.chat-msg.mine .chat-who{justify-content:flex-end}
+.chat-bubble{margin-top:.15rem!important;padding:.5rem .8rem;border-radius:16px 16px 16px 4px;background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere}
+.chat-msg.mine .chat-bubble{border-radius:16px 16px 4px 16px;background:var(--cta);color:#fff;border-color:transparent}
+.chat-sys{align-self:center;padding:.2rem .7rem;border-radius:99px;background:var(--surface);font-size:.75rem;color:var(--text-soft);text-align:center}
+.chatform{display:flex;gap:.5rem;padding:.6rem .8rem;border-top:1px solid var(--line)}
+.chatform input{flex:1;min-width:0;padding:.6rem .9rem;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit}
+@media(max-width:640px){.chatpanel{right:.5rem;left:.5rem;bottom:.5rem;width:auto;height:min(70dvh,560px)}}
+@media(prefers-reduced-motion:reduce){.chatpanel,.chatfab{animation:none;transition:none}}

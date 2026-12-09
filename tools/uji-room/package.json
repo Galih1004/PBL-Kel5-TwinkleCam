@@ -1,0 +1,7 @@
+{
+  "name": "uji-room-twinklecam",
+  "private": true,
+  "description": "Uji E2E room foto bersama (jsdom + PeerJS tiruan)",
+  "scripts": { "server": "node server.js", "test": "node room_e2e.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

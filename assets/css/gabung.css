@@ -1,0 +1,110 @@
+/* =========================================================
+   TWINKLE CAM — Antarmuka TEMAN (menu/gabung.php), mobile-first
+   Memakai token tema dari style.css (--bg, --surface, --text, --line, --cta, --accent, ...), jadi gelap/terang ikut.
+   Tinggi layar pakai dvh (tidak tertutup bar browser HP). Target sentuh minimal 44px.
+   ========================================================= */
+.g { min-height: 100dvh; margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+.g * { box-sizing: border-box; }
+.g [hidden] { display: none !important; }
+.g h1 { margin: 0; font-size: 1.55rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+.g p { margin: 0; }
+.g button, .g input, .g a.btn { min-height: 44px; font: inherit; }
+.g button { cursor: pointer; }
+.g .btn--block { width: 100%; }
+
+/* ---------- Layar ---------- */
+.g-screen { display: flex; flex-direction: column; gap: 0.85rem; min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 0.8rem) 1rem calc(env(safe-area-inset-bottom) + 5.2rem); max-width: 520px; margin: 0 auto; }
+.g-center { align-items: center; justify-content: center; text-align: center; padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); }
+.g-sub { color: var(--text-soft); max-width: 34ch; }
+.g-logo { display: flex; align-items: center; gap: 0.5rem; font-family: Pacifico, cursive; font-size: 1.15rem; }
+.g-logo img { border-radius: 9px; }
+.g-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.g-chip { padding: 0.35rem 0.85rem; border-radius: 99px; background: var(--surface-2, var(--surface)); border: 1px solid var(--line); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.g-chip.ok { border-color: #3ddc97; color: #3ddc97; }
+.g-chip.bad { border-color: var(--error); color: var(--error); }
+.g-big { font-size: 4rem; }
+.g-err { color: var(--error); font-size: 0.9rem; max-width: 36ch; }
+.g-spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--line-strong); border-top-color: var(--accent); animation: g-sp 0.8s linear infinite; }
+@keyframes g-sp { to { rotate: 360deg; } }
+
+/* ---------- Intro ---------- */
+.g-form { display: grid; gap: 0.5rem; width: 100%; text-align: left; margin-top: 0.4rem; }
+.g-form label { font-size: 0.85rem; color: var(--text-soft); }
+.g-form input, .g-chat input, .g-tool input { padding: 0.7rem 1rem; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); width: 100%; }
+.g-form input:focus, .g-chat input:focus, .g-tool input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.g-how { margin: 0.6rem 0 0; padding-left: 1.2rem; text-align: left; color: var(--text-soft); font-size: 0.88rem; display: grid; gap: 0.35rem; max-width: 36ch; }
+#gGateQr { width: 220px; height: 220px; background: #fff; border-radius: 12px; padding: 8px; }
+
+/* ---------- Kamera ---------- */
+.g-cam { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 56dvh; overflow: hidden; border-radius: 22px; background: #000; border: 1px solid var(--line); margin-inline: auto; }
+.g-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.g-cam.mirror video { transform: scaleX(-1); }
+.g-guide { position: absolute; left: 50%; top: 50%; width: var(--gw, 100%); height: var(--gh, 56%); translate: -50% -50%; border: 2px dashed rgba(255, 255, 255, 0.85); border-radius: 14px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.42); pointer-events: none; }
+.g-count { position: absolute; inset: 0; display: none; place-items: center; background: rgba(0, 0, 0, 0.25); }
+.g-count.on { display: grid; }
+.g-count b { font-size: min(34vw, 9rem); font-weight: 800; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6); animation: g-pop 0.9s ease-out; }
+@keyframes g-pop { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } }
+.g-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.g-flash.on { animation: g-fl 0.35s ease-out; }
+@keyframes g-fl { from { opacity: 0.95; } to { opacity: 0; } }
+.g-flip { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 44px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.5); color: #fff; }
+
+/* ---------- Giliran, urutan, daftar teman ---------- */
+.g-turn { padding: 0.9rem 1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: center; font-weight: 600; }
+.g-turn.me { background: var(--gradient, var(--cta)); border-color: transparent; color: #fff; animation: g-pulse 1.2s ease-in-out infinite; }
+@keyframes g-pulse { 50% { transform: scale(1.02); } }
+.g-seq { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.g-seq li { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-strong); font-weight: 700; font-size: 0.9rem; position: relative; background: var(--surface); }
+.g-seq li small { position: absolute; bottom: -0.2rem; font-size: 0.55rem; font-weight: 600; opacity: 0.7; }
+.g-seq li.mine { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.g-seq li.done { background: #3ddc97; border-color: #3ddc97; color: #06281a; }
+.g-seq li.now { outline: 3px solid var(--cta); outline-offset: 2px; }
+.g-roster { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+.g-roster li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.7rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; }
+.g-roster li div { flex: 1; min-width: 0; }
+.g-roster b, .g-roster small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-roster small { color: var(--text-soft); font-size: 0.75rem; }
+.g-roster .st { font-size: 0.72rem; color: var(--text-soft); }
+.g-roster li.on .st { color: #3ddc97; }
+.g .avatar { --h: 150; display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; color: #1c1433; background: hsl(var(--h) 65% 78%); }
+
+/* ---------- Hias bersama ---------- */
+.g-prev { position: relative; display: grid; place-items: center; min-height: 36dvh; max-height: 46dvh; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; padding: 0.5rem; }
+.g-prev img { max-width: 100%; max-height: 44dvh; object-fit: contain; border-radius: 8px; touch-action: manipulation; cursor: crosshair; }
+.g-ghost { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.g-ghost span { position: absolute; font-size: 2.2rem; translate: -50% -50%; animation: g-up 0.9s ease-out forwards; }
+@keyframes g-up { to { opacity: 0; transform: translateY(-24px) scale(1.4); } }
+.g-tabs { display: flex; gap: 0.4rem; }
+.g-tabs button, .g-chips button { flex: 1; padding: 0.5rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-weight: 600; }
+.g-tabs button[aria-pressed="true"], .g-chips button[aria-pressed="true"], .g-emos button[aria-pressed="true"] { background: var(--cta); border-color: transparent; color: #fff; }
+.g-tool { min-height: 108px; }
+.g-emos { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 0.35rem; max-height: 26dvh; overflow: auto; padding: 0.2rem; }
+.g-emos button { font-size: 1.5rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.g-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.g-chips button { flex: 0 0 auto; }
+.g-tool .row { display: flex; gap: 0.5rem; }
+.g-hint { color: var(--text-soft); font-size: 0.8rem; margin-bottom: 0.4rem; }
+.g-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.g-quota { color: var(--text-soft); font-size: 0.82rem; }
+
+/* ---------- Chat ---------- */
+.g-fab { position: fixed; right: 1rem; bottom: calc(env(safe-area-inset-bottom) + 1rem); z-index: 30; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--cta); color: #fff; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.6); display: grid; place-items: center; }
+.g-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #ff4d6d; color: #fff; font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; }
+.g-chat { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--bg); max-width: 520px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
+.g-chat > header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 0.7rem) 1rem 0.7rem; border-bottom: 1px solid var(--line); }
+.g-chat > header small { display: block; color: var(--text-soft); font-size: 0.75rem; }
+.g-chat > header button { width: 44px; border: 0; background: transparent; color: var(--text); font-size: 1.2rem; }
+#gChatList { flex: 1; overflow-y: auto; margin: 0; padding: 0.8rem 1rem; list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+.g-chat form { display: flex; gap: 0.5rem; padding: 0.6rem 1rem; border-top: 1px solid var(--line); }
+.cm { display: flex; gap: 0.6rem; max-width: 88%; }
+.cm.mine { align-self: flex-end; flex-direction: row-reverse; }
+.cm p { margin: 0; }
+.cm .who { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.75rem; color: var(--text-soft); }
+.cm.mine .who { justify-content: flex-end; }
+.cm .who b { color: var(--text); }
+.cm .bub { margin-top: 0.15rem; padding: 0.5rem 0.8rem; border-radius: 16px 16px 16px 4px; background: var(--surface); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.cm.mine .bub { border-radius: 16px 16px 4px 16px; background: var(--cta); color: #fff; border-color: transparent; }
+.cs { align-self: center; padding: 0.2rem 0.7rem; border-radius: 99px; background: var(--surface); font-size: 0.75rem; color: var(--text-soft); text-align: center; }
+.g-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 5rem); translate: -50% 0; z-index: 60; max-width: 86vw; padding: 0.6rem 1rem; border-radius: 99px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 0.88rem; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .g *, .g *::before, .g *::after { animation: none !important; transition: none !important; } }

@@ -156,22 +156,6 @@ $user =$_SESSION['user'] ?? null;
     <div class="actions center"><button class="btn btn--cta btn--sm" id="btnQR">Kirim ke HP (QR)</button><button class="btn btn--outline btn--sm" data-go="edit">← Edit lagi</button><button class="btn btn--outline btn--sm" id="btnAlbum">Simpan ke album</button><button class="btn btn--outline btn--sm" data-go="album">Lihat album</button><button class="btn btn--cta btn--sm" id="btnNew">Foto baru </button></div>
   </section>
 
-  <!-- ===== HALAMAN TEMAN (dibuka dari QR "Undang teman" di HP): kamera HP dipakai untuk foto giliran teman.
-                 Logika: startJoin() di photobooth.js. Host mengirim aba-aba "shoot", HP menghitung mundur lalu mengirim fotonya balik (PeerJS). ===== -->
-  <section id="v-join" class="view" hidden>
-    <div class="pagehead"><h1>Foto bareng</h1><p id="joinStat" class="qrstat">Menghubungkan…</p></div>
-    <div class="card join">
-      <div class="cam" id="jcam">
-        <video id="jvideo" autoplay playsinline muted></video>
-        <div id="jhint"><strong>Menyalakan kamera…</strong><span>Izinkan akses kamera saat browser meminta.</span></div>
-        <div id="jcount" aria-live="assertive"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/></svg><b id="jcountNum"></b></div>
-        <div id="jflash"></div>
-      </div>
-      <p class="muted" id="joinTurn">Tunggu giliranmu. Foto diambil bergantian dengan temanmu.</p>
-      <div class="actions center"><button class="btn btn--outline btn--sm" id="btnJoinRetry" type="button" hidden>Coba aktifkan kamera lagi</button><button class="btn btn--outline" id="btnJoinLeave" type="button">Keluar dari room</button></div>
-    </div>
-  </section>
-
   <!-- ===== HALAMAN PENERIMA (dibuka dari QR di HP): menerima foto/video/GIF langsung dari perangkat lain (PeerJS) ===== -->
   
 <section id="v-terima" class="view" hidden>
@@ -194,18 +178,47 @@ $user =$_SESSION['user'] ?? null;
   </div>
 </dialog>
 
-<!-- POP-UP UNDANG TEMAN: QR + tautan room foto bersama (PeerJS). Logika: openRoom() di photobooth.js -->
-<div id="roomModal" class="sheet" role="dialog" aria-modal="true" aria-label="Undang teman">
-  <div class="card qr">
-    <h2>Undang teman</h2>
-    <p class="muted">Minta temanmu memindai QR ini dari HP, atau kirim link-nya. Foto diambil <b>bergantian</b>: kamu, lalu temanmu, dan seterusnya.</p>
-    <canvas id="roomCanvas" width="280" height="280" aria-label="Kode QR undangan"></canvas>
-    <p class="qrstat" id="roomStat">Menyiapkan…</p>
-    <div class="row"><input type="text" id="roomLink" readonly aria-label="Link undangan"><button class="btn btn--outline btn--sm" id="roomCopy" type="button">Salin link</button></div>
-    <p class="tiny muted">Jangan tutup halaman ini selama foto bersama. Foto tidak diunggah ke server; PeerJS hanya mempertemukan dua perangkat.</p>
-    <div class="row" style="justify-content:center"><button class="btn btn--outline btn--sm" id="roomEnd" type="button">Akhiri room</button><button class="btn btn--cta btn--sm" id="roomClose" type="button">Tutup</button></div>
+<!-- ===== UNDANG TEMAN (room foto bersama) =====
+     Sisi pengundang: panel (#roomPanel: pilih jumlah teman -> QR/lobby) + chat (#chatFab, #chatPanel). Logika: room-host.js.
+     Teman TIDAK membuka halaman ini: QR mengarah ke menu/gabung.php (antarmuka khusus HP). -->
+<div id="roomPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+  <div class="card qr room">
+    <button class="rp-x" id="rpClose" type="button" aria-label="Tutup panel">✕</button>
+
+    <!-- LANGKAH A: pilih jumlah teman (menentukan jumlah foto/grid) -->
+<!-- Pilih jumlah teman -->
+    <section id="roomSetup">
+      <h2 id="rsTitle">Undang teman</h2>
+      <div class="chips" id="rsChips" role="group" aria-label="Jumlah teman"></div>
+      <p class="rs-sum"><b id="rsSummary"></b></p>
+      <ol class="rs-plan" id="rsPlan" aria-label="Urutan foto"></ol>
+      <p class="tiny muted">Maksimal 7 teman (8 akun, tata letak 4×2). Jumlah ini juga menentukan banyaknya grid di foto.</p>
+      <p class="tiny warn" id="rsWarn" hidden>Foto yang sudah kamu ambil akan dihapus karena jumlah foto berubah.</p>
+      <button class="btn btn--cta" id="rsCreate" type="button">Buat room &amp; tampilkan QR</button>
+    </section>
+
+    <!-- LANGKAH B: lobby. QR + daftar teman + tombol mulai -->
+    <section id="roomLobby" hidden>
+      <h2 id="roomTitle">Room siap, ajak temanmu</h2>
+      <p class="muted">Minta temanmu memindai QR ini dari HP (atau kirim link-nya). Halaman khusus HP akan terbuka otomatis.</p>
+      <canvas id="roomCanvas" width="280" height="280" aria-label="Kode QR undangan"></canvas>
+      <p class="qrstat" id="roomStat">Menyiapkan…</p>
+      <div class="row"><input type="text" id="roomLink" readonly aria-label="Link undangan"><button class="btn btn--outline btn--sm" id="roomCopy" type="button">Salin link</button></div>
+      <p class="rs-count" id="roomCount">0 teman masuk</p>
+      <ul class="rs-roster" id="rsRoster" aria-live="polite"></ul>
+      <button class="btn btn--cta" id="roomStart" type="button" disabled>Menunggu teman…</button>
+      <div class="row" style="justify-content:center"><button class="btn btn--outline btn--sm" id="roomChat" type="button">💬 Buka chat</button><button class="btn btn--outline btn--sm" id="roomChange" type="button">Ubah jumlah</button><button class="btn btn--outline btn--sm" id="roomEnd" type="button">Akhiri room</button></div>
+      <p class="tiny muted">Jangan tutup halaman ini selama foto bersama. Foto tidak diunggah ke server; PeerJS hanya mempertemukan perangkat.</p>
+    </section>
   </div>
 </div>
+
+<button id="chatFab" class="chatfab" type="button" hidden aria-label="Buka chat room"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="chatfab__badge" id="chatBadge" hidden>0</span></button>
+<aside id="chatPanel" class="chatpanel" hidden aria-label="Chat room">
+  <header class="chatpanel__head"><div><b>Chat room</b><small id="chatMeta">1 online</small></div><button id="chatClose" type="button" aria-label="Tutup chat">✕</button></header>
+  <ol class="chatlist" id="chatList" aria-live="polite"></ol>
+  <form class="chatform" id="chatForm" autocomplete="off"><input id="chatInput" maxlength="200" placeholder="Tulis pesan untuk temanmu…" aria-label="Tulis pesan"><button class="btn btn--cta btn--sm" type="submit">Kirim</button></form>
+</aside>
 
 <div id="qrModal" class="sheet" role="dialog" aria-modal="true" aria-label="Kirim ke HP">
   <div class="card qr">
@@ -226,8 +239,11 @@ $user =$_SESSION['user'] ?? null;
         <script src="../assets/js/frames-data.js"></script>
         <script src="../assets/js/tutorial.js"></script>
         <script src="../assets/js/vendor/qrcode.js"></script>
+        <script src="../assets/js/config.js"></script>
         <script src="../assets/js/vendor/peerjs.min.js"></script>
+        <script src="../assets/js/room-proto.js"></script>
         <script src="../assets/js/albumdb.js"></script>
         <script src="../assets/js/photobooth.js"></script>
+        <script src="../assets/js/room-host.js"></script>
     </body>
 </html>

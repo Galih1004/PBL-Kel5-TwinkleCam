@@ -9,8 +9,7 @@ const W=480,P=32,G=20,F=100,M=12;
 let AR=(()=>{try{const v=+localStorage.getItem('twinkle_cam_ar');if(v>.5&&v<2.4)return v}catch(e){}return 16/9})();
 let H=Math.round(W/AR);
 /* [DATA] TATA LETAK: n = jumlah foto, c = jumlah kolom, name = nama tampil, dup = dicetak 2x (Life4Cuts), F = tinggi area teks. Tambah layout baru = tambah satu entri di sini + masukkan kuncinya ke LGROUP (langkah 1) */
-const LAY={s2:{n:2,c:1,name:'Strip 2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},d4:{n:8,c:2,name:'4×2'},d3:{n:6,c:2,name:'3×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};
-/* [DATA] BINGKAI/TEMPLATE (bg, fg = warna; pat = pola; ink = warna teks). 18 bingkai bawaan + 5 template dari layout.js ditambahkan di bawah. Tambah bingkai = tambah satu objek */
+const LAY={s2:{n:2,c:1,name:'Strip 2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},g5:{n:5,c:2,name:'5 Grid'},d3:{n:6,c:2,name:'3×2'},g7:{n:7,c:2,name:'7 Grid'},d4:{n:8,c:2,name:'4×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};/* [DATA] BINGKAI/TEMPLATE (bg, fg = warna; pat = pola; ink = warna teks). 18 bingkai bawaan + 5 template dari layout.js ditambahkan di bawah. Tambah bingkai = tambah satu objek */
 const FR=window.TFRAMES.map(f=>({...f})); // data bingkai polos ada di frames-data.js
 TC.TEMPLATES.forEach(t=>FR.push({id:t.id,name:t.name,bg:t.c1,fg:t.c2,pat:t.bg?'photo':'grad',ink:t.text,img:t.bg?TC.asset(t.bg):null,shots:t.shots}));
 
@@ -188,6 +187,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FF=()=>LAY[LK()].F||F,cnt=()=>LAY[LK()].n,done=()=>Array.from({length:cnt()}).every((_,i)=>S.photos[i]);
 const curFr=()=>S.custom?{bg:S.custom,fg:'#ffffff',pat:'dots',ink:'#2d1b69'}:FR[S.fr];
 const toast=t=>TC.toast(t);
+/* [FITUR] FOTO BERSAMA: logika room ada di room-host.js (dimuat setelah file ini). Di sini hanya cadangan kosong supaya langkah awal tidak error sebelum modul itu siap. */
+window.RoomHost=window.RoomHost||{active:()=>false,phase:()=>'off',refresh(){},guardShoot:()=>'host',shootFriend(){},onRoute(){},onRender(){},close(){}};
 
 /* ---------- Batas unduhan guest (foto, live photo, dan kirim ke HP dihitung sama) ---------- */
 /* [FITUR] BATAS UNDUH GUEST: FREE = jumlah unduhan gratis (sekarang 1). Login = tanpa batas. Hitungan disimpan di localStorage "twinkle_downloads" */
@@ -261,7 +262,7 @@ function drawFree(c,ui){
       c.fillStyle='#fff';c.font='700 '+hr*1.3+'px sans-serif';c.fillText('✕',-h,-h+1)}
     c.restore()});
 }
-function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.height!==h*K)cv.height=h*K;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingQuality='high';paint(ctx,ui);ctx.setTransform(1,0,0,1,0,0)}
+function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.height!==h*K)cv.height=h*K;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingQuality='high';paint(ctx,ui);ctx.setTransform(1,0,0,1,0,0);window.RoomHost.onRender()}
 
 /* ---------- halaman 1: pilih ---------- */
 /* [BAGIAN 4: LANGKAH 1] pengelompokan kartu tata letak. Format: [nama grup, [kunci LAY]]. LDESC = deskripsi di panel ringkasan */
@@ -382,13 +383,13 @@ function buildSlots(){
   renderLive();
   const dn=done();$('#btnNext').disabled=!dn;$('#btnNext').classList.toggle('pulse',dn);
   $('#btnReset').disabled=!S.photos.some((p,i)=>p&&i<cnt());
-  updateInvite();
+  window.RoomHost.refresh();
   {const f=S.photos.filter(Boolean).length;$('#prog').textContent=f+'/'+cnt()+' foto';$('#barI').style.width=(100*f/cnt())+'%'}
 }
 /* [FITUR] AMBIL SATU FOTO: hitung mundur (S.timer detik) di #count + cincin, rekam klip video pendek, kilatan #flash. Batal lewat S.cancel */
 async function shoot(i){
-  // [FITUR] FOTO BERSAMA: dalam room, foto bergantian. Urutan 1,3,5.. kamera kamu; 2,4,6.. HP teman
-  if(ROOM.peer&&guestTurn(i)){if(roomOn())return shootGuest(i);toast('Teman belum/tidak terhubung, foto ini kamu ambil sendiri')}
+  // [FITUR] FOTO BERSAMA: dalam room, foto bergantian. Foto ke-1,3,5.. kamera kamu; ke-2,4,6.. HP teman (lihat room-host.js)
+  {const rh=window.RoomHost.guardShoot(i);if(rh==='block')return false;if(rh==='friend')return window.RoomHost.shootFriend(i)}
   if(!stream){toast('Nyalakan kamera dulu ya');return}
   if(S.busy)return;S.busy=true;S.cancel=false;
   const c=$('#count'),cam=$('#cam'),clip=[],vw=video.videoWidth,vh=video.videoHeight;
@@ -561,13 +562,16 @@ function showResult(){renderLimit();S.sel=null;render(false);$('#btnAlbum').disa
 
 /* ---------- navigasi antar halaman ---------- */
 /* [BAGIAN 9: ROUTER] urutan langkah. Menambah langkah = tambah nama di sini + <section id="v-NAMA"> di photobooth.html + cabang di route() */
-const VIEWS=['setup','template','shoot','edit','result','terima','join'];
+const VIEWS=['setup','template','shoot','edit','result','terima'];
 function route(){
   ensureFrame();syncCount();
-  let note='';let[v,arg]=location.hash.slice(2).split('/');v=v||'';if(!VIEWS.includes(v))v='setup';
+  let note='';let[v,arg]=location.hash.slice(2).split('/');v=v||'';
+  // tautan undangan lama (#/join/<id>) -> halaman khusus HP teman
+  if(v==='join'){location.replace(TC.link('join')+'?r='+encodeURIComponent(arg||''));return}
+  if(!VIEWS.includes(v))v='setup';
   if((v==='edit'||v==='result')&&!done()){v='shoot';note='Selesaikan semua foto dulu ya 📸';history.replaceState(null,'','#/shoot')}
-  if(prevV==='shoot'&&v!=='shoot'){stopCam();closeRoom()}
-  if(prevV==='join'&&v!=='join')stopJoin();
+  if(prevV==='shoot'&&v!=='shoot')stopCam();
+  window.RoomHost.onRoute(prevV,v); // room: lanjut ke hias / hasil / ditutup bila kembali ke langkah awal
   if(prevV==='result'&&v!=='result'){gifTk++;$('#qrModal').classList.remove('on');closePeer()}
   if(prevV==='terima'&&v!=='terima')closePeer();
   VIEWS.forEach(x=>{const el=$('#v-'+x);if(el)el.hidden=x!==v});
@@ -577,11 +581,10 @@ function route(){
   try{
     if(v==='setup'){buildLays()}
     if(v==='template')buildTemplates();
-    if(v==='shoot'){buildSlots();if(!stream)startCam();updateInvite()}
+    if(v==='shoot'){buildSlots();if(!stream)startCam();window.RoomHost.refresh()}
     if(v==='edit'){buildTabs();render()}
     if(v==='result')showResult();
     if(v==='terima')startReceive(arg);
-    if(v==='join')startJoin(arg);
   }catch(e){console.error(e);note='Ups, ada kendala'+(e&&e.name?' ('+e.name+')':'')+'. Coba ulangi ya'}
   prevV=v;scrollTo(0,0);if(note)toast(note);
 }
@@ -670,7 +673,7 @@ async function saveAlbum(){
     const kodeTemplate=(!S.custom&&f)?f.id:null;
     const meta={
       durasi_timer:S.timer,
-      mode:roomOn()?'bersama':'solo',
+      mode:window.RoomHost.active()?'bersama':'solo',
       caption:S.cap,
       kode_layout:kodeLayout,
       nama_filter:(FI[S.fi]&&FI[S.fi].name)||'Asli',
@@ -775,165 +778,8 @@ function startReceive(id){
   });
 }
 
-/* =====================================================================
-   [BAGIAN 11: FOTO BERSAMA (ROOM) via PeerJS] rev14
-   Alur: host menekan "Undang teman" -> QR/link #/join/<id> -> teman membuka di HP, kamera HP menyala
-   -> foto diambil BERGANTIAN (host: foto 1,3,5..; teman: foto 2,4,6..). Hanya aktif jika tata letak punya >= 2 foto.
-   Pesan (JSON teks, dikirim lewat PeerJS DataConnection):
-     host -> teman : {t:'hello',n,ar}  {t:'shoot',i,timer,n,tw,th}  {t:'cancel'}  {t:'end'}
-     teman -> host : {t:'ready'}    {t:'photo',i,size} + potongan biner JPEG   {t:'fail',i,msg}
-   Foto TIDAK lewat server: PeerJS hanya mempertemukan dua perangkat.
-   ===================================================================== */
-const ROOM={peer:null,conn:null,ready:false,wait:null,rx:null};
-const guestTurn=i=>i%2===1;                                  // giliran teman: indeks ganjil (foto ke-2, 4, ...)
-const roomOn=()=>!!(ROOM.conn&&ROOM.conn.open&&ROOM.ready);   // teman benar-benar siap
-const setR=(t,bad)=>{const e=$('#roomStat');e.textContent=t;e.classList.toggle('bad',!!bad)};
-/* [FITUR] status tombol Undang teman + catatan di panel kanan. Syarat: tata letak >= 2 foto */
-function updateInvite(){
-  const b=$('#btnInvite'),n=$('#roomNote'),ok=cnt()>=2;
-  b.disabled=!ok||S.busy;b.title=ok?'':'Undang teman butuh tata letak 2 foto atau lebih';
-  b.textContent=roomOn()?'👫 Teman terhubung ✓':ROOM.peer?'👫 Menunggu teman…':'👫 Undang teman';
-  n.hidden=false;
-  n.textContent=!ok?'Undang teman hanya tersedia untuk tata letak 2 foto atau lebih.':roomOn()?'Foto ke-'+Array.from({length:cnt()},(_,i)=>i+1).filter(x=>x%2===1).join(', ')+' dari kameramu, foto ke-'+Array.from({length:cnt()},(_,i)=>i+1).filter(x=>x%2===0).join(', ')+' dari HP temanmu.':'Ingin foto bareng? Tekan Undang teman, foto diambil bergantian.';
-}
-/* Membuka pop-up undangan; membuat room (Peer) jika belum ada */
-function openRoom(){
-  if(cnt()<2)return toast('Undang teman butuh tata letak 2 foto atau lebih');
-  $('#roomModal').classList.add('on');
-  if(ROOM.peer)return;
-  if(typeof Peer==='undefined'||typeof qrcode==='undefined'){setR('Library QR belum termuat. Muat ulang halaman.',true);return}
-  setR('Menghubungkan…');$('#roomLink').value='';
-  const id='tcr'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),p=ROOM.peer=new Peer(id,PEER_OPTS);
-  p.on('open',()=>{
-    const url=location.href.split('#')[0]+'#/join/'+id;$('#roomLink').value=url;qrDraw(url,$('#roomCanvas'));
-    const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
-    setR(local?'QR siap, tapi alamat web ini hanya bisa dibuka di perangkat ini. Buka lewat alamat online (Vercel) agar HP temanmu bisa memindainya.':'Menunggu teman memindai QR… jangan tutup halaman ini.',local);updateInvite();
-  });
-  p.on('connection',roomConn);
-  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
-  p.on('error',e=>setR('Gagal menyambung ('+(e.type||e.message)+'). Cek internet lalu tekan Akhiri room dan coba lagi.',true));
-  updateInvite();
-}
-/* Satu teman per room: koneksi kedua ditolak */
-function roomConn(conn){
-  if(ROOM.conn&&ROOM.conn.open){try{conn.close()}catch(e){}return}
-  ROOM.conn=conn;ROOM.ready=false;
-  conn.on('open',()=>{conn.send(JSON.stringify({t:'hello',n:cnt(),ar:AR}));setR('Teman terhubung, menyiapkan kamera HP…')});
-  conn.on('data',roomData);
-  const lost=()=>{if(ROOM.conn!==conn)return;ROOM.conn=null;ROOM.ready=false;if(ROOM.wait)ROOM.wait.resolve(null);setR('Teman terputus. Minta temanmu memindai QR lagi.',true);updateInvite();toast('Teman terputus')};
-  conn.on('close',lost);conn.on('error',lost);
-}
-/* Pesan dari teman: ready / foto (header + potongan biner) / gagal */
-function roomData(d){
-  if(typeof d==='string'){
-    const m=JSON.parse(d);
-    if(m.t==='ready'){ROOM.ready=true;setR('Teman siap! 🎉');updateInvite();toast('Teman bergabung 🎉');setTimeout(()=>$('#roomModal').classList.remove('on'),900)}
-    else if(m.t==='photo')ROOM.rx={i:m.i,size:m.size,parts:[],got:0};
-    else if(m.t==='fail'){if(ROOM.wait&&ROOM.wait.i===m.i)ROOM.wait.resolve(null);toast(m.msg||'Kamera teman bermasalah')}
-  }else if(ROOM.rx){
-    const r=ROOM.rx;r.parts.push(d);r.got+=d.byteLength;
-    if(r.got>=r.size){ROOM.rx=null;if(ROOM.wait&&ROOM.wait.i===r.i)ROOM.wait.resolve(new Blob(r.parts,{type:'image/jpeg'}))}
-  }
-}
-/* Menutup room (dipanggil saat keluar dari langkah Jepret atau menekan Akhiri room) */
-function closeRoom(){
-  const p=ROOM.peer;
-  if(ROOM.conn){try{ROOM.conn.send(JSON.stringify({t:'end'}))}catch(e){}}
-  if(p)setTimeout(()=>{try{p.destroy()}catch(e){}},400); // beri waktu pesan 'end' terkirim
-  ROOM.peer=ROOM.conn=null;ROOM.ready=false;ROOM.rx=null;
-  if(ROOM.wait){ROOM.wait.resolve(null);ROOM.wait=null}
-  $('#roomModal').classList.remove('on');updateInvite();
-}
-/* Foto giliran TEMAN: kirim aba-aba, tampilkan hitung mundur yang sama, lalu tunggu foto dari HP (maks 20 dtk) */
-async function shootGuest(i){
-  if(S.busy)return;S.busy=true;S.cancel=false;
-  const c=$('#count'),cam=$('#cam');
-  document.body.classList.add('shooting');cam.classList.add('busy');$('#camStat').textContent='Foto '+(i+1)+' dari '+cnt()+' · giliran temanmu 📱';
-  const end=()=>{c.classList.remove('on');cam.classList.remove('busy');document.body.classList.remove('shooting');S.busy=false;S.cancel=false;ROOM.wait=null;updateInvite()};
-  const got=new Promise(res=>{ROOM.wait={i,resolve:res}});
-  ROOM.conn.send(JSON.stringify({t:'shoot',i,timer:S.timer,n:cnt(),tw:W*K,th:H*K}));
-  for(let t=S.timer;t>0;t--){
-    $('#countNum').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
-    if(await waitC(1000)){try{ROOM.conn.send(JSON.stringify({t:'cancel'}))}catch(e){}end();toast('Dibatalkan');return false}
-  }
-  c.classList.remove('on');
-  const f=$('#flash');f.classList.add('on');
-  const blob=await Promise.race([got,sleep(20000).then(()=>null)]);
-  f.classList.remove('on');
-  if(!blob){end();toast('Foto teman belum masuk. Coba lagi ya');return false}
-  let ok=true;
-  try{const im=await createImageBitmap(blob);S.photos[i]=grab(im,im.width,im.height,false,W*K,H*K);S.clips[i]=null}catch(e){ok=false}
-  end();buildSlots();if(!ok){toast('Foto teman tidak terbaca. Coba lagi ya');return false}return true;
-}
-$('#btnInvite').onclick=openRoom;
-$('#roomClose').onclick=()=>$('#roomModal').classList.remove('on');
-$('#roomEnd').onclick=closeRoom;
-$('#roomCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#roomLink').value);toast('Link disalin')}catch(e){$('#roomLink').select();toast('Tekan Salin manual (Ctrl+C)')}};
-
-/* ---------- Sisi TEMAN (HP): #/join/<id> ---------- */
-const GUEST={stream:null,conn:null,cancel:false,busy:false,id:null};
-/* Mengirim Blob lewat PeerJS: header JSON (nama, ukuran) lalu potongan 64 KB */
-async function sendBlob(conn,meta,blob){
-  const buf=await blob.arrayBuffer();conn.send(JSON.stringify({...meta,size:buf.byteLength}));
-  for(let o=0;o<buf.byteLength;o+=CHUNK){conn.send(buf.slice(o,o+CHUNK));while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await sleep(30)}
-}
-function stopJoin(){
-  GUEST.cancel=true;GUEST.busy=false;
-  if(GUEST.stream)GUEST.stream.getTracks().forEach(t=>t.stop());GUEST.stream=null;$('#jvideo').srcObject=null;
-  if(GUEST.conn){try{GUEST.conn.close()}catch(e){}GUEST.conn=null}
-  closePeer();
-}
-async function startJoin(id){
-  stopJoin();GUEST.id=id;GUEST.cancel=false;
-  const st=$('#joinStat'),turn=$('#joinTurn'),hint=$('#jhint'),retry=$('#btnJoinRetry');
-  const fail=m=>{st.textContent=m;st.classList.add('bad')};
-  st.classList.remove('bad');retry.hidden=true;
-  if(!id||typeof Peer==='undefined'){fail('Link tidak valid.');return}
-  // 1) kamera HP (selfie)
-  st.textContent='Menyalakan kamera…';hint.style.display='';
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('Browser ini tidak mengizinkan kamera. Buka link lewat HTTPS.');return}
-  try{GUEST.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}
-  catch(e){fail(CAMERR[e.name]||'Kamera tidak bisa dibuka ('+e.name+').');retry.hidden=false;retry.onclick=()=>startJoin(id);return}
-  if(document.body.dataset.view!=='join'){GUEST.stream.getTracks().forEach(t=>t.stop());GUEST.stream=null;return}
-  const jv=$('#jvideo');jv.srcObject=GUEST.stream;try{await jv.play()}catch(e){}hint.style.display='none';
-  // 2) sambung ke host
-  st.textContent='Menghubungkan ke temanmu…';
-  const p=qPeer=new Peer(PEER_OPTS);let opened=false;
-  const to=setTimeout(()=>{if(!opened){fail('Tidak bisa terhubung. Pastikan halaman temanmu masih terbuka, lalu pindai ulang QR-nya.');retry.hidden=false;retry.onclick=()=>startJoin(id)}},30000);
-  p.on('error',e=>{clearTimeout(to);fail('Gagal menyambung ('+(e.type||e.message)+'). Pastikan halaman temanmu masih terbuka.');retry.hidden=false;retry.onclick=()=>startJoin(id)});
-  p.on('open',()=>{
-    const c=GUEST.conn=p.connect(id,{reliable:true});
-    c.on('open',()=>{opened=true;clearTimeout(to);c.send(JSON.stringify({t:'ready'}));st.textContent='Terhubung ✓ Tunggu giliranmu, jangan tutup halaman ini.'});
-    c.on('data',guestData);
-    c.on('close',()=>{if(GUEST.conn===c){GUEST.conn=null;st.textContent='Room ditutup. Terima kasih sudah foto bareng!'}});
-    c.on('error',()=>fail('Koneksi terputus. Pindai ulang QR-nya.'));
-  });
-}
-/* Pesan dari host: hello (info jumlah foto), shoot (giliran kamu), cancel, end */
-function guestData(d){
-  if(typeof d!=='string')return;
-  const m=JSON.parse(d),turn=$('#joinTurn');
-  if(m.t==='hello'){if(m.ar)$('#jcam').style.setProperty('--ar',String(m.ar));const mine=Array.from({length:m.n},(_,i)=>i+1).filter(x=>x%2===0);turn.textContent='Giliranmu: foto ke-'+mine.join(', ')+'. Sisanya diambil temanmu.'}
-  else if(m.t==='shoot')guestShoot(m);
-  else if(m.t==='cancel')GUEST.cancel=true;
-  else if(m.t==='end'){$('#joinStat').textContent='Sesi selesai! Terima kasih 🎉';turn.textContent='Hasil foto ada di perangkat temanmu.'}
-}
-/* Giliran teman: hitung mundur di HP, ambil foto (dicerminkan seperti selfie), kirim JPEG ke host */
-async function guestShoot(m){
-  const conn=GUEST.conn,v=$('#jvideo'),c=$('#jcount'),n=$('#jcountNum'),turn=$('#joinTurn');
-  if(!conn)return;
-  if(GUEST.busy||!GUEST.stream||!v.videoWidth){conn.send(JSON.stringify({t:'fail',i:m.i,msg:'Kamera teman belum siap'}));return}
-  GUEST.busy=true;GUEST.cancel=false;turn.textContent='Giliranmu! Foto ke-'+(m.i+1)+'. Bersiap 📸';
-  for(let t=m.timer;t>0;t--){
-    n.textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');await sleep(1000);
-    if(GUEST.cancel){c.classList.remove('on');GUEST.busy=false;turn.textContent='Dibatalkan. Tunggu giliranmu lagi.';return}
-  }
-  c.classList.remove('on');const f=$('#jflash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),100);
-  try{
-    const cv2=grab(v,v.videoWidth,v.videoHeight,true,m.tw||W*K,m.th||H*K),blob=await new Promise(r=>cv2.toBlob(r,'image/jpeg',.9));
-    await sendBlob(conn,{t:'photo',i:m.i},blob);turn.textContent='Foto ke-'+(m.i+1)+' terkirim ✓ Tunggu giliran berikutnya.';
-  }catch(e){try{conn.send(JSON.stringify({t:'fail',i:m.i,msg:'Foto teman gagal dikirim'}))}catch(_){}turn.textContent='Foto gagal dikirim. Minta temanmu mengulang.'}
-  GUEST.busy=false;
-}
-$('#btnJoinLeave').onclick=()=>{stopJoin();$('#joinStat').textContent='Kamu sudah keluar dari room.';location.hash='#/setup'};
+/* ===================================================================
+   [BAGIAN 11: FOTO BERSAMA] dipindah ke room-host.js (sisi pengundang), room-proto.js (aturan & protokol)
+   dan menu/gabung.php + gabung.js (halaman khusus HP teman). Kode room 1 teman yang lama sudah dihapus dari sini.
+   =================================================================== */
 applyAr();setTimer(3);route();

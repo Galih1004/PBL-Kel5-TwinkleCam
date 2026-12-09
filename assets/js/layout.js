@@ -34,6 +34,7 @@
         profil: "menu/profil.php", // Profil + Membership (khusus login)
         admin: "menu/admin.php", // Panel admin (khusus role admin; server tetap memeriksa)
         templates: "menu/templates.php",
+        join: "menu/gabung.php", // halaman khusus HP untuk teman yang diundang (room foto bersama)
         login: "akun/login.php",
     };
     const GATED = new Set(["album", "profil", "admin"]); // halaman yang wajib login
