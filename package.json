@@ -7,7 +7,6 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.23.1",
-    "vercel": "^68.0.0"
+    "pg": "^8.23.1"
   }
 }

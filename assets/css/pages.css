@@ -219,6 +219,7 @@ body[data-view=terima] .stepper{display:none}
 /* [FITUR] PEMILIH TATA LETAK: grup (Strip, Kotak, ...) berisi kartu .lay; pratinjau = SVG .mini */
 .lay-group h3{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-soft);margin-bottom:.6rem}
 .lay-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.lay-row+.lay-row{margin-top:.7rem}
 .lay{position:relative;display:flex;flex-direction:column;align-items:center;gap:.15rem;min-height:196px;padding:.9rem .6rem .8rem;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);text-align:center}
 .lp{display:grid;place-items:center;width:100%;height:112px;margin-bottom:.5rem}
 .mini{display:grid;grid-template-columns:repeat(var(--c),1fr);align-content:start;gap:3px;height:100%;max-width:100%;padding:6px 6px 16px;background:var(--bg);border-radius:6px;box-shadow:0 0 0 1px var(--line)}
@@ -345,7 +346,7 @@ body[data-view=terima] .stepper{display:none}
 .tpl-grid--img{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tpl__img{display:grid;place-items:center;padding:.6rem;border-radius:10px;background:repeating-conic-gradient(var(--surface-2) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
 .tpl__img img{width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:3px}
-/* grup Strip lebih lebar karena berisi 3 pilihan (Strip 2, 3, 4) */
+/* grup Strip lebar penuh (3 kolom); grup Kotak & Banyak Foto Vertikal/Horizontal masing-masing sejajar kiri-kanan */
 .lay-group:first-child{grid-column:1/-1}.lay-group:first-child .lay-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:560px){.lay-group:first-child .lay-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -387,6 +388,7 @@ body[data-view=join] .stepper{display:none}
 .lays{gap:.8rem}
 .lay-group h3{margin-bottom:.4rem}
 .lay-row{gap:.5rem}
+.lay-row+.lay-row{margin-top:.5rem}
 .lay{min-height:0;padding:.55rem .4rem .5rem;border-radius:12px}
 .lp{height:78px;margin-bottom:.2rem}
 .lay b{font-size:.82rem}.lay small{font-size:.7rem}
@@ -627,3 +629,23 @@ body[data-view=join] .stepper{display:none}
 .chatform input{flex:1;min-width:0;padding:.6rem .9rem;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit}
 @media(max-width:640px){.chatpanel{right:.5rem;left:.5rem;bottom:.5rem;width:auto;height:min(70dvh,560px)}}
 @media(prefers-reduced-motion:reduce){.chatpanel,.chatfab{animation:none;transition:none}}
+
+
+/* ----- Tukar posisi foto (room foto bersama - host) ----- */
+.rs-pill[role="button"]{cursor:pointer;user-select:none;transition:transform .15s var(--ease),border-color .15s,background .15s,box-shadow .15s}
+.rs-pill[role="button"]:hover{border-color:var(--accent);transform:translateY(-1px)}
+.rs-pill[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rs-pill.is-picked{background:var(--cta);border-color:transparent;color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.rs-pill.is-picked b{background:rgba(255,255,255,.22);color:#fff}
+.rs-pill.is-target{border-style:dashed;border-color:var(--accent);background:var(--surface-2)}
+.rs-plan--sm{justify-content:flex-start;margin-top:.35rem}
+.rs-plan--sm .rs-pill{font-size:.74rem;padding:.18rem .55rem .18rem .22rem}
+.rs-swapbox{width:100%;display:grid;gap:.4rem;padding:.65rem .75rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.rs-swapbox .muted{text-align:center}
+.rs-req{width:100%;display:grid;gap:.5rem;padding:.75rem .9rem;border-radius:14px;background:var(--surface-2);border:1.5px solid var(--accent);font-size:.86rem}
+.rs-req p{margin:0;font-weight:600;text-align:center}
+.rs-req .row{justify-content:center}
+.roomswap{margin-top:.55rem;padding:.6rem .75rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.swapbanner{position:fixed;left:50%;bottom:1rem;translate:-50% 0;z-index:90;width:min(440px,calc(100vw - 2rem));display:grid;gap:.55rem;padding:.85rem 1rem;border-radius:18px;background:var(--bg);border:1.5px solid var(--accent);box-shadow:0 20px 50px -12px rgba(0,0,0,.75);animation:um-pop .2s var(--ease)}
+.swapbanner p{margin:0;font-size:.9rem;font-weight:600;text-align:center}
+.swapbanner .row{justify-content:center}

@@ -121,6 +121,10 @@ $user =$_SESSION['user'] ?? null;
                         <!-- PRATINJAU TEMPLATE LANGSUNG: foto muncul di template setiap selesai diambil. Tombol ↻ per foto dibuat renderLive() di photobooth.js -->
                         <div class="live"><div class="livewrap"><canvas id="liveCv" aria-label="Pratinjau hasil di template"></canvas><div id="liveBtns"></div></div></div>
                         <p class="muted tiny roomnote" id="roomNote" hidden></p>
+                        <div class="roomswap" id="roomSwapBox" hidden>
+                            <span class="tiny muted" id="roomSwapHint">Tukar posisi foto (klik 2 nomor):</span>
+                            <ol class="rs-plan rs-plan--sm" id="roomSwapPlan" aria-label="Tukar posisi foto"></ol>
+                        </div>
                         <div class="between"><h3>Timer</h3><div class="seg"><button data-timer="3">3 detik</button><button data-timer="5">5 detik</button></div></div>
                     </div>
                 </div>
@@ -193,7 +197,7 @@ $user =$_SESSION['user'] ?? null;
       <div class="chips" id="rsLays" role="group" aria-label="Variasi grid"></div>
       <p class="rs-sum"><b id="rsSummary"></b></p>
       <ol class="rs-plan" id="rsPlan" aria-label="Urutan foto"></ol>
-      <p class="tiny muted">1 teman (2×1 / 1×2) · 3 teman (2×2 / 4×1) · 5 teman (3×2 / 2×3) · 7 teman (4×2 / 2×4).</p>
+      <p class="tiny muted">1 teman (2×1 / 1×2) · 3 teman (2×2 / 4×1) · 5 teman (3×2) · 7 teman (4×2).</p>
       <p class="tiny warn" id="rsWarn" hidden>Foto yang sudah kamu ambil akan dihapus karena jumlah foto berubah.</p>
       <button class="btn btn--cta" id="rsCreate" type="button">Buat room &amp; tampilkan QR</button>
     </section>
@@ -206,6 +210,17 @@ $user =$_SESSION['user'] ?? null;
       <p class="qrstat" id="roomStat">Menyiapkan…</p>
       <div class="row"><input type="text" id="roomLink" readonly aria-label="Link undangan"><button class="btn btn--outline btn--sm" id="roomCopy" type="button">Salin link</button></div>
       <p class="rs-count" id="roomCount">0 teman masuk</p>
+      <div class="rs-swapbox">
+        <p class="tiny muted" id="rlPlanHint">Susunan posisi foto (ketuk 2 nomor untuk tukar posisi):</p>
+        <ol class="rs-plan" id="rlPlan" aria-label="Susunan posisi foto"></ol>
+      </div>
+      <div class="rs-req" id="rlSwapReq" hidden role="alert">
+        <p id="rlSwapReqText"></p>
+        <div class="row">
+          <button class="btn btn--cta btn--sm" id="rlSwapAccept" type="button">Terima</button>
+          <button class="btn btn--outline btn--sm" id="rlSwapReject" type="button">Tolak</button>
+        </div>
+      </div>
       <ul class="rs-roster" id="rsRoster" aria-live="polite"></ul>
       <button class="btn btn--outline btn--block" id="roomPickTpl" type="button">🎨 Pilih template dulu →</button>
       <button class="btn btn--cta" id="roomStart" type="button" disabled>Menunggu teman…</button>
@@ -214,7 +229,13 @@ $user =$_SESSION['user'] ?? null;
     </section>
   </div>
 </div>
-
+<div id="swapBanner" class="swapbanner" hidden role="alert">
+  <p id="swapBannerText"></p>
+  <div class="row">
+    <button class="btn btn--cta btn--sm" id="swapBannerAccept" type="button">Terima tukar</button>
+    <button class="btn btn--outline btn--sm" id="swapBannerReject" type="button">Tolak</button>
+  </div>
+</div>
 <button id="chatFab" class="chatfab" type="button" hidden aria-label="Buka chat room"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="chatfab__badge" id="chatBadge" hidden>0</span></button>
 <aside id="chatPanel" class="chatpanel" hidden aria-label="Chat room">
   <header class="chatpanel__head"><div><b>Chat room</b><small id="chatMeta">1 online</small></div><button id="chatClose" type="button" aria-label="Tutup chat">✕</button></header>

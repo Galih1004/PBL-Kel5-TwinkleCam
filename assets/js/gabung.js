@@ -1,7 +1,7 @@
 /* =========================================================
    TWINKLE CAM — Antarmuka TEMAN yang diundang (menu/gabung.php), khusus HP
    Alur: gerbang (jika dibuka di komputer) -> intro (nama + kamera) -> sambung ke pengundang (PeerJS)
-         -> lobby / jepret bergantian (giliran = foto GENAP) -> hias bersama (stiker, filter, teks) -> selesai.
+         -> lobby / jepret bergantian (sesuai susunan posisi) -> hias bersama (stiker, filter, teks) -> selesai.
    Teman berhenti setelah hias: hasil akhir hanya bisa dilihat & diunduh pengundang.
    Aturan giliran dan format pesan: room-proto.js. Sisi pengundang: room-host.js.
    ========================================================= */
@@ -16,7 +16,8 @@
     };
     const G = {
         peer: null, conn: null, stream: null, facing: "user", mirror: true, busy: false, cancel: false, over: false,
-        name: "", cid: "", you: null, host: "Pengundang", N: 0, n: 0, ar: 16 / 9, roster: [], have: [], nowI: -1,
+        name: "", cid: "", you: null, host: "Pengundang", N: 0, n: 0, owners: ["host", 0], ar: 16 / 9, roster: [], have: [], nowI: -1,
+        swapMode: false, swapPending: false,
         emo: [], filters: [], fi: 0, cap: "", sel: null, mine: 0, tab: "stk", retries: 0, rx: null, prevSeq: 0, prevUrl: null,
         unread: 0, chatOpen: false, screen: "", phase: "",
     };
@@ -134,6 +135,8 @@
     }
     function onClose(c) {
         if (G.conn !== c || G.over) return;
+        G.swapMode = false;
+        G.swapPending = false;
         if (G.retries < 3) { // jaringan HP sering putus sebentar: coba sambung lagi otomatis (slot tetap dicadangkan pengundang)
             G.retries++;
             $("#gStatus").textContent = "Menyambung ulang…";
@@ -155,7 +158,11 @@
     const H = {
         welcome(m) {
             G.retries = 0;
-            G.you = m.you; G.host = m.host; G.N = m.N; G.n = m.n; G.ar = m.ar || G.ar; G.emo = m.emo || []; G.filters = m.filters || []; G.fi = m.fi || 0; G.cap = m.cap || ""; G.have = Array.isArray(m.have) ? m.have : [];
+            G.you = m.you; G.host = m.host; G.N = m.N; G.n = m.n;
+            G.owners = P_.normalizeOwners(m.N, m.owners);
+            G.swapMode = false;
+            G.swapPending = false;
+            G.ar = m.ar || G.ar; G.emo = m.emo || []; G.filters = m.filters || []; G.fi = m.fi || 0; G.cap = m.cap || ""; G.have = Array.isArray(m.have) ? m.have : [];
             LS.set("twinkle_cid_" + ROOM_ID, G.cid);
             $("#gChatList").innerHTML = "";
             (m.history || []).forEach(addChat);
@@ -173,8 +180,24 @@
             const t = { full: ["Room penuh", "Semua kursi sudah terisi."], started: ["Room sudah dimulai", "Sesi foto sudah berjalan. Minta pengundang membuat room baru."], ended: ["Room sudah ditutup", "Minta pengundang membuat QR yang baru."], version: ["Versi halaman berbeda", "Muat ulang halaman ini lalu coba lagi."] }[m.reason] || ["Tidak bisa masuk", "Minta QR yang baru dari pengundang."];
             showState(t[0], t[1]);
         },
-        roster(m) { G.host = m.host || G.host; G.roster = m.friends || []; renderRoster() },
-        phase(m) { if (m.n) G.n = m.n; if (m.phase === "edit") { G.fi = m.fi ?? G.fi; G.cap = m.cap ?? G.cap } applyPhase(m.phase) },
+        roster(m) {
+            G.host = m.host || G.host;
+            if (m.owners) G.owners = P_.normalizeOwners(G.N, m.owners);
+            G.roster = m.friends || [];
+            renderRoster();
+            renderSeq();
+        },
+        phase(m) {
+            if (m.n) G.n = m.n;
+            if (m.owners) G.owners = P_.normalizeOwners(G.N, m.owners);
+            if (m.phase !== "lobby" && m.phase !== "shoot") {
+                G.swapMode = false;
+                G.swapPending = false;
+            }
+            if (m.phase === "edit") { G.fi = m.fi ?? G.fi; G.cap = m.cap ?? G.cap }
+            applyPhase(m.phase);
+            renderSeq();
+        },
         turn(m) {
             G.nowI = m.i;
             const mine = !m.host && G.you && m.slot === G.you.slot;
@@ -184,6 +207,11 @@
         shoot: onShoot,
         cancel() { G.cancel = true },
         progress(m) { G.have = Array.isArray(m.have) ? m.have : []; renderSeq() },
+        "swap-res"(m) {
+            G.swapPending = false;
+            renderSeq();
+            if (m.msg) toast(m.msg);
+        },
         chat: addChat,
         "stk-full"() { G.mine = P_.PER_FRIEND_STICKERS; updateQuota(); toast("Batas " + P_.PER_FRIEND_STICKERS + " stiker per orang") },
         done() { G.over = true; closeNet(); stopCamera(); $("#gDoneTitle").textContent = "Selesai, " + G.name + "!"; show("gDone") },
@@ -215,11 +243,23 @@
         renderRoster();
     }
 
-    /* ---------- Giliran ---------- */
+    /* ---------- Giliran & tukar posisi ---------- */
     function setTurn(text, me) {
         const t = $("#gTurn");
         t.textContent = text;
         t.classList.toggle("me", !!me);
+    }
+    function requestSwapTo(targetI) {
+        if (G.busy) return toast("Tunggu giliran jepret selesai dulu ya");
+        if (!G.you) return;
+        const owners = P_.normalizeOwners(G.N, G.owners);
+        const myI = owners.findIndex((o) => o === G.you.slot);
+        if (myI < 0 || myI === targetI) return;
+        G.swapMode = false;
+        G.swapPending = true;
+        renderSeq();
+        send({ t: "swap-req", targetI });
+        toast(`Permintaan tukar ke Foto ke-${targetI + 1} dikirim ke ${G.host}…`);
     }
     async function onShoot(m) {
         const v = $("#gVideo");
@@ -227,6 +267,7 @@
         const timer = Math.min(10, Math.max(1, +m.timer || 3)), tw = Math.min(2400, +m.tw || 960), th = Math.min(2400, +m.th || 540);
         G.busy = true;
         G.cancel = false;
+        G.swapMode = false;
         G.nowI = m.i;
         setTurn(`Giliranmu! Foto ke-${m.num}. Bersiap 📸`, true);
         renderSeq();
@@ -237,7 +278,7 @@
             void $("#gCount").offsetWidth;
             $("#gCount").classList.add("on");
             await P_.sleep(1000);
-            if (G.cancel) { $("#gCount").classList.remove("on"); G.busy = false; setTurn("Dibatalkan. Tunggu giliranmu lagi.", false); return }
+            if (G.cancel) { $("#gCount").classList.remove("on"); G.busy = false; setTurn("Dibatalkan. Tunggu giliranmu lagi.", false); renderSeq(); return }
         }
         $("#gCount").classList.remove("on");
         $("#gFlash").classList.remove("on");
@@ -253,25 +294,79 @@
             setTurn("Foto gagal dikirim. Minta pengundang mengulang.", false);
         }
         G.busy = false;
+        renderSeq();
     }
     function renderSeq() {
         const ol = $("#gSeq");
+        if (!ol) return;
         ol.innerHTML = "";
+        const owners = P_.normalizeOwners(G.N, G.owners);
+        const canSwap = (G.phase === "lobby" || G.phase === "shoot") && !G.busy && !G.swapPending && !!G.you;
+
+        const swapBtn = $("#gSwapBtn");
+        if (swapBtn) {
+            swapBtn.hidden = G.phase !== "lobby" && G.phase !== "shoot";
+            swapBtn.disabled = !canSwap;
+            swapBtn.textContent = G.swapPending ? "Menunggu persetujuan…" : G.swapMode ? "Batal tukar" : "Tukar posisi";
+            swapBtn.onclick = () => {
+                if (!canSwap) return;
+                G.swapMode = !G.swapMode;
+                renderSeq();
+                if (G.swapMode) toast("Ketuk nomor posisi tujuan untuk minta tukar");
+            };
+        }
+        const swapHint = $("#gSwapHint");
+        if (swapHint) {
+            swapHint.textContent = G.swapPending
+                ? `Menunggu persetujuan ${G.host}…`
+                : G.swapMode
+                  ? "Ketuk nomor posisi tujuan untuk minta tukar:"
+                  : "Ketuk nomormu untuk minta tukar posisi:";
+        }
+
         for (let i = 0; i < G.n; i++) {
-            const o = P_.ownerOf(i), mine = !o.host && G.you && o.slot === G.you.slot;
+            const o = P_.ownerOf(i, owners), mine = !o.host && G.you && o.slot === G.you.slot;
             const li = document.createElement("li");
-            li.className = (mine ? "mine " : "") + (G.have[i] ? "done " : i === G.nowI ? "now " : "");
+            li.className =
+                (mine ? "mine " : "") +
+                (G.have[i] ? "done " : i === G.nowI ? "now " : "") +
+                (mine && G.swapMode ? "is-picked " : "") +
+                (!mine && G.swapMode && canSwap ? "is-target " : "");
             li.textContent = i + 1;
             const who = document.createElement("small");
             who.textContent = o.host ? initial(G.host) : initial((G.roster.find((f) => f.slot === o.slot) || {}).name || "T");
             li.appendChild(who);
             li.setAttribute("aria-label", `Foto ${i + 1}${mine ? " (kamu)" : ""}${G.have[i] ? ", sudah diambil" : ""}`);
+
+            if (canSwap) {
+                li.setAttribute("role", "button");
+                li.tabIndex = 0;
+                const handlePick = () => {
+                    if (mine) {
+                        G.swapMode = !G.swapMode;
+                        renderSeq();
+                        if (G.swapMode) toast("Ketuk nomor posisi tujuan untuk minta tukar");
+                    } else if (G.swapMode) {
+                        requestSwapTo(i);
+                    } else {
+                        toast("Ketuk nomormu dulu untuk memilih posisi tukar");
+                    }
+                };
+                li.onclick = handlePick;
+                li.onkeydown = (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handlePick();
+                    }
+                };
+            }
             ol.appendChild(li);
         }
     }
     function renderRoster() {
         const ul = $("#gRoster");
         ul.innerHTML = "";
+        const owners = P_.normalizeOwners(G.N, G.owners);
         const row = (name, sub, state, on) => {
             const li = document.createElement("li");
             li.className = on ? "on" : "";
@@ -284,10 +379,12 @@
             li.querySelector(".st").textContent = state;
             ul.appendChild(li);
         };
-        row(G.host, "Pengundang · foto ke-1", "host", true);
-        (G.roster.length ? G.roster : G.you ? [{ slot: G.you.slot, name: G.you.name, online: true, nums: G.you.nums }] : []).forEach((f) =>
-            row(f.name || "Menunggu teman…", "Foto ke-" + (f.nums || []).join(", ") + (G.you && f.slot === G.you.slot ? " · kamu" : ""), f.online ? "online" : f.name ? "terputus" : "belum masuk", f.online),
-        );
+        const hostNums = P_.numbersOf(G.N, "host", owners);
+        row(G.host, "Pengundang" + (hostNums.length ? " · foto ke-" + hostNums.join(", ") : ""), "host", true);
+        (G.roster.length ? G.roster : G.you ? [{ slot: G.you.slot, name: G.you.name, online: true, nums: P_.numbersOf(G.N, G.you.slot, owners) }] : []).forEach((f) => {
+            const nums = f.nums && f.nums.length ? f.nums : P_.numbersOf(G.N, f.slot, owners);
+            row(f.name || "Menunggu teman…", "Foto ke-" + nums.join(", ") + (G.you && f.slot === G.you.slot ? " · kamu" : ""), f.online ? "online" : f.name ? "terputus" : "belum masuk", f.online);
+        });
     }
 
     /* ---------- Hias bersama ---------- */

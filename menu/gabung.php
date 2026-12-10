@@ -78,6 +78,10 @@
             </div>
             <div class="g-turn" id="gTurn" aria-live="polite">Menunggu pengundang memulai…</div>
             <ol class="g-seq" id="gSeq" aria-label="Urutan foto"></ol>
+            <div class="g-swapbar">
+                <button class="btn btn--outline btn--sm" id="gSwapBtn" type="button">⇄ Minta tukar posisi</button>
+    <span class="g-swaphint" id="gSwapHint" hidden>Ketuk kotak nomor posisi tujuan di atas</span>
+</div>
             <ul class="g-roster" id="gRoster"></ul>
         </section>
 

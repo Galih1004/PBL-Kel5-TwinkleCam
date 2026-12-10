@@ -53,16 +53,16 @@ async function joinGuest(link, name, extra = {}) {
   const H = await open("menu/photobooth.php#/shoot", { store: HOSTUSER });
   ok(H.errors.length === 0, "host: halaman jepret termuat tanpa error JS " + H.errors.join("|"));
   ok(typeof H.w.RoomHost.state === "object" && H.w.RoomHost.phase() === "off", "host: modul room aktif, status off");
-  ok(txt(H.d, "#btnInvite") === "👫 Undang teman" && /kamu di foto ganjil/.test(txt(H.d, "#roomNote")), "host: tombol Undang teman + keterangan aturan ganjil/genap");
+  ok(txt(H.d, "#btnInvite") === "👫 Undang teman" && /1 akun mengisi 1 grid/.test(txt(H.d, "#roomNote")), "host: tombol Undang teman + keterangan 1 akun 1 grid");
   H.d.getElementById("btnInvite").click();
   ok(H.d.getElementById("roomPanel").classList.contains("on") && vis(H.d, "#roomSetup") && !vis(H.d, "#roomLobby"), "host: klik Undang teman membuka panel pilih jumlah");
-  const chips = [...H.d.querySelectorAll("#rsChips [data-n]")]; ok(chips.length === 4, "host: pilihan 1-4 teman (maks 4 = 8 foto)");
-  const sums = []; for (const n of [1, 2, 3, 4]) { H.d.querySelector(`#rsChips [data-n="${n}"]`).click(); sums.push(txt(H.d, "#rsSummary")); }
-  ok(/^2 foto · Strip 2 \| 4 foto · .+ \| 6 foto · 3×2 \| 8 foto · 4×2$/.test(sums.join(" | ")), "host: jumlah teman menentukan grid (template pilihanmu dipertahankan bila jumlah fotonya cocok) -> " + sums.join(" | "));
-  H.d.querySelector('#rsChips [data-n="4"]').click();
+  const chips = [...H.d.querySelectorAll("#rsChips [data-n]")]; ok(chips.length === 4, "host: pilihan 1, 3, 5, 7 teman (maks 7 = 8 akun)");
+  const sums = []; for (const n of [1, 3, 5, 7]) { H.d.querySelector(`#rsChips [data-n="${n}"]`).click(); sums.push(txt(H.d, "#rsSummary")); }
+  ok(/^2 akun · .+ \| 4 akun · .+ \| 6 akun · .+ \| 8 akun · .+$/.test(sums.join(" | ")), "host: jumlah teman menentukan jumlah akun & grid -> " + sums.join(" | "));
+  H.d.querySelector('#rsChips [data-n="7"]').click();
   const pills = [...H.d.querySelectorAll("#rsPlan li")].map((l) => l.textContent.replace(/\s+/g, ""));
-  ok(pills.join(",") === "1Kamu,2Teman1,3Kamu,4Teman2,5Kamu,6Teman3,7Kamu,8Teman4", "host: urutan 4 teman = ganjil kamu, genap teman -> " + pills.join(","));
-  H.d.querySelector('#rsChips [data-n="2"]').click();
+  ok(pills.join(",") === "1Kamu,2Teman1,3Kamu,4Teman2,5Teman3,6Teman4,7Teman5,8Teman6".replace("3Kamu,4Teman2,5Teman3,6Teman4,7Teman5,8Teman6", "3Teman2,4Teman3,5Teman4,6Teman5,7Teman6,8Teman7"), "host: urutan 7 teman = 1 akun 1 grid -> " + pills.join(","));
+  H.d.querySelector('#rsChips [data-n="3"]').click();
 
   // ---------- B. Buat room ----------
   H.d.getElementById("rsCreate").click();
