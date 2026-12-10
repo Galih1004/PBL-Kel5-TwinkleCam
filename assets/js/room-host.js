@@ -9,7 +9,8 @@
 window.RoomHost = (() => {
     const P_ = RoomProto;
     const q = (s) => document.querySelector(s);
-    const R = { phase: "off", peer: null, id: null, N: 1, link: "", friends: [], chat: [], wait: null, unread: 0, chatOpen: false, setupN: 1, seq: 0, sending: false, timer: 0 };
+    const R = { phase: "off", peer: null, id: null, N: 1, link: "", friends: [], chat: [], wait: null, unread: 0, chatOpen: false, setupN: 1, setupLay: "s2", seq: 0, sending: false, timer: 0 };
+    const LAY_LABEL = { s2: "2×1 (Strip 2)", h2: "1×2", g4: "2×2 (Kotak)", s4: "4×1 (Strip 4)", d3: "3×2", h6: "2×3", d4: "4×2", h8: "2×4" };
     // phase: off | lobby | shoot | edit | done
     const hostName = () => P_.clean((TC.auth.user() || {}).name, 20) || "Pengundang";
     const nameOf = (k) => (R.friends[k] && R.friends[k].name) || "Teman " + (k + 1);
@@ -31,16 +32,14 @@ window.RoomHost = (() => {
     const initial = (name) => (String(name).trim().charAt(0) || "?").toUpperCase();
 
     /* ---------- Tata letak mengikuti jumlah teman ---------- */
-    function applyLayout(photos) {
-        const key = P_.LAYOUT_FOR[photos],
+    function applyLayout(photos, layKey) {
+        const key = layKey || P_.LAYOUT_FOR[photos],
+            targetSize = window.TSIZE ? window.TSIZE[key] : null,
             f = FR[S.fr];
-        if (f && f.ti && f.n !== photos) {
-            // template gambar hanya punya 2/3/4 foto: kalau tidak cocok pakai bingkai polos Twinkle
+        if (f && f.ti && (f.n !== photos || (targetSize && window.tsizeOf(f) !== targetSize))) {
             S.fr = Math.max(0, FR.findIndex((x) => x.id === "twinkle"));
-            toast("Template " + f.name + " tidak punya " + photos + " foto, memakai bingkai Twinkle");
         }
-        const cur = FR[S.fr];
-        if (!(cur && cur.ti && cur.n === photos)) S.lay = key;
+        S.lay = key;
         ensureFrame();
         S.photos = [];
         S.clips = [];
@@ -59,18 +58,27 @@ window.RoomHost = (() => {
         q("#roomLobby").hidden = step !== "lobby";
     }
     const hidePanel = () => panel().classList.remove("on");
-    const layName = (photos) => {
-        const f = FR[S.fr];
-        return f && f.ti && f.n === photos ? f.name + " (template)" : LAY[P_.LAYOUT_FOR[photos]].name;
+   const layName = (photos, layKey) => {
+        const k = layKey || R.setupLay || P_.LAYOUT_FOR[photos],
+            f = FR[S.fr],
+            targetSize = window.TSIZE ? window.TSIZE[k] : null;
+        return f && f.ti && f.n === photos && (!targetSize || window.tsizeOf(f) === targetSize)
+            ? f.name + " (template)"
+            : LAY_LABEL[k] || LAY[k].name;
     };
 
-function renderSetup() {
+    function renderSetup() {
         const n = R.setupN,
-            photos = P_.photosFor(n);
-        q("#rsChips").innerHTML = Array.from({ length: P_.MAX_FRIENDS }, (_, i) => i + 1)
+            photos = P_.photosFor(n),
+            opts = P_.LAYOUTS_FOR[photos] || [P_.LAYOUT_FOR[photos]];
+        if (!opts.includes(R.setupLay)) R.setupLay = opts.includes(S.lay) ? S.lay : opts[0];
+        q("#rsChips").innerHTML = P_.FRIEND_OPTIONS
             .map((v) => `<button type="button" class="chip" data-n="${v}" aria-pressed="${v === n}">${v} teman</button>`)
             .join("");
-        q("#rsSummary").textContent = `${photos} akun · ${layName(photos)}`;
+        q("#rsLays").innerHTML = opts
+            .map((k) => `<button type="button" class="chip" data-lay="${k}" aria-pressed="${k === R.setupLay}">${LAY_LABEL[k] || LAY[k].name}</button>`)
+            .join("");
+        q("#rsSummary").textContent = `${photos} akun · ${layName(photos, R.setupLay)}`;
         const pills = P_.plan(n).map((p) => `<li class="rs-pill ${p.host ? "host" : "friend"}"><b>${p.num}</b>${p.host ? "Kamu" : "Teman " + (p.slot + 1)}</li>`).join("");
         q("#rsPlan").innerHTML = pills;
         q("#rsWarn").hidden = !S.photos.some(Boolean);
@@ -117,7 +125,7 @@ function renderSetup() {
         if (typeof Peer === "undefined" || typeof qrcode === "undefined") return toast("Library QR/PeerJS belum termuat. Muat ulang halaman.");
         if (S.busy) return toast("Tunggu sesi foto selesai dulu ya");
         R.N = R.setupN;
-        applyLayout(G());
+        applyLayout(G(), R.setupLay);
         R.friends = Array.from({ length: R.N }, () => ({ cid: null, name: "", conn: null, online: false, wait: null, lastChat: 0 }));
         R.chat = [];
         R.unread = 0;
@@ -354,6 +362,7 @@ function start() {
         all({ t: "phase", phase: "shoot", n: G() });
         addChat({ who: "sys", text: "Sesi foto dimulai. Foto ke-1: " + hostName() + ", foto berikutnya: tiap teman (1 akun 1 grid)." });
         hidePanel();
+        if (location.hash !== "#/shoot") location.hash = "#/shoot";
         refresh();
         toast("Siap! Tekan “Mulai foto” untuk mulai jepret bergantian 📸");
     }
@@ -439,9 +448,12 @@ function start() {
     /* ---------- Navigasi antar langkah ---------- */
     function onRoute(prev, v) {
         if (R.phase === "off") return;
-        if (v === "shoot") {
-            if (R.phase === "edit") {
-                R.phase = "shoot"; // kembali ke jepret (mis. ulang satu foto): teman menyalakan kamera lagi
+        if (v === "template") {
+            if (R.phase === "lobby") hidePanel();
+        } else if (v === "shoot") {
+            if (R.phase === "lobby") showPanel("lobby");
+            else if (R.phase === "edit") {
+                R.phase = "shoot";
                 all({ t: "phase", phase: "shoot", n: G() });
             }
         } else if (v === "edit") {
@@ -532,7 +544,10 @@ function refresh() {
     }
     function open() {
         if (R.phase === "off") {
-            R.setupN = Math.min(R.setupN, P_.MAX_FRIENDS);
+            if (!P_.FRIEND_OPTIONS.includes(R.setupN)) R.setupN = P_.FRIEND_OPTIONS[0];
+            const photos = P_.photosFor(R.setupN),
+                opts = P_.LAYOUTS_FOR[photos] || [];
+            R.setupLay = opts.includes(S.lay) ? S.lay : opts[0];
             renderSetup();
             showPanel("setup");
         } else showPanel("lobby");
@@ -552,9 +567,19 @@ function refresh() {
     on("#chatFab", () => toggleChat(true));
     on("#chatClose", () => toggleChat(false));
     on("#roomChat", () => { hidePanel(); toggleChat(true) });
+    on("#roomPickTpl", () => { location.hash = "#/template"; });
     q("#rsChips").onclick = (e) => {
         const b = e.target.closest("[data-n]");
-        if (b) { R.setupN = +b.dataset.n; renderSetup() }
+        if (b) {
+            R.setupN = +b.dataset.n;
+            const opts = P_.LAYOUTS_FOR[P_.photosFor(R.setupN)] || [];
+            if (!opts.includes(R.setupLay)) R.setupLay = opts[0];
+            renderSetup();
+        }
+    };
+    q("#rsLays").onclick = (e) => {
+        const b = e.target.closest("[data-lay]");
+        if (b) { R.setupLay = b.dataset.lay; renderSetup(); }
     };
     q("#chatForm").onsubmit = (e) => {
         e.preventDefault();
@@ -564,7 +589,10 @@ function refresh() {
         addChat({ who: "host", name: hostName(), text });
     };
     document.addEventListener("keydown", (e) => e.key === "Escape" && R.chatOpen && toggleChat(false));
-
     refresh();
+    if (new URLSearchParams(location.search).get("bersama") === "1") {
+        history.replaceState(null, "", location.pathname + (location.hash || "#/setup"));
+        setTimeout(open, 80);
+    }
     return { active: () => R.phase !== "off", phase: () => R.phase, open, refresh, guardShoot, shootFriend, onRoute, onRender, close: closeRoom, state: R };
 })();

@@ -5,18 +5,29 @@ const PLAIN = [
     ...(window.TFRAMES || []).map((f) => ({ id: f.id, name: f.name, bg: f.bg, fg: f.fg || f.bg, ink: f.ink })),
 ];
 /* Ukuran polos: kolom x baris yang digambar pada kartu + kunci tata letak untuk tombol "Pakai" */
-const GRID = { "1x1": { c: 1, n: 1, lay: "p1" }, "2x2": { c: 2, n: 4, lay: "g4" }, "3x2": { c: 2, n: 6, lay: "d3" }, "4x2": { c: 2, n: 8, lay: "d4" } };
+const GRID = {
+    "1x1": { c: 1, n: 1, lay: "p1" },
+    "1x2": { c: 2, n: 2, lay: "h2" },
+    "2x2": { c: 2, n: 4, lay: "g4" },
+    "3x2": { c: 2, n: 6, lay: "d3" },
+    "2x3": { c: 3, n: 6, lay: "h6" },
+    "4x2": { c: 2, n: 8, lay: "d4" },
+    "2x4": { c: 4, n: 8, lay: "h8" },
+};
 
 /* [DATA] Daftar chip. k = kunci, test = fungsi penyaring template gambar */
 const SIZES = [
     ["all", "Semua"],
     ["1x1", "1x1"],
     ["2x1", "2x1"],
+    ["1x2", "1x2"],
     ["3x1", "3x1"],
     ["4x1", "4x1"],
     ["2x2", "2x2"],
     ["3x2", "3x2"],
+    ["2x3", "2x3"],
     ["4x2", "4x2"],
+    ["2x4", "2x4"],
 ];
 const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));

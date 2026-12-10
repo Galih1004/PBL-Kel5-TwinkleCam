@@ -30,11 +30,12 @@
     const PAGES = {
         home: "index.php",
         booth: "menu/photobooth.php",
-        album: "menu/menu.php", // halaman Riwayat Album
-        profil: "menu/profil.php", // Profil + Membership (khusus login)
-        admin: "menu/admin.php", // Panel admin (khusus role admin; server tetap memeriksa)
+        bersama: "menu/photobooth.php?bersama=1",
+        album: "menu/menu.php",
+        profil: "menu/profil.php",
+        admin: "menu/admin.php",
         templates: "menu/templates.php",
-        join: "menu/gabung.php", // halaman khusus HP untuk teman yang diundang (room foto bersama)
+        join: "menu/gabung.php",
         login: "akun/login.php",
     };
     const GATED = new Set(["album", "profil", "admin"]); // halaman yang wajib login
@@ -209,6 +210,7 @@
     };
 
     /* ---------- Header ---------- */
+
     const currentFile = location.pathname.split("/").pop() || "index.php";
     const user = auth.user();
     const gate = (key) => (GATED.has(key) ? ` data-requires-login="${key}"` : "");
@@ -216,22 +218,25 @@
     /* Menu Profil muncul setelah login; menu Admin hanya untuk role admin (hanya tampilan, server tetap memeriksa) */
     const navItems = [
         ["home", "Beranda"],
+        ["bersama", "Foto bersama Teman"],
         ["album", "Riwayat Album"],
         ["templates", "Templates"],
     ];
     if (user) navItems.push(["profil", "Profil"]);
     if (user && user.role === "admin") navItems.push(["admin", "Admin"]);
 
+    const isBooth = currentFile === "photobooth.php" || currentFile === "photobooth";
+    const isJoinMode = new URLSearchParams(location.search).get("bersama") === "1";
     const navLinks = navItems
         .map(([key, label]) => {
-            const targetFile = PAGES[key].split("/").pop();
+            const targetFile = PAGES[key].split("/").pop().split("?")[0].split("#")[0];
             const active =
-                targetFile === currentFile || targetFile.replace(".php", "") === currentFile;
+                key === "bersama"
+                    ? isBooth && isJoinMode
+                    : targetFile === currentFile || targetFile.replace(".php", "") === currentFile;
             return `<a href="${link(key)}" class="nav__link${active ? " is-active" : ""}"${gate(key)}>${label}</a>`;
         })
         .join("");
-
-    const isBooth = currentFile === "photobooth.php" || currentFile === "photobooth";
 
     document.getElementById("site-header").innerHTML = `
         <a href="${link("home")}" class="brand" aria-label="Twinkle Cam, ke Beranda">
@@ -285,6 +290,7 @@
     const footerLinks = [
         ["home", "Beranda"],
         ["booth", "Photobooth"],
+        ["bersama", "Foto bersama Teman"],
         ["album", "Riwayat Album"],
         ["templates", "Templates"],
         ["login", "Login / Sign Up"],

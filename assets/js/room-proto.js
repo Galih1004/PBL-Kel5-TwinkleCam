@@ -16,10 +16,17 @@
    /* Protokol room "Undang teman" (1 akun = 1 grid, maks 7 teman = 8 akun) */
 window.RoomProto = (() => {
     const VERSION = 2;
+    const FRIEND_OPTIONS = [1, 3, 5, 7];
     const MAX_FRIENDS = 7;
     const CHUNK = 64 * 1024;
     const PER_FRIEND_STICKERS = 6;
-    const LAYOUT_FOR = { 2: "s2", 3: "s3", 4: "g4", 5: "g5", 6: "d3", 7: "g7", 8: "d4" };
+    const LAYOUTS_FOR = {
+        2: ["s2", "h2"], // 2×1 atau 1×2
+        4: ["g4", "s4"], // 2×2 atau 4×1
+        6: ["d3", "h6"], // 3×2 atau 2×3
+        8: ["d4", "h8"], // 4×2 atau 2×4
+    };
+    const LAYOUT_FOR = { 2: "s2", 4: "g4", 6: "d3", 8: "d4" };
 
     const photosFor = (friends) => friends + 1;
     const ownerOf = (i) => (i === 0 ? { host: true } : { host: false, slot: i - 1 });
@@ -87,5 +94,5 @@ window.RoomProto = (() => {
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + q) * s, (r + q) * s, s, s);
     }
 
-    return { VERSION, MAX_FRIENDS, CHUNK, PER_FRIEND_STICKERS, LAYOUT_FOR, photosFor, ownerOf, plan, numbersOf, clean, parse, rand, hue, sleep, sendBlob, receiver, drawQR };
+    return { VERSION, FRIEND_OPTIONS, MAX_FRIENDS, CHUNK, PER_FRIEND_STICKERS, LAYOUTS_FOR, LAYOUT_FOR, photosFor, ownerOf, plan, numbersOf, clean, parse, rand, hue, sleep, sendBlob, receiver, drawQR };
 })();

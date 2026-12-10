@@ -187,25 +187,27 @@ $user =$_SESSION['user'] ?? null;
 
     <!-- LANGKAH A: pilih jumlah teman (menentukan jumlah foto/grid) -->
 <!-- Pilih jumlah teman -->
-    <section id="roomSetup">
+<section id="roomSetup">
       <h2 id="rsTitle">Undang teman</h2>
       <div class="chips" id="rsChips" role="group" aria-label="Jumlah teman"></div>
+      <div class="chips" id="rsLays" role="group" aria-label="Variasi grid"></div>
       <p class="rs-sum"><b id="rsSummary"></b></p>
       <ol class="rs-plan" id="rsPlan" aria-label="Urutan foto"></ol>
-      <p class="tiny muted">Maksimal 7 teman (8 akun, tata letak 4×2). Jumlah ini juga menentukan banyaknya grid di foto.</p>
+      <p class="tiny muted">1 teman (2×1 / 1×2) · 3 teman (2×2 / 4×1) · 5 teman (3×2 / 2×3) · 7 teman (4×2 / 2×4).</p>
       <p class="tiny warn" id="rsWarn" hidden>Foto yang sudah kamu ambil akan dihapus karena jumlah foto berubah.</p>
       <button class="btn btn--cta" id="rsCreate" type="button">Buat room &amp; tampilkan QR</button>
     </section>
 
     <!-- LANGKAH B: lobby. QR + daftar teman + tombol mulai -->
-    <section id="roomLobby" hidden>
+<section id="roomLobby" hidden>
       <h2 id="roomTitle">Room siap, ajak temanmu</h2>
-      <p class="muted">Minta temanmu memindai QR ini dari HP (atau kirim link-nya). Halaman khusus HP akan terbuka otomatis.</p>
+      <p class="muted">Minta temanmu memindai QR ini dari HP (atau kirim link-nya). Kamu bisa memilih template sambil menunggu teman masuk.</p>
       <canvas id="roomCanvas" width="280" height="280" aria-label="Kode QR undangan"></canvas>
       <p class="qrstat" id="roomStat">Menyiapkan…</p>
       <div class="row"><input type="text" id="roomLink" readonly aria-label="Link undangan"><button class="btn btn--outline btn--sm" id="roomCopy" type="button">Salin link</button></div>
       <p class="rs-count" id="roomCount">0 teman masuk</p>
       <ul class="rs-roster" id="rsRoster" aria-live="polite"></ul>
+      <button class="btn btn--outline btn--block" id="roomPickTpl" type="button">🎨 Pilih template dulu →</button>
       <button class="btn btn--cta" id="roomStart" type="button" disabled>Menunggu teman…</button>
       <div class="row" style="justify-content:center"><button class="btn btn--outline btn--sm" id="roomChat" type="button">💬 Buka chat</button><button class="btn btn--outline btn--sm" id="roomChange" type="button">Ubah jumlah</button><button class="btn btn--outline btn--sm" id="roomEnd" type="button">Akhiri room</button></div>
       <p class="tiny muted">Jangan tutup halaman ini selama foto bersama. Foto tidak diunggah ke server; PeerJS hanya mempertemukan perangkat.</p>

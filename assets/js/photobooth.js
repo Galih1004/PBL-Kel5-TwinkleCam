@@ -9,7 +9,7 @@ const W=480,P=32,G=20,F=100,M=12;
 let AR=(()=>{try{const v=+localStorage.getItem('twinkle_cam_ar');if(v>.5&&v<2.4)return v}catch(e){}return 16/9})();
 let H=Math.round(W/AR);
 /* [DATA] TATA LETAK: n = jumlah foto, c = jumlah kolom, name = nama tampil, dup = dicetak 2x (Life4Cuts), F = tinggi area teks. Tambah layout baru = tambah satu entri di sini + masukkan kuncinya ke LGROUP (langkah 1) */
-const LAY={s2:{n:2,c:1,name:'Strip 2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},g5:{n:5,c:2,name:'5 Grid'},d3:{n:6,c:2,name:'3×2'},g7:{n:7,c:2,name:'7 Grid'},d4:{n:8,c:2,name:'4×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};/* [DATA] BINGKAI/TEMPLATE (bg, fg = warna; pat = pola; ink = warna teks). 18 bingkai bawaan + 5 template dari layout.js ditambahkan di bawah. Tambah bingkai = tambah satu objek */
+const LAY={s2:{n:2,c:1,name:'Strip 2'},h2:{n:2,c:2,name:'1×2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},d3:{n:6,c:2,name:'3×2'},h6:{n:6,c:3,name:'2×3'},d4:{n:8,c:2,name:'4×2'},h8:{n:8,c:4,name:'2×4'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};
 const FR=window.TFRAMES.map(f=>({...f})); // data bingkai polos ada di frames-data.js
 TC.TEMPLATES.forEach(t=>FR.push({id:t.id,name:t.name,bg:t.c1,fg:t.c2,pat:t.bg?'photo':'grad',ink:t.text,img:t.bg?TC.asset(t.bg):null,shots:t.shots}));
 
@@ -266,8 +266,8 @@ function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.
 
 /* ---------- halaman 1: pilih ---------- */
 /* [BAGIAN 4: LANGKAH 1] pengelompokan kartu tata letak. Format: [nama grup, [kunci LAY]]. LDESC = deskripsi di panel ringkasan */
-const LGROUP=[['Strip',['s2','s3','s4']],['Kotak',['g4','l4']],['Banyak foto',['d3','d4']],['Polaroid',['p1','p2']]];
-const LDESC={s2:'Dua foto vertikal',s3:'Tiga foto vertikal',s4:'Empat foto vertikal, klasik',g4:'Empat foto dalam kotak 2×2',l4:'Empat pose, dicetak dua kali',d3:'Enam foto, 3 baris × 2 kolom',d4:'Delapan foto, 4 baris × 2 kolom',p1:'Satu foto besar gaya polaroid',p2:'Dua foto bergaya polaroid'};
+const LGROUP=[['Strip',['s2','h2','s3','s4']],['Kotak',['g4','l4']],['Banyak foto',['d3','h6','d4','h8']],['Polaroid',['p1','p2']]];
+const LDESC={s2:'Dua foto vertikal (2×1)',h2:'Dua foto horizontal (1×2)',s3:'Tiga foto vertikal (3×1)',s4:'Empat foto vertikal (4×1)',g4:'Empat foto dalam kotak 2×2',l4:'Empat pose, dicetak dua kali',d3:'Enam foto, 3 baris × 2 kolom',h6:'Enam foto, 2 baris × 3 kolom',d4:'Delapan foto, 4 baris × 2 kolom',h8:'Delapan foto, 2 baris × 4 kolom',p1:'Satu foto besar gaya polaroid',p2:'Dua foto bergaya polaroid'};
 /* [FITUR] pratinjau SVG tata letak (proporsi sama persis dengan hasil asli) */
 function miniHTML(k){const L=LAY[k],n=L.dup?L.n*2:L.n,rows=Math.ceil(n/L.c),w=P*2+L.c*W+(L.c-1)*G,h=P+rows*H+(rows-1)*G+(L.F||F);
   let r='';for(let i=0;i<n;i++)r+='<rect class="c" x="'+(P+(i%L.c)*(W+G))+'" y="'+(P+Math.floor(i/L.c)*(H+G))+'" width="'+W+'" height="'+H+'" rx="18"/>';
@@ -316,7 +316,7 @@ function previewCanvas(idx,s,real){
 function tplInfoText(i){const f=FR[i],nat=!!f.ti;return(f.ti?'Template gambar':f.upload?'Background unggahan':TC.TEMPLATES.some(t=>t.id===f.id)?'Template favorit':'Bingkai')+' · '+(nat?'susunan asli':LAY[S.lay].name)+' · '+(nat?f.n:LAY[S.lay].n)+' foto'}
 /* [FITUR] rev15: GANTI TEMPLATE MEMPERTAHANKAN FOTO. Jika semua foto sudah ada, tombol langsung ke Hias dan tata letak tidak bisa diganti
    (hanya template yang sesuai yang tampil). */
-function tplButtons(){const has=done(),go=$('#tplGo');go.textContent=has?'Pakai template ini':'Lanjut ke kamera';go.dataset.go=has?'edit':'shoot';$('#tplBack').hidden=has;$('#tplKeep').hidden=!has}
+function tplButtons(){const has=done(),inRoom=window.RoomHost&&window.RoomHost.active(),lobby=window.RoomHost&&window.RoomHost.phase()==='lobby',go=$('#tplGo');go.textContent=has?'Pakai template ini':lobby?'Kembali ke lobby room':'Lanjut ke kamera';go.dataset.go=has?'edit':'shoot';$('#tplBack').hidden=has||inRoom;$('#tplKeep').hidden=!has}
 function tplSummary(){tplButtons();
   const f=FR[S.fr],p=$('#tplPrev');p.innerHTML='';p.appendChild(previewCanvas(S.fr,.7,true));
   $('#tplName').textContent=f.name;$('#tplInfo').textContent=tplInfoText(S.fr)}

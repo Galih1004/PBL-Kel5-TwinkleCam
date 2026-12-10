@@ -60,9 +60,8 @@ $user = $_SESSION['user'] ?? null;
                         Ajak bestie, pilih tata letak dan bingkai favorit, lalu jepret. Hasilnya langsung jadi foto dan live photo yang siap kamu bagikan.
                     </p>
                     <div class="hero__cta">
-                        <!-- TOMBOL UTAMA: class btn--glow = efek kilau + denyut (CSS: ".btn--glow" di pages.css). Hapus "btn--glow" kalau tidak mau efek. -->
-                        
                         <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
+                        <a href="menu/photobooth.php?bersama=1" class="btn btn--outline">👫 Foto bersama Teman</a>
                         <a href="menu/templates.php" class="btn btn--outline">Lihat template</a>
                     </div>
                 </div>
@@ -122,11 +121,13 @@ $user = $_SESSION['user'] ?? null;
             </section>
 
             <!-- [7] AJAKAN PENUTUP (band) -->
-            
-            <section class="band reveal">
+             <section class="band reveal">
                 <h2>Siap bergaya?</h2>
                 <p>Buka kamera dan buat momen berkilau pertamamu sekarang.</p>
-                <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
+                <div class="hero__cta" style="justify-content:center">
+                    <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
+                    <a href="menu/photobooth.php?bersama=1" class="btn btn--outline">👫 Foto bersama Teman</a>
+                </div>
             </section>
         </main>
         <!-- FOOTER: diisi otomatis oleh layout.js -->
