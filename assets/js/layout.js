@@ -215,15 +215,13 @@
     const user = auth.user();
     const gate = (key) => (GATED.has(key) ? ` data-requires-login="${key}"` : "");
 
-    /* Menu Profil muncul setelah login; menu Admin hanya untuk role admin (hanya tampilan, server tetap memeriksa) */
+    /* Profil dan Admin tidak lagi di bar menu: ada di kapsul Profile (Lihat Detail; Admin hanya untuk role admin, server tetap memeriksa) */
     const navItems = [
         ["home", "Beranda"],
         ["bersama", "Foto bersama Teman"],
         ["album", "Riwayat Album"],
         ["templates", "Templates"],
     ];
-    if (user) navItems.push(["profil", "Profil"]);
-    if (user && user.role === "admin") navItems.push(["admin", "Admin"]);
 
     const isBooth = currentFile === "photobooth.php" || currentFile === "photobooth";
     const isJoinMode = new URLSearchParams(location.search).get("bersama") === "1";
@@ -252,7 +250,19 @@
             ${isBooth ? "" : `<a href="${link("booth")}" class="btn btn--cta btn--sm header__cta">Mulai foto</a>`}
             ${
                 user
-                    ? '<button class="btn btn--outline" id="logout" type="button"></button>'
+                    ? `<div class="profile-menu" id="profileMenu">
+                <button class="profile-btn" id="profileBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="profilePop">
+                    <span class="avatar" id="profileAvatar" aria-hidden="true"></span>
+                    <span class="profile-btn__label">Profile</span>
+                    <svg class="profile-btn__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="profile-pop" id="profilePop" role="menu" hidden>
+                    <p class="profile-pop__who" id="profileWho"></p>
+                    <a role="menuitem" class="profile-pop__item" href="${link("profil")}" data-requires-login="profil">Lihat Detail</a>
+                    ${user.role === "admin" ? `<a role="menuitem" class="profile-pop__item" href="${link("admin")}" data-requires-login="admin">Admin</a>` : ""}
+                    <button role="menuitem" class="profile-pop__item is-danger" id="logout" type="button">Logout</button>
+                </div>
+            </div>`
                     : `<a href="${link("login")}" class="btn btn--outline">Login / Sign Up</a>`
             }
             <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
@@ -260,9 +270,46 @@
 
     if (user) {
         const logoutBtn = document.getElementById("logout");
-        logoutBtn.textContent = `Keluar · ${user.name}`;
         logoutBtn.addEventListener("click", () => {
             auth.logout();
+        });
+
+        /* Kapsul Profile: foto profil (atau huruf awal nama bila tidak ada foto) + menu Lihat Detail / Logout */
+        const avatar = document.getElementById("profileAvatar");
+        const initial = (user.name || user.email || "?").trim().charAt(0).toUpperCase();
+        const showInitial = () => {
+            avatar.textContent = initial;
+        };
+        if (user.picture && /^https?:\/\//i.test(user.picture)) {
+            const img = new Image();
+            img.alt = "";
+            img.referrerPolicy = "no-referrer"; // foto Google tidak mau tampil bila referrer dikirim
+            img.onerror = showInitial;
+            img.src = user.picture;
+            avatar.appendChild(img);
+        } else {
+            showInitial();
+        }
+        document.getElementById("profileWho").textContent = user.name || user.email || "";
+
+        const pBtn = document.getElementById("profileBtn");
+        const pPop = document.getElementById("profilePop");
+        const setPop = (open) => {
+            pPop.hidden = !open;
+            pBtn.setAttribute("aria-expanded", String(open));
+        };
+        pBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setPop(pPop.hidden);
+        });
+        document.addEventListener("click", (e) => {
+            if (!pPop.hidden && !e.target.closest("#profileMenu")) setPop(false);
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !pPop.hidden) {
+                setPop(false);
+                pBtn.focus();
+            }
         });
     }
 
@@ -305,7 +352,7 @@
         </div>
         <nav class="footer__nav" aria-label="Tautan footer">${footerLinks}</nav>`;
 
-    /* PWA: bisa dipasang dan dibuka offline (butuh HTTPS atau localhost) */
+    /* PWA: bisa dipasang dan  (butuh HTTPS ) */
     if ("serviceWorker" in navigator && isSecureContext)
         addEventListener("load", () => navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {}));
 
