@@ -1,7 +1,7 @@
 /* =========================================================
    TWINKLE CAM — Antarmuka TEMAN yang diundang (menu/gabung.php), khusus HP
    Alur: gerbang (jika dibuka di komputer) -> intro (nama + kamera) -> sambung ke pengundang (PeerJS)
-         -> lobby / jepret bergantian (sesuai susunan posisi) -> hias bersama (stiker, filter, teks) -> selesai.
+         -> lobby / jepret bergantian (giliran = foto GENAP) -> hias bersama (stiker, filter, teks) -> selesai.
    Teman berhenti setelah hias: hasil akhir hanya bisa dilihat & diunduh pengundang.
    Aturan giliran dan format pesan: room-proto.js. Sisi pengundang: room-host.js.
    ========================================================= */
@@ -16,8 +16,7 @@
     };
     const G = {
         peer: null, conn: null, stream: null, facing: "user", mirror: true, busy: false, cancel: false, over: false,
-        name: "", cid: "", you: null, host: "Pengundang", N: 0, n: 0, owners: ["host", 0], ar: 16 / 9, roster: [], have: [], nowI: -1,
-        swapMode: false, swapPending: false,
+        name: "", cid: "", you: null, host: "Pengundang", N: 0, n: 0, ar: 16 / 9, roster: [], have: [], nowI: -1,
         emo: [], filters: [], fi: 0, cap: "", sel: null, mine: 0, tab: "stk", retries: 0, rx: null, prevSeq: 0, prevUrl: null,
         unread: 0, chatOpen: false, screen: "", phase: "",
     };
@@ -55,46 +54,10 @@
         NotReadableError: "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.",
         NoMedia: "Browser ini tidak mengizinkan kamera. Buka link lewat HTTPS memakai Chrome atau Safari terbaru.",
     };
-    function isVerticalOrientation() {
-        const screenVert =
-            (window.innerWidth > 0 && window.innerHeight > 0 && window.innerHeight > window.innerWidth) ||
-            (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.type === "string" && screen.orientation.type.startsWith("portrait") && window.innerHeight > window.innerWidth);
-        const v = $("#gVideo");
-        const camVert = v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoHeight > v.videoWidth;
-        return Boolean(screenVert || camVert);
-    }
-    let lastVertState = null;
-    function updateOrientationNotice(forceToast = false) {
-        const vert = isVerticalOrientation();
-        const w1 = $("#gOrientWarn");
-        const w2 = $("#gIntroOrientWarn");
-        const mask = $("#gOrientMask");
-        if (w1) w1.hidden = !vert;
-        if (w2) w2.hidden = !vert;
-        if (mask) mask.hidden = !vert;
-        if (vert && (lastVertState !== true || forceToast)) {
-            toast("⚠️ Posisi HP vertikal! Putar HP ke posisi landscape (miring) untuk foto bersama.");
-        } else if (!vert && lastVertState === true) {
-            toast("✓ Posisi kamera sudah landscape");
-        }
-        lastVertState = vert;
-        return !vert;
-    }
-    async function lockLandscapeIfPossible() {
-        try {
-            if (screen.orientation && screen.orientation.lock) {
-                await screen.orientation.lock("landscape");
-            }
-        } catch {}
-    }
     async function startCamera() {
         stopCamera();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: "NoMedia" };
-        const tries = [
-            { video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 } }, audio: false },
-            { video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
-            { video: true, audio: false },
-        ];
+        const tries = [{ video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }, { video: true, audio: false }];
         let err = null;
         for (const c of tries) {
             try { G.stream = await navigator.mediaDevices.getUserMedia(c); err = null; break } catch (e) { err = e; if (/NotAllowed|Permission|Security/.test(e.name)) break }
@@ -107,7 +70,6 @@
         G.mirror = st.facingMode ? st.facingMode === "user" : G.facing === "user";
         $("#gCam").classList.toggle("mirror", G.mirror);
         fitGuide();
-        updateOrientationNotice(true);
     }
     function stopCamera() {
         if (G.stream) G.stream.getTracks().forEach((t) => t.stop());
@@ -118,12 +80,12 @@
     function fitGuide() {
         const v = $("#gVideo"), vw = v.videoWidth, vh = v.videoHeight;
         if (!vw || !vh) return;
-        const landAr = Math.max(G.ar || 16 / 9, 4 / 3);
-        $("#gCam").style.aspectRatio = String(Math.min(Math.max(vw / vh, 1.333), 1.85));
-        const r = landAr, g = $("#gGuide");
+        const camAr = Math.min(Math.max(vw / vh, 0.6), 1.8);
+        $("#gCam").style.aspectRatio = String(camAr);
+        $("#gCam").style.setProperty("--ar", String(camAr)); /* rev20: dipakai CSS layar penuh */
+        const r = G.ar, g = $("#gGuide");
         g.style.setProperty("--gw", Math.min(1, (vh * r) / vw) * 100 + "%");
         g.style.setProperty("--gh", Math.min(1, vw / (r * vh)) * 100 + "%");
-        updateOrientationNotice(false);
     }
     $("#gVideo").addEventListener("loadedmetadata", fitGuide);
     $("#gFlip").onclick = async () => {
@@ -131,7 +93,6 @@
         try { await startCamera() } catch (e) { toast(CAM_ERR[e.name] || "Kamera tidak bisa dibalik") }
     };
     function snap(v, tw, th, mirror) {
-        if (th > tw) [tw, th] = [th, tw];
         const c = document.createElement("canvas");
         c.width = tw;
         c.height = th;
@@ -175,8 +136,6 @@
     }
     function onClose(c) {
         if (G.conn !== c || G.over) return;
-        G.swapMode = false;
-        G.swapPending = false;
         if (G.retries < 3) { // jaringan HP sering putus sebentar: coba sambung lagi otomatis (slot tetap dicadangkan pengundang)
             G.retries++;
             $("#gStatus").textContent = "Menyambung ulang…";
@@ -198,11 +157,7 @@
     const H = {
         welcome(m) {
             G.retries = 0;
-            G.you = m.you; G.host = m.host; G.N = m.N; G.n = m.n;
-            G.owners = P_.normalizeOwners(m.N, m.owners);
-            G.swapMode = false;
-            G.swapPending = false;
-            G.ar = m.ar || G.ar; G.emo = m.emo || []; G.filters = m.filters || []; G.fi = m.fi || 0; G.cap = m.cap || ""; G.have = Array.isArray(m.have) ? m.have : [];
+            G.you = m.you; G.host = m.host; G.N = m.N; G.n = m.n; G.ar = m.ar || G.ar; G.emo = m.emo || []; G.filters = m.filters || []; G.fi = m.fi || 0; G.cap = m.cap || ""; G.have = Array.isArray(m.have) ? m.have : [];
             LS.set("twinkle_cid_" + ROOM_ID, G.cid);
             $("#gChatList").innerHTML = "";
             (m.history || []).forEach(addChat);
@@ -220,38 +175,18 @@
             const t = { full: ["Room penuh", "Semua kursi sudah terisi."], started: ["Room sudah dimulai", "Sesi foto sudah berjalan. Minta pengundang membuat room baru."], ended: ["Room sudah ditutup", "Minta pengundang membuat QR yang baru."], version: ["Versi halaman berbeda", "Muat ulang halaman ini lalu coba lagi."] }[m.reason] || ["Tidak bisa masuk", "Minta QR yang baru dari pengundang."];
             showState(t[0], t[1]);
         },
-        roster(m) {
-            G.host = m.host || G.host;
-            if (m.owners) G.owners = P_.normalizeOwners(G.N, m.owners);
-            G.roster = m.friends || [];
-            renderRoster();
-            renderSeq();
-        },
-        phase(m) {
-            if (m.n) G.n = m.n;
-            if (m.owners) G.owners = P_.normalizeOwners(G.N, m.owners);
-            if (m.phase !== "lobby" && m.phase !== "shoot") {
-                G.swapMode = false;
-                G.swapPending = false;
-            }
-            if (m.phase === "edit") { G.fi = m.fi ?? G.fi; G.cap = m.cap ?? G.cap }
-            applyPhase(m.phase);
-            renderSeq();
-        },
+        roster(m) { G.host = m.host || G.host; G.roster = m.friends || []; renderRoster() },
+        phase(m) { if (m.n) G.n = m.n; if (m.phase === "edit") { G.fi = m.fi ?? G.fi; G.cap = m.cap ?? G.cap } applyPhase(m.phase) },
         turn(m) {
             G.nowI = m.i;
+            if (G.pending && G.pending.i !== m.i) { G.pending = null; $("#gStart").hidden = true }
             const mine = !m.host && G.you && m.slot === G.you.slot;
             setTurn(mine ? `Giliranmu! Foto ke-${m.num}` : `Giliran ${m.who} · foto ke-${m.num}`, mine);
             renderSeq();
         },
         shoot: onShoot,
-        cancel() { G.cancel = true },
+        cancel() { G.cancel = true; G.pending = null; $("#gStart").hidden = true },
         progress(m) { G.have = Array.isArray(m.have) ? m.have : []; renderSeq() },
-        "swap-res"(m) {
-            G.swapPending = false;
-            renderSeq();
-            if (m.msg) toast(m.msg);
-        },
         chat: addChat,
         "stk-full"() { G.mine = P_.PER_FRIEND_STICKERS; updateQuota(); toast("Batas " + P_.PER_FRIEND_STICKERS + " stiker per orang") },
         done() { G.over = true; closeNet(); stopCamera(); $("#gDoneTitle").textContent = "Selesai, " + G.name + "!"; show("gDone") },
@@ -283,47 +218,45 @@
         renderRoster();
     }
 
-    /* ---------- Giliran & tukar posisi ---------- */
+    /* ---------- Giliran ---------- */
     function setTurn(text, me) {
         const t = $("#gTurn");
         t.textContent = text;
         t.classList.toggle("me", !!me);
     }
-    function requestSwapTo(targetI) {
-        if (G.busy) return toast("Tunggu giliran jepret selesai dulu ya");
-        if (!G.you) return;
-        const owners = P_.normalizeOwners(G.N, G.owners);
-        const myI = owners.findIndex((o) => o === G.you.slot);
-        if (myI < 0 || myI === targetI) return;
-        G.swapMode = false;
-        G.swapPending = true;
-        renderSeq();
-        send({ t: "swap-req", targetI });
-        toast(`Permintaan tukar ke Foto ke-${targetI + 1} dikirim ke ${G.host}…`);
-    }
-    async function onShoot(m) {
+    /* rev20: permintaan foto dari pengundang TIDAK langsung diambil. Teman harus menekan "Mulai foto" dulu (hitung mundur baru berjalan setelah itu) */
+    function onShoot(m) {
         const v = $("#gVideo");
         if (G.busy || !G.stream || !v.videoWidth) return send({ t: "fail", i: m.i, msg: "Kamera " + G.name + " belum siap" });
-        if (!updateOrientationNotice(true)) {
-            setTurn(`⚠️ Putar HP ke landscape! Giliranmu foto ke-${m.num} 📸`, true);
-        }
-        const timer = Math.min(10, Math.max(1, +m.timer || 3));
-        let tw = Math.min(2400, +m.tw || 960), th = Math.min(2400, +m.th || 540);
-        if (th > tw) [tw, th] = [th, tw];
+        G.pending = m;
+        G.nowI = m.i;
+        setTurn(`Giliranmu! Foto ke-${m.num}. Tekan “Mulai foto” kalau sudah siap`, true);
+        renderSeq();
+        $("#gStart").hidden = false;
+        try { navigator.vibrate && navigator.vibrate([120, 60, 120]) } catch {}
+    }
+    $("#gStart").onclick = () => {
+        const m = G.pending;
+        G.pending = null;
+        $("#gStart").hidden = true;
+        if (m) runShoot(m);
+    };
+    async function runShoot(m) {
+        const v = $("#gVideo");
+        if (G.busy) return;
+        const timer = Math.min(10, Math.max(1, +m.timer || 3)), tw = Math.min(2400, +m.tw || 960), th = Math.min(2400, +m.th || 540);
         G.busy = true;
         G.cancel = false;
-        G.swapMode = false;
         G.nowI = m.i;
         setTurn(`Giliranmu! Foto ke-${m.num}. Bersiap 📸`, true);
         renderSeq();
-        try { navigator.vibrate && navigator.vibrate([120, 60, 120]) } catch {}
         for (let t = timer; t > 0; t--) {
             $("#gCountN").textContent = t;
             $("#gCount").classList.remove("on");
             void $("#gCount").offsetWidth;
             $("#gCount").classList.add("on");
             await P_.sleep(1000);
-            if (G.cancel) { $("#gCount").classList.remove("on"); G.busy = false; setTurn("Dibatalkan. Tunggu giliranmu lagi.", false); renderSeq(); return }
+            if (G.cancel) { $("#gCount").classList.remove("on"); G.busy = false; setTurn("Dibatalkan. Tunggu giliranmu lagi.", false); return }
         }
         $("#gCount").classList.remove("on");
         $("#gFlash").classList.remove("on");
@@ -339,79 +272,25 @@
             setTurn("Foto gagal dikirim. Minta pengundang mengulang.", false);
         }
         G.busy = false;
-        renderSeq();
     }
     function renderSeq() {
         const ol = $("#gSeq");
-        if (!ol) return;
         ol.innerHTML = "";
-        const owners = P_.normalizeOwners(G.N, G.owners);
-        const canSwap = (G.phase === "lobby" || G.phase === "shoot") && !G.busy && !G.swapPending && !!G.you;
-
-        const swapBtn = $("#gSwapBtn");
-        if (swapBtn) {
-            swapBtn.hidden = G.phase !== "lobby" && G.phase !== "shoot";
-            swapBtn.disabled = !canSwap;
-            swapBtn.textContent = G.swapPending ? "Menunggu persetujuan…" : G.swapMode ? "Batal tukar" : "Tukar posisi";
-            swapBtn.onclick = () => {
-                if (!canSwap) return;
-                G.swapMode = !G.swapMode;
-                renderSeq();
-                if (G.swapMode) toast("Ketuk nomor posisi tujuan untuk minta tukar");
-            };
-        }
-        const swapHint = $("#gSwapHint");
-        if (swapHint) {
-            swapHint.textContent = G.swapPending
-                ? `Menunggu persetujuan ${G.host}…`
-                : G.swapMode
-                  ? "Ketuk nomor posisi tujuan untuk minta tukar:"
-                  : "Ketuk nomormu untuk minta tukar posisi:";
-        }
-
         for (let i = 0; i < G.n; i++) {
-            const o = P_.ownerOf(i, owners), mine = !o.host && G.you && o.slot === G.you.slot;
+            const o = P_.ownerOf(i), mine = !o.host && G.you && o.slot === G.you.slot;
             const li = document.createElement("li");
-            li.className =
-                (mine ? "mine " : "") +
-                (G.have[i] ? "done " : i === G.nowI ? "now " : "") +
-                (mine && G.swapMode ? "is-picked " : "") +
-                (!mine && G.swapMode && canSwap ? "is-target " : "");
+            li.className = (mine ? "mine " : "") + (G.have[i] ? "done " : i === G.nowI ? "now " : "");
             li.textContent = i + 1;
             const who = document.createElement("small");
             who.textContent = o.host ? initial(G.host) : initial((G.roster.find((f) => f.slot === o.slot) || {}).name || "T");
             li.appendChild(who);
             li.setAttribute("aria-label", `Foto ${i + 1}${mine ? " (kamu)" : ""}${G.have[i] ? ", sudah diambil" : ""}`);
-
-            if (canSwap) {
-                li.setAttribute("role", "button");
-                li.tabIndex = 0;
-                const handlePick = () => {
-                    if (mine) {
-                        G.swapMode = !G.swapMode;
-                        renderSeq();
-                        if (G.swapMode) toast("Ketuk nomor posisi tujuan untuk minta tukar");
-                    } else if (G.swapMode) {
-                        requestSwapTo(i);
-                    } else {
-                        toast("Ketuk nomormu dulu untuk memilih posisi tukar");
-                    }
-                };
-                li.onclick = handlePick;
-                li.onkeydown = (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handlePick();
-                    }
-                };
-            }
             ol.appendChild(li);
         }
     }
     function renderRoster() {
         const ul = $("#gRoster");
         ul.innerHTML = "";
-        const owners = P_.normalizeOwners(G.N, G.owners);
         const row = (name, sub, state, on) => {
             const li = document.createElement("li");
             li.className = on ? "on" : "";
@@ -424,12 +303,10 @@
             li.querySelector(".st").textContent = state;
             ul.appendChild(li);
         };
-        const hostNums = P_.numbersOf(G.N, "host", owners);
-        row(G.host, "Pengundang" + (hostNums.length ? " · foto ke-" + hostNums.join(", ") : ""), "host", true);
-        (G.roster.length ? G.roster : G.you ? [{ slot: G.you.slot, name: G.you.name, online: true, nums: P_.numbersOf(G.N, G.you.slot, owners) }] : []).forEach((f) => {
-            const nums = f.nums && f.nums.length ? f.nums : P_.numbersOf(G.N, f.slot, owners);
-            row(f.name || "Menunggu teman…", "Foto ke-" + nums.join(", ") + (G.you && f.slot === G.you.slot ? " · kamu" : ""), f.online ? "online" : f.name ? "terputus" : "belum masuk", f.online);
-        });
+        row(G.host, "Pengundang · foto ke-1", "host", true);
+        (G.roster.length ? G.roster : G.you ? [{ slot: G.you.slot, name: G.you.name, online: true, nums: G.you.nums }] : []).forEach((f) =>
+            row(f.name || "Menunggu teman…", "Foto ke-" + (f.nums || []).join(", ") + (G.you && f.slot === G.you.slot ? " · kamu" : ""), f.online ? "online" : f.name ? "terputus" : "belum masuk", f.online),
+        );
     }
 
     /* ---------- Hias bersama ---------- */
@@ -562,7 +439,6 @@
         G.name = name;
         LS.set("twinkle_guest_name", name);
         $("#gJoin").disabled = true;
-        await lockLandscapeIfPossible();
         try {
             await startCamera();
         } catch (ex) {
@@ -587,9 +463,6 @@
             try { P_.drawQR(location.href, $("#gGateQr")) } catch {}
             $("#gGateGo").onclick = () => { try { sessionStorage.setItem("twinkle_gate_ok", "1") } catch {} show("gIntro") };
         } else show("gIntro");
-        updateOrientationNotice(false);
-        window.addEventListener("resize", () => updateOrientationNotice(false));
-        window.addEventListener("orientationchange", () => setTimeout(() => updateOrientationNotice(true), 150));
     }
     init();
 })();

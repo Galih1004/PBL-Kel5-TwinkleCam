@@ -1,37 +1,16 @@
 /* =========================================================
    TWINKLE CAM — Room foto bersama, sisi PENGUNDANG (host)
    Dimuat SETELAH photobooth.js (memakai S, LAY, FR, FI, EMO, dims, paint, render, grab, waitC, buildSlots...).
-   Alur:  Undang teman -> pilih jumlah teman (1-7) -> buat room (QR) -> lobby (tunggu semua masuk) -> Mulai
-          -> JEPRET bergantian (sesuai susunan posisi) -> HIAS bersama (teman: stiker/filter/teks)
+   Alur:  Undang teman -> pilih jumlah teman (1-4) -> buat room (QR) -> lobby (tunggu semua masuk) -> Mulai
+          -> JEPRET bergantian (ganjil = kamu, genap = teman) -> HIAS bersama (teman: stiker/filter/teks)
           -> HASIL (hanya kamu yang bisa lihat & unduh; teman berhenti di akhir hias).
    Protokol pesan & aturan giliran: lihat room-proto.js.  Foto TIDAK lewat server (PeerJS hanya mempertemukan perangkat).
    ========================================================= */
 window.RoomHost = (() => {
     const P_ = RoomProto;
     const q = (s) => document.querySelector(s);
-    const R = {
-        phase: "off",
-        peer: null,
-        id: null,
-        N: 1,
-        link: "",
-        friends: [],
-        chat: [],
-        wait: null,
-        unread: 0,
-        chatOpen: false,
-        setupN: 1,
-        setupLay: "s2",
-        setupOwners: ["host", 0],
-        setupPick: -1,
-        owners: ["host", 0],
-        pick: -1,
-        swapReq: null,
-        seq: 0,
-        sending: false,
-        timer: 0,
-    };
-    const LAY_LABEL = { s2: "2×1 (Strip 2)", g4: "2×2 (Kotak)", s4: "4×1 (Strip 4)", d3: "3×2", d4: "4×2" };
+    const R = { phase: "off", peer: null, id: null, N: 1, link: "", friends: [], chat: [], wait: null, unread: 0, chatOpen: false, setupN: 1, setupLay: "s2", seq: 0, sending: false, timer: 0 };
+    const LAY_LABEL = { s2: "2×1 (Strip 2)", h2: "1×2", g4: "2×2 (Kotak)", s4: "4×1 (Strip 4)", d3: "3×2", h6: "2×3", d4: "4×2", h8: "2×4" };
     // phase: off | lobby | shoot | edit | done
     const hostName = () => P_.clean((TC.auth.user() || {}).name, 20) || "Pengundang";
     const nameOf = (k) => (R.friends[k] && R.friends[k].name) || "Teman " + (k + 1);
@@ -51,135 +30,6 @@ window.RoomHost = (() => {
     const all = (obj, except = -1) => R.friends.forEach((_, k) => k !== except && sendTo(k, obj));
     let lastProg = "";
     const initial = (name) => (String(name).trim().charAt(0) || "?").toUpperCase();
-
-    /* ---------- Susunan & tukar posisi foto ---------- */
-    function renderPlanList(el, friendsCount, owners, pickIdx, useActualNames) {
-        if (!el) return;
-        const items = P_.plan(friendsCount, owners);
-        el.innerHTML = items
-            .map((p) => {
-                const who = p.host ? "Kamu" : useActualNames ? nameOf(p.slot) : "Teman " + (p.slot + 1);
-                const picked = pickIdx === p.i;
-                const target = pickIdx >= 0 && pickIdx !== p.i;
-                return `<li class="rs-pill ${p.host ? "host" : "friend"}${picked ? " is-picked" : ""}${target ? " is-target" : ""}" data-idx="${p.i}" role="button" tabindex="0" aria-pressed="${picked}"><b>${p.num}</b><span>${who}</span></li>`;
-            })
-            .join("");
-    }
-
-    function swapSlots(a, b, noticeText) {
-        const total = G();
-        if (R.phase === "off" || R.phase === "done") return false;
-        if (S.busy) {
-            toast("Tunggu jepretan selesai dulu ya");
-            return false;
-        }
-        if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a >= total || b >= total || a === b) return false;
-        R.owners = P_.normalizeOwners(R.N, R.owners);
-        const beforeA = P_.ownerOf(a, R.owners), beforeB = P_.ownerOf(b, R.owners);
-        [R.owners[a], R.owners[b]] = [R.owners[b], R.owners[a]];
-        R.pick = -1;
-
-        // Ikut tukar foto & klip jika sudah terisi
-        const hasPhoto = Boolean(S.photos[a] || S.photos[b]);
-        if (hasPhoto) {
-            const pa = S.photos[a] || null, pb = S.photos[b] || null;
-            const ca = S.clips[a] || null, cb = S.clips[b] || null;
-            S.photos[a] = pb;
-            S.photos[b] = pa;
-            S.clips[a] = cb;
-            S.clips[b] = ca;
-        }
-
-        if (R.swapReq) {
-            const stale = R.swapReq;
-            R.swapReq = null;
-            sendTo(stale.fromSlot, { t: "swap-res", ok: false, msg: "Susunan posisi diubah oleh pengundang" });
-        }
-        const labelA = beforeA.host ? hostName() : nameOf(beforeA.slot);
-        const labelB = beforeB.host ? hostName() : nameOf(beforeB.slot);
-        const msg = noticeText || `Posisi ditukar: ${labelA} ↔ ${labelB} (Foto ke-${a + 1} & ke-${b + 1})`;
-        addChat({ who: "sys", text: msg });
-        broadcastRoster();
-        if (hasPhoto) {
-            buildSlots();
-            if (typeof render === "function") render();
-            if (R.phase === "edit") schedulePreview(50);
-        }
-        toast(msg);
-        return true;
-    }
-
-    function renderSwapRequest() {
-        const req = R.swapReq;
-        const lobbyBox = q("#rlSwapReq"), banner = q("#swapBanner");
-        if (!req || R.phase === "off" || R.phase === "done") {
-            if (lobbyBox) lobbyBox.hidden = true;
-            if (banner) banner.hidden = true;
-            return;
-        }
-        const requester = nameOf(req.fromSlot);
-        const targetOwner = P_.ownerOf(req.targetI, R.owners);
-        const targetWho = targetOwner.host ? "posisi kamu" : "posisi " + nameOf(targetOwner.slot);
-        const text = `${requester} minta tukar ke Foto ke-${req.targetI + 1} (${targetWho}).`;
-        if (q("#rlSwapReqText")) q("#rlSwapReqText").textContent = text;
-        if (q("#swapBannerText")) q("#swapBannerText").textContent = text;
-        if (lobbyBox) lobbyBox.hidden = R.phase !== "lobby";
-        if (banner) banner.hidden = R.phase === "lobby";
-    }
-
-    function resolveSwapRequest(accept) {
-        const req = R.swapReq;
-        if (!req) return;
-        R.swapReq = null;
-        renderSwapRequest();
-        const requester = nameOf(req.fromSlot);
-        if (!accept) {
-            sendTo(req.fromSlot, { t: "swap-res", ok: false, msg: "Permintaan tukar posisi ditolak pengundang" });
-            addChat({ who: "sys", text: `Permintaan tukar posisi dari ${requester} ditolak.` });
-            return;
-        }
-        const currentI = R.owners.findIndex((o) => o === req.fromSlot);
-        if (currentI < 0 || currentI === req.targetI) {
-            sendTo(req.fromSlot, { t: "swap-res", ok: false, msg: "Posisi sudah berubah" });
-            return;
-        }
-        const ok = swapSlots(currentI, req.targetI, `${requester} bertukar ke Foto ke-${req.targetI + 1} (disetujui pengundang)`);
-        sendTo(req.fromSlot, { t: "swap-res", ok, msg: ok ? `Posisi ditukar ke Foto ke-${req.targetI + 1} ✓` : "Gagal menukar posisi saat jepret berlangsung" });
-    }
-
-    function pickSetupSlot(idx) {
-        if (!Number.isInteger(idx) || idx < 0 || idx >= P_.photosFor(R.setupN)) return;
-        R.setupOwners = P_.normalizeOwners(R.setupN, R.setupOwners);
-        if (R.setupPick < 0) {
-            R.setupPick = idx;
-            renderSetup();
-        } else if (R.setupPick === idx) {
-            R.setupPick = -1;
-            renderSetup();
-        } else {
-            const a = R.setupPick, b = idx;
-            [R.setupOwners[a], R.setupOwners[b]] = [R.setupOwners[b], R.setupOwners[a]];
-            R.setupPick = -1;
-            renderSetup();
-        }
-    }
-
-    function pickRoomSlot(idx) {
-        if (R.phase === "off" || R.phase === "done") return;
-        if (!Number.isInteger(idx) || idx < 0 || idx >= G()) return;
-        R.owners = P_.normalizeOwners(R.N, R.owners);
-        if (R.pick < 0) {
-            R.pick = idx;
-            renderLobby();
-            refresh();
-        } else if (R.pick === idx) {
-            R.pick = -1;
-            renderLobby();
-            refresh();
-        } else {
-            swapSlots(R.pick, idx);
-        }
-    }
 
     /* ---------- Tata letak mengikuti jumlah teman ---------- */
     function applyLayout(photos, layKey) {
@@ -208,7 +58,7 @@ window.RoomHost = (() => {
         q("#roomLobby").hidden = step !== "lobby";
     }
     const hidePanel = () => panel().classList.remove("on");
-    const layName = (photos, layKey) => {
+   const layName = (photos, layKey) => {
         const k = layKey || R.setupLay || P_.LAYOUT_FOR[photos],
             f = FR[S.fr],
             targetSize = window.TSIZE ? window.TSIZE[k] : null;
@@ -222,8 +72,6 @@ window.RoomHost = (() => {
             photos = P_.photosFor(n),
             opts = P_.LAYOUTS_FOR[photos] || [P_.LAYOUT_FOR[photos]];
         if (!opts.includes(R.setupLay)) R.setupLay = opts.includes(S.lay) ? S.lay : opts[0];
-        R.setupOwners = P_.normalizeOwners(n, R.setupOwners);
-        if (R.setupPick >= photos) R.setupPick = -1;
         q("#rsChips").innerHTML = P_.FRIEND_OPTIONS
             .map((v) => `<button type="button" class="chip" data-n="${v}" aria-pressed="${v === n}">${v} teman</button>`)
             .join("");
@@ -231,7 +79,8 @@ window.RoomHost = (() => {
             .map((k) => `<button type="button" class="chip" data-lay="${k}" aria-pressed="${k === R.setupLay}">${LAY_LABEL[k] || LAY[k].name}</button>`)
             .join("");
         q("#rsSummary").textContent = `${photos} akun · ${layName(photos, R.setupLay)}`;
-        renderPlanList(q("#rsPlan"), n, R.setupOwners, R.setupPick, false);
+        const pills = P_.plan(n).map((p) => `<li class="rs-pill ${p.host ? "host" : "friend"}"><b>${p.num}</b>${p.host ? "Kamu" : "Teman " + (p.slot + 1)}</li>`).join("");
+        q("#rsPlan").innerHTML = pills;
         q("#rsWarn").hidden = !S.photos.some(Boolean);
     }
 
@@ -243,9 +92,6 @@ window.RoomHost = (() => {
     };
     function renderLobby() {
         q("#roomTitle").textContent = R.phase === "lobby" ? "Room siap, ajak temanmu" : "Room foto bersama";
-        R.owners = P_.normalizeOwners(R.N, R.owners);
-        if (R.pick >= G()) R.pick = -1;
-        renderPlanList(q("#rlPlan"), R.N, R.owners, R.pick, true);
         const ul = q("#rsRoster");
         ul.innerHTML = "";
         const me = document.createElement("li");
@@ -253,7 +99,7 @@ window.RoomHost = (() => {
         me.innerHTML = `<span class="avatar" style="--h:${P_.hue(hostName())}"></span><div><b></b><small></small></div><span class="rs-state">pengundang</span>`;
         me.querySelector(".avatar").textContent = initial(hostName());
         me.querySelector("b").textContent = hostName() + " (kamu)";
-        me.querySelector("small").textContent = "Foto ke-" + P_.numbersOf(R.N, "host", R.owners).join(", ");
+        me.querySelector("small").textContent = "Foto ke-" + P_.numbersOf(R.N, "host").join(", ");
         ul.appendChild(me);
         R.friends.forEach((f, k) => {
             const li = document.createElement("li");
@@ -261,7 +107,7 @@ window.RoomHost = (() => {
             li.innerHTML = `<span class="avatar" style="--h:${f.name ? P_.hue(f.name) : 0}"></span><div><b></b><small></small></div><span class="rs-state"></span>`;
             li.querySelector(".avatar").textContent = f.name ? initial(f.name) : "?";
             li.querySelector("b").textContent = f.name || "Menunggu teman " + (k + 1) + "…";
-            li.querySelector("small").textContent = "Foto ke-" + P_.numbersOf(R.N, k, R.owners).join(", ");
+            li.querySelector("small").textContent = "Foto ke-" + P_.numbersOf(R.N, k).join(", ");
             li.querySelector(".rs-state").textContent = f.online ? "online" : f.name ? "terputus" : "belum masuk";
             ul.appendChild(li);
         });
@@ -271,7 +117,6 @@ window.RoomHost = (() => {
         st.disabled = !ready;
         st.textContent = ready ? "Mulai foto bersama" : `Menunggu teman (${online()}/${R.N})`;
         q("#roomCount").textContent = `${online()}/${R.N} teman masuk`;
-        renderSwapRequest();
     }
     const joinUrl = (id) => new URL(TC.link("join"), location.href).href.split("#")[0] + "?r=" + encodeURIComponent(id);
 
@@ -280,11 +125,6 @@ window.RoomHost = (() => {
         if (typeof Peer === "undefined" || typeof qrcode === "undefined") return toast("Library QR/PeerJS belum termuat. Muat ulang halaman.");
         if (S.busy) return toast("Tunggu sesi foto selesai dulu ya");
         R.N = R.setupN;
-        R.owners = P_.normalizeOwners(R.N, R.setupOwners);
-        R.pick = -1;
-        R.swapReq = null;
-        if (typeof AR !== "undefined" && AR < 1.25 && typeof setAr === "function") setAr(16 / 9);
-        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch {}
         applyLayout(G(), R.setupLay);
         R.friends = Array.from({ length: R.N }, () => ({ cid: null, name: "", conn: null, online: false, wait: null, lastChat: 0 }));
         R.chat = [];
@@ -323,7 +163,6 @@ window.RoomHost = (() => {
         });
         p.on("error", (e) => setStat("Gagal menyambung (" + (e.type || e.message) + "). Cek internet lalu tekan Ubah jumlah dan coba lagi.", true));
         addChat({ who: "sys", text: "Room dibuat. Ajak " + R.N + " teman lewat QR atau link." });
-        checkOrientation(true);
         refresh();
     }
     function closeRoom(reason) {
@@ -333,20 +172,7 @@ window.RoomHost = (() => {
         if (p) setTimeout(() => { try { p.destroy() } catch {} }, 400); // beri waktu pesan terakhir terkirim
         if (R.wait) R.wait.resolve(null);
         clearTimeout(R.timer);
-        Object.assign(R, {
-            phase: "off",
-            peer: null,
-            id: null,
-            link: "",
-            friends: [],
-            wait: null,
-            sending: false,
-            unread: 0,
-            owners: ["host", 0],
-            pick: -1,
-            swapReq: null,
-        });
-        renderSwapRequest();
+        Object.assign(R, { phase: "off", peer: null, id: null, link: "", friends: [], wait: null, sending: false, unread: 0 });
         hidePanel();
         q("#chatPanel").hidden = true;
         R.chatOpen = false;
@@ -395,7 +221,7 @@ window.RoomHost = (() => {
         Object.assign(f, { cid, name, conn, online: true, lastChat: 0 });
         ctx.slot = k;
         sendTo(k, {
-            t: "welcome", v: P_.VERSION, you: { slot: k, name, nums: P_.numbersOf(R.N, k, R.owners) }, host: hostName(), N: R.N, n: G(), owners: R.owners, ar: AR,
+            t: "welcome", v: P_.VERSION, you: { slot: k, name, nums: P_.numbersOf(R.N, k) }, host: hostName(), N: R.N, n: G(), ar: AR,
             lay: layName(G()), phase: R.phase, have: haveNow(), emo: EMO, filters: FI.map((x) => x.name), fi: S.fi, cap: S.cap, history: R.chat.slice(-30),
         });
         if (R.phase === "edit") { sendTo(k, { t: "phase", phase: "edit", fi: S.fi, cap: S.cap }); schedulePreview(50) }
@@ -411,23 +237,13 @@ window.RoomHost = (() => {
         f.online = false;
         f.conn = null;
         if (R.wait && R.wait.slot === k) R.wait.resolve(null);
-        if (R.swapReq && R.swapReq.fromSlot === k) {
-            R.swapReq = null;
-            renderSwapRequest();
-        }
         if (R.phase === "lobby") Object.assign(f, { cid: null, name: "" }); // di lobby slot dilepas; setelah mulai tetap dicadangkan
         addChat({ who: "sys", text: nm + " terputus" });
         broadcastRoster();
         toast(nm + " terputus");
     }
     function broadcastRoster() {
-        R.owners = P_.normalizeOwners(R.N, R.owners);
-        all({
-            t: "roster",
-            host: hostName(),
-            owners: R.owners,
-            friends: R.friends.map((f, k) => ({ slot: k, name: f.name, online: f.online, nums: P_.numbersOf(R.N, k, R.owners) })),
-        });
+        all({ t: "roster", host: hostName(), friends: R.friends.map((f, k) => ({ slot: k, name: f.name, online: f.online, nums: P_.numbersOf(R.N, k) })) });
         renderLobby();
         refresh();
     }
@@ -441,21 +257,6 @@ window.RoomHost = (() => {
             if (!text || now - f.lastChat < 250) return;
             f.lastChat = now;
             addChat({ who: "friend", slot: k, name: f.name, text });
-        } else if (m.t === "swap-req") {
-            if (R.phase === "off" || R.phase === "done") return;
-            const targetI = Number.isInteger(m.targetI) ? m.targetI : +m.i;
-            const currentI = R.owners.findIndex((o) => o === k);
-            if (currentI < 0 || !Number.isInteger(targetI) || targetI < 0 || targetI >= G() || currentI === targetI) {
-                sendTo(k, { t: "swap-res", ok: false, msg: "Posisi tujuan tidak valid" });
-                return;
-            }
-            if (R.swapReq) {
-                sendTo(k, { t: "swap-res", ok: false, msg: "Pengundang sedang meninjau permintaan tukar lain" });
-                return;
-            }
-            R.swapReq = { fromSlot: k, targetI };
-            renderSwapRequest();
-            toast(`${f.name} minta tukar ke Foto ke-${targetI + 1}`);
         } else if (m.t === "fail") {
             if (R.wait && R.wait.slot === k && R.wait.i === m.i) R.wait.resolve(null);
             toast(P_.clean(m.msg, 80) || "Kamera " + f.name + " bermasalah");
@@ -475,7 +276,7 @@ window.RoomHost = (() => {
             return "block";
         }
         if (R.phase !== "shoot") return "host";
-        const o = P_.ownerOf(i, R.owners);
+        const o = P_.ownerOf(i);
         if (o.host) {
             all({ t: "turn", i, num: i + 1, host: true, who: hostName() });
             return "host";
@@ -483,7 +284,7 @@ window.RoomHost = (() => {
         return "friend";
     }
     async function shootFriend(i) {
-        const k = P_.ownerOf(i, R.owners).slot,
+        const k = P_.ownerOf(i).slot,
             f = R.friends[k];
         if (!f || !f.online) {
             toast((f && f.name ? f.name : "Temanmu") + " sedang offline. Minta dia membuka link undangan lagi.");
@@ -509,22 +310,23 @@ window.RoomHost = (() => {
         const got = new Promise((res) => (R.wait = { i, slot: k, resolve: res }));
         all({ t: "turn", i, num: i + 1, host: false, slot: k, who: nm }, k);
         sendTo(k, { t: "shoot", i, num: i + 1, timer: S.timer, n: cnt(), tw: W * K, th: H * K });
-        for (let t = S.timer; t > 0; t--) {
-            q("#countNum").textContent = t;
-            c.classList.remove("on");
-            void c.offsetWidth;
-            c.classList.add("on");
-            if (await waitC(1000)) {
-                all({ t: "cancel" });
-                end();
-                toast("Dibatalkan");
-                return false;
-            }
+        /* rev20: tidak ada hitung mundur otomatis. Pengundang menunggu (maks 60 detik) sampai teman menekan "Mulai foto" di HP-nya dan fotonya masuk. Tombol Batal tetap berfungsi */
+        q("#camStat").textContent = `Menunggu ${nm} menekan “Mulai foto” 📱`;
+        let blob = null, got_ = false, canceled = false;
+        got.then((b) => { blob = b; got_ = true });
+        for (const t0 = Date.now(); !got_ && Date.now() - t0 < 60000;) {
+            if (S.cancel) { canceled = true; break }
+            await P_.sleep(150);
         }
-        c.classList.remove("on");
+        if (canceled) {
+            all({ t: "cancel" });
+            end();
+            toast("Dibatalkan");
+            return false;
+        }
         const fl = q("#flash");
         fl.classList.add("on");
-        const blob = await Promise.race([got, P_.sleep(20000).then(() => null)]);
+        await P_.sleep(120);
         fl.classList.remove("on");
         if (!blob) {
             end();
@@ -555,14 +357,11 @@ window.RoomHost = (() => {
             im.src = u;
         });
     }
-    function start() {
+function start() {
         if (R.phase !== "lobby" || online() !== R.N) return;
         R.phase = "shoot";
-        all({ t: "phase", phase: "shoot", n: G(), owners: R.owners });
-        const orderText = P_.plan(R.N, R.owners)
-            .map((p) => `Foto ke-${p.num}: ${p.host ? hostName() : nameOf(p.slot)}`)
-            .join(", ");
-        addChat({ who: "sys", text: `Sesi foto dimulai (${orderText}).` });
+        all({ t: "phase", phase: "shoot", n: G() });
+        addChat({ who: "sys", text: "Sesi foto dimulai. Foto ke-1: " + hostName() + ", foto berikutnya: tiap teman (1 akun 1 grid)." });
         hidePanel();
         if (location.hash !== "#/shoot") location.hash = "#/shoot";
         refresh();
@@ -656,7 +455,7 @@ window.RoomHost = (() => {
             if (R.phase === "lobby") showPanel("lobby");
             else if (R.phase === "edit") {
                 R.phase = "shoot";
-                all({ t: "phase", phase: "shoot", n: G(), owners: R.owners });
+                all({ t: "phase", phase: "shoot", n: G() });
             }
         } else if (v === "edit") {
             if (R.phase === "shoot" || R.phase === "edit") enterEdit();
@@ -718,7 +517,6 @@ window.RoomHost = (() => {
             q("#chatInput").focus();
         }
         updateFab();
-        checkOrientation(false);
     }
 
     /* Kabari teman foto mana yang sudah masuk (untuk penanda urutan di HP mereka) */
@@ -732,8 +530,8 @@ window.RoomHost = (() => {
     }
 
     /* ---------- Tombol "Undang teman" + status di halaman jepret ---------- */
-    function refresh() {
-        const b = q("#btnInvite"), n = q("#roomNote"), swapBox = q("#roomSwapBox");
+function refresh() {
+        const b = q("#btnInvite"), n = q("#roomNote");
         if (!b) return;
         progress();
         b.disabled = !!S.busy;
@@ -742,15 +540,8 @@ window.RoomHost = (() => {
         n.textContent =
             R.phase === "off"
                 ? "Mau foto bareng? Tekan Undang teman, pilih jumlahnya (1–7 teman), lalu minta temanmu memindai QR di HP. Tiap akun mengisi 1 grid (foto ke-1 kamu, berikutnya teman)."
-                : "Kamu: foto ke-" + P_.numbersOf(R.N, "host", R.owners).join(", ") + R.friends.map((f, k) => " · " + (f.name || "Teman " + (k + 1)) + ": foto ke-" + P_.numbersOf(R.N, k, R.owners).join(", ")).join("");
-        if (swapBox) {
-            const showSwap = R.phase === "shoot" || R.phase === "edit";
-            swapBox.hidden = !showSwap;
-            if (showSwap) renderPlanList(q("#roomSwapPlan"), R.N, R.owners, R.pick, true);
-        }
-        renderSwapRequest();
+                : "Kamu: foto ke-" + P_.numbersOf(R.N, "host").join(", ") + R.friends.map((f, k) => " · " + (f.name || "Teman " + (k + 1)) + ": foto ke-" + P_.numbersOf(R.N, k).join(", ")).join("");
         updateFab();
-        checkOrientation(false);
     }
     function open() {
         if (R.phase === "off") {
@@ -758,8 +549,6 @@ window.RoomHost = (() => {
             const photos = P_.photosFor(R.setupN),
                 opts = P_.LAYOUTS_FOR[photos] || [];
             R.setupLay = opts.includes(S.lay) ? S.lay : opts[0];
-            R.setupOwners = P_.normalizeOwners(R.setupN, R.setupOwners);
-            R.setupPick = -1;
             renderSetup();
             showPanel("setup");
         } else showPanel("lobby");
@@ -767,23 +556,6 @@ window.RoomHost = (() => {
 
     /* ---------- Pasang tombol ---------- */
     const on = (sel, fn) => { const e = q(sel); if (e) e.onclick = fn };
-    const bindPlan = (sel, handler) => {
-        const el = q(sel);
-        if (!el) return;
-        el.onclick = (e) => {
-            const li = e.target.closest("[data-idx]");
-            if (li) handler(+li.dataset.idx);
-        };
-        el.onkeydown = (e) => {
-            if (e.key !== "Enter" && e.key !== " ") return;
-            const li = e.target.closest("[data-idx]");
-            if (li) {
-                e.preventDefault();
-                handler(+li.dataset.idx);
-            }
-        };
-    };
-
     on("#btnInvite", open);
     on("#rpClose", hidePanel);
     on("#rsCreate", createRoom);
@@ -797,19 +569,10 @@ window.RoomHost = (() => {
     on("#chatClose", () => toggleChat(false));
     on("#roomChat", () => { hidePanel(); toggleChat(true) });
     on("#roomPickTpl", () => { location.hash = "#/template"; });
-    on("#rlSwapAccept", () => resolveSwapRequest(true));
-    on("#rlSwapReject", () => resolveSwapRequest(false));
-    on("#swapBannerAccept", () => resolveSwapRequest(true));
-    on("#swapBannerReject", () => resolveSwapRequest(false));
-    bindPlan("#rsPlan", pickSetupSlot);
-    bindPlan("#rlPlan", pickRoomSlot);
-    bindPlan("#roomSwapPlan", pickRoomSlot);
-
     q("#rsChips").onclick = (e) => {
         const b = e.target.closest("[data-n]");
         if (b) {
             R.setupN = +b.dataset.n;
-            R.setupPick = -1;
             const opts = P_.LAYOUTS_FOR[P_.photosFor(R.setupN)] || [];
             if (!opts.includes(R.setupLay)) R.setupLay = opts[0];
             renderSetup();
@@ -826,44 +589,11 @@ window.RoomHost = (() => {
         i.value = "";
         addChat({ who: "host", name: hostName(), text });
     };
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            if (R.chatOpen) toggleChat(false);
-            else if (R.pick >= 0) { R.pick = -1; renderLobby(); refresh(); }
-            else if (R.setupPick >= 0) { R.setupPick = -1; renderSetup(); }
-        }
-    });
-
-    /* ---------- Peringatan orientasi kamera harus landscape (sisi pengundang) ---------- */
-    let lastHostVert = false;
-    function isHostVertical() {
-        if (R.phase === "off" || R.phase === "done") return false;
-        const v = q("#video");
-        const streamPortrait = v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoHeight > v.videoWidth;
-        const screenPortrait =
-            (window.innerWidth > 0 && window.innerHeight > 0 && window.innerHeight > window.innerWidth) ||
-            (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.type === "string" && screen.orientation.type.startsWith("portrait") && window.innerHeight > window.innerWidth);
-        return Boolean(streamPortrait || screenPortrait);
-    }
-    function checkOrientation(forceToast = false) {
-        const vert = isHostVertical();
-        const warnEl = q("#hostOrientWarn");
-        if (warnEl) warnEl.hidden = !vert;
-        if (vert && (!lastHostVert || forceToast)) {
-            toast("⚠️ Posisi kamera harus landscape! Putar perangkat ke posisi horizontal (miring).");
-        } else if (!vert && lastHostVert && R.phase !== "off") {
-            toast("✓ Posisi kamera sudah landscape");
-        }
-        lastHostVert = vert;
-        return !vert;
-    }
-    window.addEventListener("resize", () => checkOrientation(false));
-    window.addEventListener("orientationchange", () => setTimeout(() => checkOrientation(true), 150));
-
+    document.addEventListener("keydown", (e) => e.key === "Escape" && R.chatOpen && toggleChat(false));
     refresh();
     if (new URLSearchParams(location.search).get("bersama") === "1") {
         history.replaceState(null, "", location.pathname + (location.hash || "#/setup"));
         setTimeout(open, 80);
     }
-    return { active: () => R.phase !== "off", phase: () => R.phase, open, refresh, guardShoot, shootFriend, onRoute, onRender, checkOrientation, close: closeRoom, state: R };
+    return { active: () => R.phase !== "off", phase: () => R.phase, open, refresh, guardShoot, shootFriend, onRoute, onRender, close: closeRoom, state: R };
 })();

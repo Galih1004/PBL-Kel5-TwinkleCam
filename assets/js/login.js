@@ -43,22 +43,37 @@
         window.location.href = getRedirectTarget();
     }
 
-    // 1. Ganti Tab Login / Sign Up
-    tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-            mode = tab.dataset.mode === "signup" ? "signup" : "login";
-            tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
-
-            if (nameField) nameField.hidden = mode !== "signup";
-            if (passInput) {
-                passInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
-            }
-            if (submitBtn) {
-                submitBtn.textContent = mode === "signup" ? "Sign Up" : "Login";
-            }
-            if (formError) formError.textContent = "";
+    // 1. Ganti mode Login / Daftar (tombol "Daftar sekarang!" / "Login", atau ?mode=daftar di alamat)
+    const authTitle = document.getElementById("authTitle");
+    const switchText = document.getElementById("authSwitchText");
+    const switchBtn = document.getElementById("authSwitchBtn");
+    const submitLabel = () => (mode === "signup" ? "Daftar" : "Login");
+    function setMode(m) {
+        mode = m === "signup" ? "signup" : "login";
+        if (authTitle) authTitle.textContent = mode === "signup" ? "Daftar" : "Login";
+        if (nameField) nameField.hidden = mode !== "signup";
+        if (passInput) passInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
+        if (submitBtn) submitBtn.textContent = submitLabel();
+        if (switchText) switchText.textContent = mode === "signup" ? "Sudah punya akun?" : "Belum punya akun?";
+        if (switchBtn) switchBtn.textContent = mode === "signup" ? "Login" : "Daftar sekarang!";
+        if (formError) formError.textContent = "";
+    }
+    if (switchBtn) switchBtn.addEventListener("click", () => setMode(mode === "signup" ? "login" : "signup"));
+    tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode))); // kompatibel bila tab masih dipakai
+    {
+        const q = new URLSearchParams(window.location.search).get("mode");
+        if (q === "daftar" || q === "signup") setMode("signup");
+    }
+    // Tombol mata: tampilkan / sembunyikan password
+    const passEye = document.getElementById("passEye");
+    if (passEye && passInput) {
+        passEye.addEventListener("click", () => {
+            const show = passInput.type === "password";
+            passInput.type = show ? "text" : "password";
+            passEye.setAttribute("aria-pressed", String(show));
+            passEye.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
         });
-    });
+    }
 
     // 2. Submit Form Email (Login & Sign Up ke PostgreSQL)
     if (form) {
@@ -108,7 +123,7 @@
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = mode === "signup" ? "Sign Up" : "Login";
+                    submitBtn.textContent = submitLabel();
                 }
             }
         });
@@ -160,9 +175,10 @@
                 callback: handleGoogleCallback,
             });
             window.google.accounts.id.renderButton(googleBtn, {
-                theme: "outline",
+                theme: "filled_black",
                 size: "large",
-                width: Math.min(googleBtn.offsetWidth || 320, 360),
+                shape: "pill",
+                width: Math.min(googleBtn.offsetWidth || 320, 400),
                 text: "continue_with",
             });
         };
