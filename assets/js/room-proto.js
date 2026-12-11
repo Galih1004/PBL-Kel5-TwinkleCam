@@ -3,7 +3,7 @@
    ---------------------------------------------------------
    ATURAN GILIRAN (1 akun = 1 grid, maks 7 teman = 8 akun):
      Susunan default: foto ke-1 = pengundang (host), foto ke-2..N+1 = teman 1..N (dapat ditukar posisinya).
-     Pilihan jumlah teman: 1 teman -> 2 foto (2×1 / 1×2) | 3 -> 4 (2×2 / 4×1) | 5 -> 6 (3×2) | 7 -> 8 (4×2, MAKSIMAL).
+     Pilihan jumlah teman: 1 teman -> 2 foto (2×1) | 3 -> 4 (2×2 / 4×1) | 5 -> 6 (3×2) | 7 -> 8 (4×2, MAKSIMAL).
 
    PESAN (JSON teks lewat PeerJS DataConnection; foto/preview = header JSON + potongan biner)
      teman -> host : join{cid,name,v} chat{text} photo{i,size}+biner fail{i,msg}
@@ -20,7 +20,7 @@ window.RoomProto = (() => {
     const CHUNK = 64 * 1024;
     const PER_FRIEND_STICKERS = 6;
     const LAYOUTS_FOR = {
-        2: ["s2", "h2"],
+        2: ["s2"],
         4: ["g4", "s4"],
         6: ["d3"],
         8: ["d4"],

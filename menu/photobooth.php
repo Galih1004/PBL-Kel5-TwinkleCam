@@ -97,6 +97,13 @@ $user =$_SESSION['user'] ?? null;
             <section id="v-shoot" class="view" hidden>
                 <div class="shoot">
                     <div class="card shoot-cam">
+                        <div class="orient-warn" id="hostOrientWarn" role="alert" hidden>
+                            <span class="orient-warn__ico" aria-hidden="true">📱↻</span>
+                            <div>
+                                <strong>Posisi kamera harus landscape!</strong>
+                                <span>Putar perangkatmu ke posisi horizontal (miring) agar foto bersama sesuai frame.</span>
+                            </div>
+                        </div>
                         <!-- AREA KAMERA: semua overlay (hitung mundur, kilatan #flash, tombol Batal) berada DI DALAM kotak ini -->
                         <div class="cam" id="cam">
                             <video id="video" autoplay playsinline muted></video>
@@ -197,7 +204,7 @@ $user =$_SESSION['user'] ?? null;
       <div class="chips" id="rsLays" role="group" aria-label="Variasi grid"></div>
       <p class="rs-sum"><b id="rsSummary"></b></p>
       <ol class="rs-plan" id="rsPlan" aria-label="Urutan foto"></ol>
-      <p class="tiny muted">1 teman (2×1 / 1×2) · 3 teman (2×2 / 4×1) · 5 teman (3×2) · 7 teman (4×2).</p>
+      <p class="tiny muted">1 teman (2×1) · 3 teman (2×2 / 4×1) · 5 teman (3×2) · 7 teman (4×2).</p>
       <p class="tiny warn" id="rsWarn" hidden>Foto yang sudah kamu ambil akan dihapus karena jumlah foto berubah.</p>
       <button class="btn btn--cta" id="rsCreate" type="button">Buat room &amp; tampilkan QR</button>
     </section>

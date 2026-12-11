@@ -36,7 +36,7 @@
 #gGateQr { width: 220px; height: 220px; background: #fff; border-radius: 12px; padding: 8px; }
 
 /* ---------- Kamera ---------- */
-.g-cam { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 56dvh; overflow: hidden; border-radius: 22px; background: #000; border: 1px solid var(--line); margin-inline: auto; }
+.g-cam { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 56dvh; overflow: hidden; border-radius: 22px; background: #000; border: 1px solid var(--line); margin-inline: auto; }
 .g-cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .g-cam.mirror video { transform: scaleX(-1); }
 .g-guide { position: absolute; left: 50%; top: 50%; width: var(--gw, 100%); height: var(--gh, 56%); translate: -50% -50%; border: 2px dashed rgba(255, 255, 255, 0.85); border-radius: 14px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.42); pointer-events: none; }
@@ -118,3 +118,15 @@
 .g-seq li.is-target { border-style: dashed; border-color: var(--accent); animation: g-pulse 1.1s ease-in-out infinite; }
 .g-swapbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
 .g-swaphint { font-size: 0.78rem; color: var(--text-soft); text-align: center; }
+
+/* ---------- Peringatan wajib landscape ---------- */
+.g-orient-warn { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.7rem 0.9rem; border-radius: 14px; background: rgba(245, 158, 11, 0.16); border: 1.5px solid #f59e0b; color: var(--text); text-align: left; font-size: 0.84rem; animation: g-pulse 1.5s ease-in-out infinite; }
+.g-orient-warn__ico { font-size: 1.5rem; flex: none; }
+.g-orient-warn strong { display: block; font-size: 0.9rem; color: #fbbf24; }
+:root[data-theme="light"] .g-orient-warn strong { color: #b45309; }
+.g-orient-warn span { display: block; color: var(--text-soft); font-size: 0.8rem; }
+.g-orient-mask { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 0.35rem; padding: 1rem; text-align: center; background: rgba(14, 10, 26, 0.78); backdrop-filter: blur(4px); color: #fff; pointer-events: none; }
+.g-orient-mask__ico { font-size: 2.2rem; animation: g-rot 1.6s ease-in-out infinite; }
+.g-orient-mask strong { font-size: 1.05rem; font-weight: 800; color: #fde047; }
+.g-orient-mask span { font-size: 0.82rem; max-width: 28ch; color: rgba(255, 255, 255, 0.9); }
+@keyframes g-rot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-90deg); } }

@@ -48,8 +48,15 @@
                 <button class="btn btn--cta btn--block" id="gJoin" type="submit">Gabung &amp; aktifkan kamera</button>
             </form>
             <p class="g-err" id="gErr" role="alert" hidden></p>
+            <div class="g-orient-warn" id="gIntroOrientWarn" role="alert" hidden>
+                <span class="g-orient-warn__ico" aria-hidden="true">📱↻</span>
+                <div>
+                    <strong>Posisi HP masih vertikal!</strong>
+                    <span>Putar HP ke posisi <b>landscape (miring)</b> sebelum mulai foto bareng.</span>
+                </div>
+            </div>
             <ol class="g-how">
-                <li>Izinkan kamera depan saat diminta.</li>
+                <li>Putar HP ke posisi <b>landscape (miring)</b> dan izinkan kamera depan saat diminta.</li>
                 <li>Tunggu giliranmu: foto ke-<b>1</b> milik pengundang, foto berikutnya milik tiap teman (1 akun 1 grid).</li>
                 <li>Setelah semua foto masuk, tempel stiker bareng-bareng.</li>
             </ol>
@@ -69,9 +76,21 @@
                 <div class="g-logo"><img src="../assets/images/logo.jpg" alt="" width="28" height="28" /><span>Twinkle Cam</span></div>
                 <div class="g-chip" id="gStatus">Terhubung</div>
             </header>
+            <div class="g-orient-warn" id="gOrientWarn" role="alert" hidden>
+                <span class="g-orient-warn__ico" aria-hidden="true">📱↻</span>
+                <div>
+                    <strong>Posisi kamera harus landscape!</strong>
+                    <span>Putar HP kamu ke posisi horizontal (miring) agar foto tidak terpotong.</span>
+                </div>
+            </div>
             <div class="g-cam" id="gCam">
                 <video id="gVideo" autoplay playsinline muted></video>
                 <div class="g-guide" id="gGuide" aria-hidden="true"></div>
+                <div class="g-orient-mask" id="gOrientMask" hidden>
+                    <span class="g-orient-mask__ico" aria-hidden="true">📱↻</span>
+                    <strong>Putar HP ke Landscape</strong>
+                    <span>Posisi vertikal terdeteksi. Miringkan HP ke posisi landscape untuk mengambil foto.</span>
+                </div>
                 <div class="g-count" id="gCount" aria-live="assertive"><b id="gCountN"></b></div>
                 <div class="g-flash" id="gFlash"></div>
                 <button class="g-flip" id="gFlip" type="button" aria-label="Balik kamera">🔄</button>

@@ -676,10 +676,10 @@ window.TIMG = [
    tsizeOf : kategori ukuran sebuah template gambar (dari jumlah foto)
    Aturan: tata letak 3x1 HANYA menampilkan template 3x1; 2x2/3x2/4x2/1x1 menampilkan bingkai polos (frames-data.js).
    ========================================================= */
-window.TSIZE = { p1: "1x1", s2: "2x1", h2: "1x2", p2: "2x1", s3: "3x1", s4: "4x1", g4: "2x2", l4: "2x2", d3: "3x2", d4: "4x2" };
-window.TSIZE_PLAIN = ["1x1", "1x2", "2x2", "3x2", "4x2"];
+window.TSIZE = { p1: "1x1", s2: "2x1", p2: "2x1", s3: "3x1", s4: "4x1", g4: "2x2", l4: "2x2", d3: "3x2", d4: "4x2" };
+window.TSIZE_PLAIN = ["1x1", "2x2", "3x2", "4x2"];
 window.tsizeOf = (t) => ({ 1: "1x1", 2: "2x1", 3: "3x1", 4: "4x1" })[t.n];
-window.TSIZE_LAY = { "1x1": "p1", "2x1": "s2", "1x2": "h2", "3x1": "s3", "4x1": "s4", "2x2": "g4", "3x2": "d3", "4x2": "d4" };
+window.TSIZE_LAY = { "1x1": "p1", "2x1": "s2", "3x1": "s3", "4x1": "s4", "2x2": "g4", "3x2": "d3", "4x2": "d4" };
 
 /* [PENGECEKAN] template satu kelas (jumlah foto sama) wajib seukuran dan berjendela sama. Bila ada yang beda, muncul peringatan di Console. */
 (function () {

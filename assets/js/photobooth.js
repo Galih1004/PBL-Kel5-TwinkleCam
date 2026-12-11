@@ -9,7 +9,7 @@ const W=480,P=32,G=20,F=100,M=12;
 let AR=(()=>{try{const v=+localStorage.getItem('twinkle_cam_ar');if(v>.5&&v<2.4)return v}catch(e){}return 16/9})();
 let H=Math.round(W/AR);
 /* [DATA] TATA LETAK: n = jumlah foto, c = jumlah kolom, name = nama tampil, dup = dicetak 2x (Life4Cuts), F = tinggi area teks. Tambah layout baru = tambah satu entri di sini + masukkan kuncinya ke LGROUP (langkah 1) */
-const LAY={s2:{n:2,c:1,name:'Strip 2'},h2:{n:2,c:2,name:'Kotak 1×2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},d3:{n:6,c:2,name:'3×2'},d4:{n:8,c:2,name:'4×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};
+const LAY={s2:{n:2,c:1,name:'Strip 2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},d3:{n:6,c:2,name:'3×2'},d4:{n:8,c:2,name:'4×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};
 const FR=window.TFRAMES.map(f=>({...f})); // data bingkai polos ada di frames-data.js
 TC.TEMPLATES.forEach(t=>FR.push({id:t.id,name:t.name,bg:t.c1,fg:t.c2,pat:t.bg?'photo':'grad',ink:t.text,img:t.bg?TC.asset(t.bg):null,shots:t.shots}));
 
@@ -266,8 +266,8 @@ function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.
 
 /* ---------- halaman 1: pilih ---------- */
 /* [BAGIAN 4: LANGKAH 1] pengelompokan kartu tata letak. Format: [nama grup, [kunci LAY]]. LDESC = deskripsi di panel ringkasan */
-const LGROUP=[['Strip',['s2','s3','s4']],['Kotak',[['g4','l4'],['h2']]],['Banyak foto',['d3','d4']],['Polaroid',['p1','p2']]];
-const LDESC={s2:'Dua foto vertikal (2×1)',h2:'Dua foto dalam kotak 1×2',s3:'Tiga foto vertikal (3×1)',s4:'Empat foto vertikal (4×1)',g4:'Empat foto dalam kotak 2×2',l4:'Empat pose, dicetak dua kali',d3:'Enam foto, 3 baris × 2 kolom',d4:'Delapan foto, 4 baris × 2 kolom',p1:'Satu foto besar gaya polaroid',p2:'Dua foto bergaya polaroid'};
+const LGROUP=[['Strip',['s2','s3','s4']],['Kotak',['g4','l4']],['Banyak foto',['d3','d4']],['Polaroid',['p1','p2']]];
+const LDESC={s2:'Dua foto vertikal (2×1)',s3:'Tiga foto vertikal (3×1)',s4:'Empat foto vertikal (4×1)',g4:'Empat foto dalam kotak 2×2',l4:'Empat pose, dicetak dua kali',d3:'Enam foto, 3 baris × 2 kolom',d4:'Delapan foto, 4 baris × 2 kolom',p1:'Satu foto besar gaya polaroid',p2:'Dua foto bergaya polaroid'};
 /* [FITUR] pratinjau SVG tata letak (proporsi sama persis dengan hasil asli) */
 function miniHTML(k){const L=LAY[k],n=L.dup?L.n*2:L.n,rows=Math.ceil(n/L.c),w=P*2+L.c*W+(L.c-1)*G,h=P+rows*H+(rows-1)*G+(L.F||F);
   let r='';for(let i=0;i<n;i++)r+='<rect class="c" x="'+(P+(i%L.c)*(W+G))+'" y="'+(P+Math.floor(i/L.c)*(H+G))+'" width="'+W+'" height="'+H+'" rx="18"/>';
@@ -276,7 +276,7 @@ function miniHTML(k){const L=LAY[k],n=L.dup?L.n*2:L.n,rows=Math.ceil(n/L.c),w=P*
 function buildLays(){
   const b=$('#lays');b.innerHTML='';$('#tpls').innerHTML='';
   const mkBtn=k=>{const L=LAY[k],x=document.createElement('button');x.type='button';x.className='lay';x.setAttribute('aria-pressed',String(S.lay===k));
-    x.innerHTML='<span class="lp">'+miniHTML(k)+'</span><b>'+L.name+'</b><small>'+L.n+' foto</small>';
+    x.innerHTML='<span class="lp">'+miniHTML(k)+'<span class="hover-pill" aria-hidden="true">Pilih</span></span><b>'+L.name+'</b><small>'+L.n+' foto</small>';
     x.onclick=()=>{if(LAY[k].n!==cnt()){S.photos=[];S.clips=[]}S.lay=k;S.zoom=1;S.grow=1;buildLays()};return x};
   LGROUP.forEach(([g,ks])=>{const s=document.createElement('div');s.className='lay-group';s.innerHTML='<h3>'+g+'</h3>';
     const rows=Array.isArray(ks[0])?ks:[ks];
@@ -347,7 +347,9 @@ async function buildTemplates(){
   FR.forEach((f,i)=>{
     if(!frameOk(f))return; // hanya template yang cocok dengan grid
     const b=document.createElement('button');b.type='button';b.className='tile tpl-tile';b.dataset.i=i;b.setAttribute('aria-pressed',String(!S.custom&&S.fr===i));
-    b.innerHTML='<span class="tpl-ph"></span><span></span>';b.lastChild.textContent=f.name;if(f.ti){const q=LAY['t_'+f.tpl].tpl;b.firstChild.style.aspectRatio=q.w+'/'+q.h} // placeholder seukuran template (tidak melompat saat gambar tiba)if(f.ti){const s=document.createElement('small');s.textContent=f.n+' foto'+'';b.appendChild(s)}
+    b.innerHTML='<span class="tpl-media"><span class="tpl-ph"></span><span class="hover-pill" aria-hidden="true">Pilih</span></span><span class="tpl-name"></span>';
+    b.querySelector('.tpl-name').textContent=f.name;
+    if(f.ti){const q=LAY['t_'+f.tpl].tpl;b.querySelector('.tpl-ph').style.aspectRatio=q.w+'/'+q.h;const s=document.createElement('small');s.textContent=f.n+' foto';b.appendChild(s)}
     b.onclick=()=>{S.fr=i;S.custom=null;document.querySelectorAll('.tpl-tile').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');syncCount();tplSummary()};
     (f.ti||f.upload?ti:ids.includes(f.id)?fav:more).appendChild(b);todo.push([b,i])});
   // judul grup yang kosong disembunyikan
@@ -355,7 +357,7 @@ async function buildTemplates(){
   tplSummary();
   // muat SEMUA gambar template sekaligus (paralel), lalu gambar kartu satu per satu supaya halaman tetap responsif
   todo.forEach(([,i])=>{const f=FR[i];if(f.img)frImg(f);if(f.ti)tplImg(LAY['t_'+f.tpl].tpl)});
-  for(const[b,i]of todo){await frLoad(FR[i]);if(FR[i].ti)await tplLoad(LAY['t_'+FR[i].tpl].tpl);await new Promise(r=>setTimeout(r,0));if(document.body.dataset.view!=='template')return;b.firstChild.replaceWith(Object.assign(previewCanvas(i,.34,false),{className:'tpl-cv'}))}
+  for(const[b,i]of todo){await frLoad(FR[i]);if(FR[i].ti)await tplLoad(LAY['t_'+FR[i].tpl].tpl);await new Promise(r=>setTimeout(r,0));if(document.body.dataset.view!=='template')return;const ph=b.querySelector('.tpl-ph');if(ph)ph.replaceWith(Object.assign(previewCanvas(i,.34,false),{className:'tpl-cv'}))}
   tplSummary();
 }
 
@@ -433,7 +435,12 @@ async function startCam(devId){
   camBusy=false;
   if(err){stream=null;camHint('Kamera belum aktif',CAMERR[err.name]||'Kamera tidak bisa dibuka ('+err.name+'). Muat ulang halaman lalu coba lagi.',true);return}
   video.srcObject=stream;try{await video.play()}catch(e){}
-  if(video.videoWidth&&setAr(video.videoWidth/video.videoHeight)){S.photos=[];S.clips=[];buildSlots()} // rasio kamera berbeda: ukuran foto menyesuaikan
+  if(video.videoWidth&&video.videoHeight){
+    const rawAr=video.videoWidth/video.videoHeight;
+    const targetAr=(window.RoomHost&&window.RoomHost.active()&&rawAr<1)?(16/9):rawAr;
+    if(setAr(targetAr)){S.photos=[];S.clips=[];buildSlots()}
+  }
+  if(window.RoomHost&&window.RoomHost.checkOrientation)window.RoomHost.checkOrientation(true);
   video.style.filter=FI[S.fi].css;h.style.display='none';$('#btnAuto').disabled=false;$('#btnCam').textContent='Kamera nyala';
   try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'),sel=$('#camSel');
     if(ds.length>1){sel.hidden=false;sel.innerHTML=ds.map((d,i)=>'<option></option>').join('');[...sel.options].forEach((o,i)=>{o.value=ds[i].deviceId;o.textContent=ds[i].label||'Kamera '+(i+1)});const cur=stream.getVideoTracks()[0].getSettings().deviceId;if(cur)sel.value=cur}}catch(e){}

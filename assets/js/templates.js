@@ -7,7 +7,6 @@ const PLAIN = [
 /* Ukuran polos: kolom x baris yang digambar pada kartu + kunci tata letak untuk tombol "Pakai" */
 const GRID = {
     "1x1": { c: 1, n: 1, lay: "p1" },
-    "1x2": { c: 2, n: 2, lay: "h2" },
     "2x2": { c: 2, n: 4, lay: "g4" },
     "3x2": { c: 2, n: 6, lay: "d3" },
     "4x2": { c: 2, n: 8, lay: "d4" },
@@ -18,7 +17,6 @@ const SIZES = [
     ["all", "Semua"],
     ["1x1", "1x1"],
     ["2x1", "2x1"],
-    ["1x2", "1x2"],
     ["3x1", "3x1"],
     ["4x1", "4x1"],
     ["2x2", "2x2"],
@@ -31,7 +29,10 @@ const countFor = (k) => (GRID[k] ? PLAIN.length + (k === "1x1" ? imgFor("1x1").l
 
 /* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.php?template=ti-<id> */
 const cardImg = (t) => `<article class="tpl">
-        <div class="tpl__img"><img src="${TC.asset("images/template/" + t.ov)}" alt="Template ${t.name}" loading="lazy" style="aspect-ratio:${t.w}/${t.h}"></div>
+        <div class="tpl__img">
+            <img src="${TC.asset("images/template/" + t.ov)}" alt="Template ${t.name}" loading="lazy" style="aspect-ratio:${t.w}/${t.h}">
+            <button type="button" class="hover-pill tpl-detail-btn" data-detail-img="${t.id}">Lihat detail</button>
+        </div>
         <h3 class="tpl__name">${t.name} <small>${t.n} foto</small></h3>
         <a class="btn btn--outline btn--block" href="photobooth.php?template=ti-${t.id}">Pakai template</a></article>`;
 
@@ -41,7 +42,7 @@ function cardPlain(f, size) {
     const boxes = Array.from({ length: g.n }, (_, i) => `<span class="tpl__ph" aria-hidden="true">${i + 1}</span>`).join("");
     const bg = f.grad ? `linear-gradient(135deg, ${f.bg}, ${f.fg})` : f.bg;
     return `<article class="tpl">
-        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:3px solid ${f.fg}">${boxes}<span class="tpl__brand">Twinkle Cam</span></div>
+        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:3px solid ${f.fg}">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}">Lihat detail</button></div>
         <h3 class="tpl__name">${f.name} <small>${size.replace("x", "×")} · ${g.n} foto</small></h3>
         <a class="btn btn--outline btn--block" href="photobooth.php?template=${f.id}&grid=${g.lay}">Pakai template</a></article>`;
 }
@@ -76,3 +77,43 @@ SIZES.forEach(([k, label]) => {
     bar.appendChild(b);
 });
 draw();
+grid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tpl-detail-btn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const imgId = btn.dataset.detailImg;
+    if (imgId) {
+        const t = IMG.find((x) => x.id === imgId);
+        if (!t) return;
+        const dlg = TC.openModal({
+            icon: "🖼️",
+            title: t.name,
+            text: `Template gambar · Ukuran ${window.tsizeOf(t).replace("x", "×")} · ${t.n} foto`,
+            actions: [
+                { label: "Pakai template", href: `photobooth.php?template=ti-${t.id}`, variant: "cta" },
+                { label: "Tutup" },
+            ],
+        });
+        const box = dlg.querySelector(".modal__box");
+        const prev = document.createElement("div");
+        prev.className = "tpl-modal-prev";
+        prev.innerHTML = `<img src="${TC.asset("images/template/" + t.ov)}" alt="Pratinjau ${t.name}" style="max-height:260px;width:auto;margin:0.8rem auto 0;border-radius:8px;box-shadow:var(--shadow)">`;
+        box.insertBefore(prev, box.querySelector(".modal__actions"));
+        return;
+    }
+    const plainId = btn.dataset.detailPlain;
+    const size = btn.dataset.detailSize;
+    const f = PLAIN.find((x) => x.id === plainId);
+    const g = GRID[size];
+    if (!f || !g) return;
+    TC.openModal({
+        icon: "🎨",
+        title: f.name,
+        text: `Bingkai polos · Ukuran ${size.replace("x", "×")} · ${g.n} foto`,
+        actions: [
+            { label: "Pakai template", href: `photobooth.php?template=${f.id}&grid=${g.lay}`, variant: "cta" },
+            { label: "Tutup" },
+        ],
+    });
+});

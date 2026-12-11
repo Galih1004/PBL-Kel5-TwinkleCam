@@ -31,7 +31,7 @@ window.RoomHost = (() => {
         sending: false,
         timer: 0,
     };
-    const LAY_LABEL = { s2: "2×1 (Strip 2)", h2: "Kotak 1×2", g4: "2×2 (Kotak)", s4: "4×1 (Strip 4)", d3: "3×2", d4: "4×2" };
+    const LAY_LABEL = { s2: "2×1 (Strip 2)", g4: "2×2 (Kotak)", s4: "4×1 (Strip 4)", d3: "3×2", d4: "4×2" };
     // phase: off | lobby | shoot | edit | done
     const hostName = () => P_.clean((TC.auth.user() || {}).name, 20) || "Pengundang";
     const nameOf = (k) => (R.friends[k] && R.friends[k].name) || "Teman " + (k + 1);
@@ -283,6 +283,8 @@ window.RoomHost = (() => {
         R.owners = P_.normalizeOwners(R.N, R.setupOwners);
         R.pick = -1;
         R.swapReq = null;
+        if (typeof AR !== "undefined" && AR < 1.25 && typeof setAr === "function") setAr(16 / 9);
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch {}
         applyLayout(G(), R.setupLay);
         R.friends = Array.from({ length: R.N }, () => ({ cid: null, name: "", conn: null, online: false, wait: null, lastChat: 0 }));
         R.chat = [];
@@ -321,6 +323,7 @@ window.RoomHost = (() => {
         });
         p.on("error", (e) => setStat("Gagal menyambung (" + (e.type || e.message) + "). Cek internet lalu tekan Ubah jumlah dan coba lagi.", true));
         addChat({ who: "sys", text: "Room dibuat. Ajak " + R.N + " teman lewat QR atau link." });
+        checkOrientation(true);
         refresh();
     }
     function closeRoom(reason) {
@@ -715,6 +718,7 @@ window.RoomHost = (() => {
             q("#chatInput").focus();
         }
         updateFab();
+        checkOrientation(false);
     }
 
     /* Kabari teman foto mana yang sudah masuk (untuk penanda urutan di HP mereka) */
@@ -746,6 +750,7 @@ window.RoomHost = (() => {
         }
         renderSwapRequest();
         updateFab();
+        checkOrientation(false);
     }
     function open() {
         if (R.phase === "off") {
@@ -828,10 +833,37 @@ window.RoomHost = (() => {
             else if (R.setupPick >= 0) { R.setupPick = -1; renderSetup(); }
         }
     });
+
+    /* ---------- Peringatan orientasi kamera harus landscape (sisi pengundang) ---------- */
+    let lastHostVert = false;
+    function isHostVertical() {
+        if (R.phase === "off" || R.phase === "done") return false;
+        const v = q("#video");
+        const streamPortrait = v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoHeight > v.videoWidth;
+        const screenPortrait =
+            (window.innerWidth > 0 && window.innerHeight > 0 && window.innerHeight > window.innerWidth) ||
+            (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.type === "string" && screen.orientation.type.startsWith("portrait") && window.innerHeight > window.innerWidth);
+        return Boolean(streamPortrait || screenPortrait);
+    }
+    function checkOrientation(forceToast = false) {
+        const vert = isHostVertical();
+        const warnEl = q("#hostOrientWarn");
+        if (warnEl) warnEl.hidden = !vert;
+        if (vert && (!lastHostVert || forceToast)) {
+            toast("⚠️ Posisi kamera harus landscape! Putar perangkat ke posisi horizontal (miring).");
+        } else if (!vert && lastHostVert && R.phase !== "off") {
+            toast("✓ Posisi kamera sudah landscape");
+        }
+        lastHostVert = vert;
+        return !vert;
+    }
+    window.addEventListener("resize", () => checkOrientation(false));
+    window.addEventListener("orientationchange", () => setTimeout(() => checkOrientation(true), 150));
+
     refresh();
     if (new URLSearchParams(location.search).get("bersama") === "1") {
         history.replaceState(null, "", location.pathname + (location.hash || "#/setup"));
         setTimeout(open, 80);
     }
-    return { active: () => R.phase !== "off", phase: () => R.phase, open, refresh, guardShoot, shootFriend, onRoute, onRender, close: closeRoom, state: R };
+    return { active: () => R.phase !== "off", phase: () => R.phase, open, refresh, guardShoot, shootFriend, onRoute, onRender, checkOrientation, close: closeRoom, state: R };
 })();

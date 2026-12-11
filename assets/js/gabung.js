@@ -55,10 +55,46 @@
         NotReadableError: "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.",
         NoMedia: "Browser ini tidak mengizinkan kamera. Buka link lewat HTTPS memakai Chrome atau Safari terbaru.",
     };
+    function isVerticalOrientation() {
+        const screenVert =
+            (window.innerWidth > 0 && window.innerHeight > 0 && window.innerHeight > window.innerWidth) ||
+            (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.type === "string" && screen.orientation.type.startsWith("portrait") && window.innerHeight > window.innerWidth);
+        const v = $("#gVideo");
+        const camVert = v && v.videoWidth > 0 && v.videoHeight > 0 && v.videoHeight > v.videoWidth;
+        return Boolean(screenVert || camVert);
+    }
+    let lastVertState = null;
+    function updateOrientationNotice(forceToast = false) {
+        const vert = isVerticalOrientation();
+        const w1 = $("#gOrientWarn");
+        const w2 = $("#gIntroOrientWarn");
+        const mask = $("#gOrientMask");
+        if (w1) w1.hidden = !vert;
+        if (w2) w2.hidden = !vert;
+        if (mask) mask.hidden = !vert;
+        if (vert && (lastVertState !== true || forceToast)) {
+            toast("⚠️ Posisi HP vertikal! Putar HP ke posisi landscape (miring) untuk foto bersama.");
+        } else if (!vert && lastVertState === true) {
+            toast("✓ Posisi kamera sudah landscape");
+        }
+        lastVertState = vert;
+        return !vert;
+    }
+    async function lockLandscapeIfPossible() {
+        try {
+            if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock("landscape");
+            }
+        } catch {}
+    }
     async function startCamera() {
         stopCamera();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: "NoMedia" };
-        const tries = [{ video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }, { video: true, audio: false }];
+        const tries = [
+            { video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 } }, audio: false },
+            { video: { facingMode: { ideal: G.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: true, audio: false },
+        ];
         let err = null;
         for (const c of tries) {
             try { G.stream = await navigator.mediaDevices.getUserMedia(c); err = null; break } catch (e) { err = e; if (/NotAllowed|Permission|Security/.test(e.name)) break }
@@ -71,6 +107,7 @@
         G.mirror = st.facingMode ? st.facingMode === "user" : G.facing === "user";
         $("#gCam").classList.toggle("mirror", G.mirror);
         fitGuide();
+        updateOrientationNotice(true);
     }
     function stopCamera() {
         if (G.stream) G.stream.getTracks().forEach((t) => t.stop());
@@ -81,10 +118,12 @@
     function fitGuide() {
         const v = $("#gVideo"), vw = v.videoWidth, vh = v.videoHeight;
         if (!vw || !vh) return;
-        $("#gCam").style.aspectRatio = String(Math.min(Math.max(vw / vh, 0.6), 1.8));
-        const r = G.ar, g = $("#gGuide");
+        const landAr = Math.max(G.ar || 16 / 9, 4 / 3);
+        $("#gCam").style.aspectRatio = String(Math.min(Math.max(vw / vh, 1.333), 1.85));
+        const r = landAr, g = $("#gGuide");
         g.style.setProperty("--gw", Math.min(1, (vh * r) / vw) * 100 + "%");
         g.style.setProperty("--gh", Math.min(1, vw / (r * vh)) * 100 + "%");
+        updateOrientationNotice(false);
     }
     $("#gVideo").addEventListener("loadedmetadata", fitGuide);
     $("#gFlip").onclick = async () => {
@@ -92,6 +131,7 @@
         try { await startCamera() } catch (e) { toast(CAM_ERR[e.name] || "Kamera tidak bisa dibalik") }
     };
     function snap(v, tw, th, mirror) {
+        if (th > tw) [tw, th] = [th, tw];
         const c = document.createElement("canvas");
         c.width = tw;
         c.height = th;
@@ -264,7 +304,12 @@
     async function onShoot(m) {
         const v = $("#gVideo");
         if (G.busy || !G.stream || !v.videoWidth) return send({ t: "fail", i: m.i, msg: "Kamera " + G.name + " belum siap" });
-        const timer = Math.min(10, Math.max(1, +m.timer || 3)), tw = Math.min(2400, +m.tw || 960), th = Math.min(2400, +m.th || 540);
+        if (!updateOrientationNotice(true)) {
+            setTurn(`⚠️ Putar HP ke landscape! Giliranmu foto ke-${m.num} 📸`, true);
+        }
+        const timer = Math.min(10, Math.max(1, +m.timer || 3));
+        let tw = Math.min(2400, +m.tw || 960), th = Math.min(2400, +m.th || 540);
+        if (th > tw) [tw, th] = [th, tw];
         G.busy = true;
         G.cancel = false;
         G.swapMode = false;
@@ -517,6 +562,7 @@
         G.name = name;
         LS.set("twinkle_guest_name", name);
         $("#gJoin").disabled = true;
+        await lockLandscapeIfPossible();
         try {
             await startCamera();
         } catch (ex) {
@@ -541,6 +587,9 @@
             try { P_.drawQR(location.href, $("#gGateQr")) } catch {}
             $("#gGateGo").onclick = () => { try { sessionStorage.setItem("twinkle_gate_ok", "1") } catch {} show("gIntro") };
         } else show("gIntro");
+        updateOrientationNotice(false);
+        window.addEventListener("resize", () => updateOrientationNotice(false));
+        window.addEventListener("orientationchange", () => setTimeout(() => updateOrientationNotice(true), 150));
     }
     init();
 })();

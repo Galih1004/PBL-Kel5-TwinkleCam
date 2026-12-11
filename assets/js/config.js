@@ -5,7 +5,7 @@
    Cara membuat Client ID: lihat PANDUAN-REVISI.md bagian "Login dengan Google".
    ========================================================= */
 window.TC_CONFIG = {
-    googleClientId: "1029309120454-9sk8r9kvm7iib3vmc6nn5cm7ketnq183.apps.googleusercontent.com",
+    googleClientId: "",
 };
 
 /* [OPSIONAL] Pengaturan PeerJS untuk room foto bersama dan kirim ke HP.
