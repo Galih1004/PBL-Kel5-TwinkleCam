@@ -160,8 +160,10 @@
                 callback: handleGoogleCallback,
             });
             window.google.accounts.id.renderButton(googleBtn, {
-                theme: "outline",
+                theme: "filled_black",
                 size: "large",
+                shape: "pill",
+                logo_alignment: "left",
                 width: Math.min(googleBtn.offsetWidth || 320, 360),
                 text: "continue_with",
             });

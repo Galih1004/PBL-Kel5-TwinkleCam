@@ -649,3 +649,5 @@ body[data-view=join] .stepper{display:none}
 .swapbanner{position:fixed;left:50%;bottom:1rem;translate:-50% 0;z-index:90;width:min(440px,calc(100vw - 2rem));display:grid;gap:.55rem;padding:.85rem 1rem;border-radius:18px;background:var(--bg);border:1.5px solid var(--accent);box-shadow:0 20px 50px -12px rgba(0,0,0,.75);animation:um-pop .2s var(--ease)}
 .swapbanner p{margin:0;font-size:.9rem;font-weight:600;text-align:center}
 .swapbanner .row{justify-content:center}
+/* ===== rev20: Login dengan Google (dark mode) ===== */
+.auth__google iframe { border-radius: 999px; color-scheme: dark; }
