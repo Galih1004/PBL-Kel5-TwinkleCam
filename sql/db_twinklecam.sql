@@ -1,6 +1,7 @@
 -- =====================================================================
 -- TWINKLE CAM — Database untuk PostgreSQL 12+ (diuji di PostgreSQL)
--- Dibuat dari ERD kelompok 5 dan kode web.
+-- Dibuat dari ERD kelompok 5 dan kode web rev15.
+-- Cara pakai (pgAdmin): buat database kosong bernama twinklecam (samakan dengan DATABASE_URL di .env), buka Query Tool pada database itu,
 -- lalu jalankan seluruh berkas ini. Aman dijalankan ulang (tabel lama dihapus lebih dulu).
 -- =====================================================================
 
@@ -468,6 +469,10 @@ CREATE INDEX IF NOT EXISTS ix_sesi_foto_pengguna ON sesi_foto (id_pengguna);
 -- 4) Menjadikan seseorang admin (ganti emailnya, jalankan manual di pgAdmin/psql):
     UPDATE pengguna SET role = 'admin' WHERE email = 'mochgalihputrapratama@gmail.com';
 	UPDATE pengguna SET role = 'admin' WHERE email = 'syifaramadhani247@gmail.com';
+	UPDATE pengguna SET role = 'admin' WHERE email = 'agawansastra@gmail.com';
+	UPDATE pengguna SET role = 'admin' WHERE email = 'dewiayusyandra@gmail.com';
+	UPDATE pengguna SET role = 'admin' WHERE email = 'royandanarsdw@gmail.com';
+
 	
 
 -- =====================================================================
@@ -503,3 +508,25 @@ CREATE INDEX IF NOT EXISTS idx_foto_id_slot ON public.foto USING btree (id_slot)
 CREATE INDEX IF NOT EXISTS idx_foto_id_room ON public.foto USING btree (id_room);
 
 COMMIT;
+
+CREATE TABLE IF NOT EXISTS pembayaran (
+  id_pembayaran  INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL,
+  id_pengguna    INTEGER      NOT NULL,
+  kode_paket     VARCHAR(10)  NOT NULL,
+  order_id       VARCHAR(64)  NOT NULL,
+  jumlah         INTEGER      NOT NULL CHECK (jumlah > 0),
+  metode         VARCHAR(10)  NOT NULL DEFAULT 'qris',
+  status         VARCHAR(10)  NOT NULL DEFAULT 'pending',
+  qr_string      TEXT         NULL,
+  qr_url         TEXT         NULL,
+  transaction_id VARCHAR(64)  NULL,
+  kedaluwarsa    TIMESTAMP    NULL,
+  dibuat         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dibayar        TIMESTAMP    NULL,
+  CONSTRAINT pk_pembayaran PRIMARY KEY (id_pembayaran),
+  CONSTRAINT uq_pembayaran_order UNIQUE (order_id),
+  CONSTRAINT ck_pembayaran_status CHECK (status IN ('pending', 'paid', 'expired', 'gagal', 'batal')),
+  CONSTRAINT fk_pembayaran_pengguna FOREIGN KEY (id_pengguna) REFERENCES pengguna (id_pengguna) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_pembayaran_paket FOREIGN KEY (kode_paket) REFERENCES paket_membership (kode) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS ix_pembayaran_pengguna ON pembayaran (id_pengguna, status);
