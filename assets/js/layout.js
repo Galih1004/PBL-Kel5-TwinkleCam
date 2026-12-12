@@ -350,7 +350,7 @@
             <span class="footer__brand">Twinkle Cam</span>
             <span>© ${new Date().getFullYear()} Twinkle Cam. Dibuat untuk momen bareng bestie.</span>
         </div>
-        <nav class="footer__nav" aria-label="Tautan footer">${footerLinks}</nav>`;
+        ${document.body.dataset.footerNav === "off" ? "" : `<nav class="footer__nav" aria-label="Tautan footer">${footerLinks}</nav>`}`;
 
     /* PWA: bisa dipasang dan  (butuh HTTPS ) */
     if ("serviceWorker" in navigator && isSecureContext)

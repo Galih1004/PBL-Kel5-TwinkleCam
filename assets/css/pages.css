@@ -280,6 +280,22 @@ body[data-view=terima] .stepper{display:none}
 .band h2{font-size:clamp(1.7rem,4vw,2.6rem);margin-bottom:.5rem}.band p{color:var(--text-soft);margin-bottom:1.5rem}
 @media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}.summary{position:static}.feat{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.hero__visual{min-height:380px}.polaroid{width:110px}.header__cta{display:none}}
 @media(max-width:560px){.lays{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:1fr}.polaroid--l{left:-2%}.polaroid--r{right:-2%}}
+/* [BAGIAN] TENTANG KAMI di beranda */
+.about{display:grid;gap:1.5rem}
+.about__story{padding:1.8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.about__lead{font-size:1.15rem;font-weight:600;margin-bottom:.8rem}
+.about__story p{color:var(--text-soft)}.about__story .about__lead{color:var(--text)}
+.about__vm{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem}
+.about__vm>div{padding:1.1rem;border-radius:12px;background:var(--surface-2)}
+.about__vm h3{font-size:1rem;margin-bottom:.3rem;color:var(--accent-text)}.about__vm p{font-size:.92rem}
+.about__team{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+.member{padding:1.2rem 1rem;text-align:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:transform .25s var(--ease),border-color .25s}
+.member__ava{display:grid;place-items:center;width:64px;height:64px;margin:0 auto .8rem;border-radius:50%;background:var(--gradient);color:var(--on-accent);font-size:1.5rem;font-weight:700}
+.member h3{font-size:1rem}.member p{font-size:.85rem;color:var(--text-soft)}
+.about__contact{text-align:center;color:var(--text-soft)}.about__contact b{color:var(--text)}
+@media(hover:hover){.member:hover{transform:translateY(-4px);border-color:var(--line-strong)}}
+@media(max-width:900px){.about__team{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.about__vm{grid-template-columns:1fr}.about__team{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.ticker__track,.polaroid,.tag{animation:none}}
 
 .mini{display:block;height:100%;width:auto;max-width:100%;padding:0;background:none;box-shadow:none;border-radius:0}

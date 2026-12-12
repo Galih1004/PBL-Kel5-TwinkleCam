@@ -32,7 +32,7 @@ $user = $_SESSION['user'] ?? null;
             window.TC_PHP_USER = <?= json_encode($user, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         </script>
     </head>
-    <body data-root="">
+    <body data-root="" data-footer-nav="off">
         <!-- HEADER: kosong di sini, diisi otomatis oleh assets/js/layout.js (logo, menu, tombol Mulai foto, tema, login). Ubah menu di layout.js bagian PAGES / navLinks. -->
         
         <header class="header" id="site-header">
@@ -113,20 +113,27 @@ $user = $_SESSION['user'] ?? null;
                 </ol>
             </section>
 
-            <!-- [6] FAQ: <details> bawaan browser (tanpa JS). Tambah pertanyaan = salin satu blok <details class="faq">. -->
-            
-            <section class="section section--narrow" id="faq">
-                <h2 class="section__title">Pertanyaan umum</h2>
-                <details class="faq reveal"><summary>Apakah Twinkle Cam gratis?</summary><p>Ya. Tamu bisa mencoba semua fitur dan mengunduh satu hasil. Login membuka unduhan tanpa batas dan Riwayat Album.</p></details><details class="faq reveal"><summary>Apakah fotoku diunggah ke server?</summary><p>Tidak. Foto diproses di browsermu. Hanya fitur Kirim ke HP yang memakai layanan penghubung (PeerJS) agar dua perangkat saling menemukan, file dikirim langsung antar perangkat.</p></details><details class="faq reveal"><summary>Kameranya tidak menyala, kenapa?</summary><p>Pastikan kamu mengizinkan akses kamera dan membuka web lewat HTTPS atau http://localhost, bukan file langsung dari folder. Tutup aplikasi lain yang memakai kamera.</p></details><details class="faq reveal"><summary>Kenapa album butuh login?</summary><p>Album menyimpan foto dan live photo di browser akunmu. Login memastikan setiap akun punya album sendiri.</p></details>
-            </section>
+            <!-- [6] TENTANG KAMI (data dummy): cerita singkat, visi misi, dan tim. CSS: .about (pages.css). -->
 
-            <!-- [7] AJAKAN PENUTUP (band) -->
-             <section class="band reveal">
-                <h2>Siap bergaya?</h2>
-                <p>Buka kamera dan buat momen berkilau pertamamu sekarang.</p>
-                <div class="hero__cta" style="justify-content:center">
-                    <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
-                    <a href="menu/photobooth.php?bersama=1" class="btn btn--outline">👫 Foto bersama Teman</a>
+            <section class="section" id="tentang">
+                <h2 class="section__title">Tentang Kami</h2>
+                <div class="about">
+                    <div class="about__story reveal">
+                        <p class="about__lead">Twinkle Cam lahir dari ide sederhana: foto bareng bestie harus semudah dan seseru di photobooth sungguhan, tanpa antre dan tanpa aplikasi tambahan.</p>
+                        <p>Kami adalah tim mahasiswa yang membangun Twinkle Cam sebagai proyek PBL. Dimulai pada 2025, kami ingin semua orang bisa membuat foto dan live photo bergaya Y2K, Korea soft, sampai Life4Cuts langsung dari browser, dengan privasi tetap terjaga.</p>
+                        <div class="about__vm">
+                            <div><h3>Visi</h3><p>Menjadi photobooth online paling menyenangkan untuk mengabadikan momen bersama.</p></div>
+                            <div><h3>Misi</h3><p>Menghadirkan bingkai dan filter yang selalu segar, proses yang cepat, serta foto yang tetap privat di perangkat pengguna.</p></div>
+                        </div>
+                    </div>
+                    <div class="about__team">
+                        <article class="member reveal"><span class="member__ava" aria-hidden="true">A</span><h3>Anisa Putri</h3><p>Project Manager</p></article>
+                        <article class="member reveal"><span class="member__ava" aria-hidden="true">B</span><h3>Budi Santoso</h3><p>Backend Developer</p></article>
+                        <article class="member reveal"><span class="member__ava" aria-hidden="true">C</span><h3>Citra Lestari</h3><p>UI/UX Designer</p></article>
+                        <article class="member reveal"><span class="member__ava" aria-hidden="true">D</span><h3>Dimas Pratama</h3><p>Frontend Developer</p></article>
+                        <article class="member reveal"><span class="member__ava" aria-hidden="true">E</span><h3>Evelyn Wijaya</h3><p>Quality Assurance</p></article>
+                    </div>
+                    <p class="about__contact reveal">Ada pertanyaan atau saran? Hubungi kami di <b>halo@twinklecam.example</b> atau Instagram <b>@twinklecam.id</b>.</p>
                 </div>
             </section>
         </main>
