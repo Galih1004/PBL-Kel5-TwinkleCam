@@ -227,10 +227,12 @@ function gate(fn){
 
 /* ---------- gambar ---------- */
 /* [GAMBAR] menggambar satu foto di dalam bingkai (termasuk stiker otomatis) */
+const CARD_BORDER=false; // true = foto punya pinggiran putih + bayangan (gaya lama). false = foto langsung menempel di bingkai, seperti template gambar
+const CARD_R=0; // lengkung sudut foto (0 = siku, sama seperti jendela foto di template gambar)
 function card(c,x,y,src,i){
   const em=ST[S.st].e;
-  c.save();c.shadowColor='rgba(45,27,105,.35)';c.shadowOffsetY=6;c.shadowBlur=12;c.fillStyle='#fff';rr(c,x-8,y-8,W+16,H+16,20);c.fill();c.restore();
-  c.save();rr(c,x,y,W,H,14);c.clip();
+  if(CARD_BORDER){c.save();c.shadowColor='rgba(45,27,105,.35)';c.shadowOffsetY=6;c.shadowBlur=12;c.fillStyle='#fff';rr(c,x-8,y-8,W+16,H+16,20);c.fill();c.restore()}
+  c.save();rr(c,x,y,W,H,CARD_R);c.clip();
   if(src){if('filter' in c)c.filter=FI[S.fi].css;const z=S.zoom||1;
     if(z>1){const sw=src.width/z,sh=src.height/z;c.drawImage(src,(src.width-sw)/2,(src.height-sh)*.4,sw,sh,x,y,W,H)}else c.drawImage(src,x,y,W,H);c.filter='none'}
   else{c.fillStyle='#f3e4ff';c.fillRect(x,y,W,H);c.fillStyle='#ff5fa2';c.font='800 90px "Bricolage Grotesque",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(i+1),x+W/2,y+H/2)}
