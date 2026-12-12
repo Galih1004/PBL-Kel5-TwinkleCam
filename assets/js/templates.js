@@ -2,7 +2,7 @@ const IMG = window.TIMG || [];
 /* Bingkai polos = 5 template favorit (layout.js) + bingkai warna/pola (frames-data.js) */
 const PLAIN = [
     ...TC.TEMPLATES.map((t) => ({ id: t.id, name: t.name, bg: t.c1, fg: t.c2, ink: t.text, grad: true })),
-    ...(window.TFRAMES || []).map((f) => ({ id: f.id, name: f.name, bg: f.bg, fg: f.fg || f.bg, ink: f.ink })),
+    ...(window.TFRAMES || []).map((f) => ({ id: f.id, name: f.name, bg: f.bg, fg: f.fg || f.bg, ink: f.ink, img: f.img, sizes: f.sizes })),
 ];
 /* Ukuran polos: kolom x baris yang digambar pada kartu + kunci tata letak untuk tombol "Pakai" */
 const GRID = {
@@ -25,7 +25,8 @@ const SIZES = [
 ];
 const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));
-const countFor = (k) => (GRID[k] ? PLAIN.length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
+const plainFor = (k) => PLAIN.filter((f) => !f.sizes || f.sizes.includes(k));
+const countFor = (k) => (GRID[k] ? plainFor(k).length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
 
 /* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.php?template=ti-<id> */
 const cardImg = (t) => `<article class="tpl">
@@ -40,7 +41,7 @@ const cardImg = (t) => `<article class="tpl">
 function cardPlain(f, size) {
     const g = GRID[size];
     const boxes = Array.from({ length: g.n }, (_, i) => `<span class="tpl__ph" aria-hidden="true">${i + 1}</span>`).join("");
-    const bg = f.grad ? `linear-gradient(135deg, ${f.bg}, ${f.fg})` : f.bg;
+    const bg = f.img ? `${f.bg} url('${TC.asset(f.img)}') center/cover` : f.grad ? `linear-gradient(135deg, ${f.bg}, ${f.fg})` : f.bg;
     return `<article class="tpl">
         <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:3px solid ${f.fg}">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}">Lihat detail</button></div>
         <h3 class="tpl__name">${f.name} <small>${size.replace("x", "×")} · ${g.n} foto</small></h3>
@@ -55,7 +56,7 @@ let cur = "all";
 /* Menggambar ulang kartu sesuai chip aktif */
 function draw() {
     const items = GRID[cur]
-        ? [...imgFor(cur).map(cardImg), ...PLAIN.map((f) => cardPlain(f, cur))]
+        ? [...imgFor(cur).map(cardImg), ...plainFor(cur).map((f) => cardPlain(f, cur))]
         : imgFor(cur).map(cardImg);
     grid.className = "tpl-grid tpl-grid--img" + (GRID[cur] ? " tpl-grid--plain" : "");
     grid.innerHTML = items.join("");

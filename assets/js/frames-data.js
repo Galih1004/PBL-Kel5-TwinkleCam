@@ -23,5 +23,21 @@ window.TFRAMES=[
  {id:'f-heartline',name:'Heartline',bg:'#ffd1e3',fg:'',pat:'heart',ink:'#b0143f'},
  {id:'f-ulang-tahun',name:'Ulang tahun',bg:'#fff6d6',fg:'',pat:'party',ink:'#2d1b69'},
  {id:'f-lebaran',name:'Lebaran',bg:'#0f5c3a',fg:'',pat:'raya',ink:'#ffe9a8'},
- {id:'f-natal',name:'Natal',bg:'#c62839',fg:'',pat:'xmas',ink:'#ffffff'}
+ {id:'f-natal',name:'Natal',bg:'#c62839',fg:'',pat:'xmas',ink:'#ffffff'},
+ {id:'f-sakura',name:'Sakura',bg:'#ffe3ec',fg:'#ff8fb1',pat:'sakura',ink:'#7a1f45'},
+ {id:'f-synthwave',name:'Synthwave',bg:'#1b1230',fg:'#3df5c8',pat:'grid',ink:'#3df5c8'},
+ {id:'f-senja',name:'Senja',bg:'#ff8a7a',fg:'#ffe29a',pat:'sunset',ink:'#2d1b4e'},
+ {id:'f-ombak',name:'Ombak',bg:'#d7f1ff',fg:'#4aa8e0',pat:'waves',ink:'#0f3a5c'},
+ /* Bingkai dengan GAMBAR LATAR (khusus 2x2, 3x2, 4x2). img = berkas di assets/images/frames/, sizes = ukuran yang menampilkannya.
+    bg/fg = warna cadangan selagi gambar dimuat. Kotak foto digambar otomatis oleh photobooth di atas gambar. */
+ {id:'fi-denim-bintang',name:'Denim Bintang',bg:'#1c2c52',fg:'#c9a24d',pat:'timg',ink:'#fff3cf',img:'images/frames/denim-bintang.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-denim-galaxy',name:'Denim Galaxy',bg:'#1c2c52',fg:'#c9a24d',pat:'timg',ink:'#fff3cf',img:'images/frames/denim-galaxy.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-gingham-merah',name:'Gingham Merah',bg:'#6e1414',fg:'#b9362f',pat:'timg',ink:'#ffeede',img:'images/frames/gingham-merah.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-beludru-merah',name:'Beludru Merah',bg:'#5e0f12',fg:'#7a1a1c',pat:'timg',ink:'#ffe9d6',img:'images/frames/beludru-merah.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-tirai-panggung',name:'Tirai Panggung',bg:'#4a4238',fg:'#7a6e5f',pat:'timg',ink:'#f7efe2',img:'images/frames/tirai-panggung.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-garis-biru',name:'Garis Biru',bg:'#e9dfc8',fg:'#6f7fa6',pat:'timg',ink:'#1f2a44',img:'images/frames/garis-biru.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-bintang-krem',name:'Bintang Krem',bg:'#f2eee4',fg:'#2a2a2a',pat:'timg',ink:'#1e1a14',img:'images/frames/bintang-krem.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-bokeh-bintang',name:'Bokeh Bintang',bg:'#17171a',fg:'#4a4a52',pat:'timg',ink:'#ffffff',img:'images/frames/bokeh-bintang.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-rajut-krem',name:'Rajut Krem',bg:'#efe6d4',fg:'#cdbd9f',pat:'timg',ink:'#5a4632',img:'images/frames/rajut-krem.jpg',sizes:['2x2','3x2','4x2']},
+ {id:'fi-kayu-bintang',name:'Kayu Bintang',bg:'#3a2415',fg:'#6a4426',pat:'timg',ink:'#ffe9a8',img:'images/frames/kayu-bintang.jpg',sizes:['2x2','3x2','4x2']}
 ];

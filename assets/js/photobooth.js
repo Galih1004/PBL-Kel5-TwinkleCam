@@ -10,7 +10,7 @@ let AR=(()=>{try{const v=+localStorage.getItem('twinkle_cam_ar');if(v>.5&&v<2.4)
 let H=Math.round(W/AR);
 /* [DATA] TATA LETAK: n = jumlah foto, c = jumlah kolom, name = nama tampil, dup = dicetak 2x (Life4Cuts), F = tinggi area teks. Tambah layout baru = tambah satu entri di sini + masukkan kuncinya ke LGROUP (langkah 1) */
 const LAY={s2:{n:2,c:1,name:'Strip 2'},s4:{n:4,c:1,name:'Strip 4'},s3:{n:3,c:1,name:'Strip 3'},g4:{n:4,c:2,name:'Kotak 2×2'},d3:{n:6,c:2,name:'3×2'},d4:{n:8,c:2,name:'4×2'},l4:{n:4,c:2,dup:true,name:'Life4Cuts'},p1:{n:1,c:1,F:150,name:'Polaroid 1 foto'},p2:{n:2,c:1,F:150,name:'Polaroid 2 foto'}};
-const FR=window.TFRAMES.map(f=>({...f})); // data bingkai polos ada di frames-data.js
+const FR=window.TFRAMES.map(f=>({...f,img:f.img?TC.asset(f.img):f.img})); // data bingkai polos ada di frames-data.js
 TC.TEMPLATES.forEach(t=>FR.push({id:t.id,name:t.name,bg:t.c1,fg:t.c2,pat:t.bg?'photo':'grad',ink:t.text,img:t.bg?TC.asset(t.bg):null,shots:t.shots}));
 
 /* [DATA] TEMPLATE GAMBAR (dari website kelompok, data di assets/js/template-images.js).
@@ -130,6 +130,22 @@ function back(c,fr,w,h){
     }else if(t==='xmas'){
       c.fillStyle='#1f7a4c';for(let x=0;x<w;x+=60)c.fillRect(x,0,14,h);
       c.fillStyle='#fff';for(let i=0;i<Math.round(w*h/4000);i++){c.globalAlpha=.5+r()*.5;c.font=(14+r()*22|0)+'px sans-serif';c.fillText('❄',r()*w,r()*h)}
+    }else if(t==='sakura'){
+      c.fillStyle=fr.fg;c.font='30px sans-serif';
+      for(let i=0;i<Math.round(w*h/4500);i++){c.globalAlpha=.35+r()*.5;c.save();c.translate(r()*w,r()*h);c.rotate(r()*6.3);c.font=(16+r()*26|0)+'px sans-serif';c.fillText(r()>.35?'✿':'❀',0,0);c.restore()}
+    }else if(t==='grid'){
+      c.strokeStyle=fr.fg;c.lineWidth=2;c.globalAlpha=.35;
+      for(let y=0;y<h;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+      for(let x=0;x<w;x+=48){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
+      c.globalAlpha=.9;c.lineWidth=6;c.strokeStyle='#ff4fd8';rr(c,8,8,w-16,h-16,10);c.stroke();
+    }else if(t==='sunset'){
+      const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffb36b');g.addColorStop(.55,'#ff6f91');g.addColorStop(1,'#6a4c93');c.fillStyle=g;c.fillRect(0,0,w,h);
+      c.globalAlpha=.85;c.fillStyle=fr.fg;c.beginPath();c.arc(w/2,h*.78,Math.min(w,h)*.3,0,7);c.fill();
+      c.globalAlpha=.55;c.fillStyle='#fff';c.font='22px sans-serif';
+      for(let i=0;i<Math.round(w*h/20000)+2;i++)c.fillText('✦',r()*w,r()*h*.5);
+    }else if(t==='waves'){
+      c.strokeStyle=fr.fg;c.lineWidth=4;c.globalAlpha=.55;
+      for(let y=22;y<h+20;y+=34){c.beginPath();for(let x=0;x<=w;x+=6){const yy=y+Math.sin(x/22+y/34)*7;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}
     }else if(t!=='none')pattern(c,t,w,h,fr.fg);
   }
   c.globalAlpha=1;
@@ -325,7 +341,7 @@ function tplSummary(){tplButtons();
 /* [FITUR] FILTER TEMPLATE PER GRID (rev14): tata letak 3x1 hanya menampilkan template 3x1, dst.
    Template gambar -> ukuran sama dengan jumlah fotonya; bingkai polos -> hanya untuk 1x1, 2x2, 3x2, 4x2; unggahan -> selalu tampil */
 const sizeOfLay=()=>window.TSIZE[S.lay];
-function frameOk(f){const z=sizeOfLay();if(f.upload)return true;if(f.ti)return window.tsizeOf({n:f.n})===z;return window.TSIZE_PLAIN.includes(z)}
+function frameOk(f){const z=sizeOfLay();if(f.upload)return true;if(f.ti)return window.tsizeOf({n:f.n})===z;if(f.sizes&&!f.sizes.includes(z))return false;return window.TSIZE_PLAIN.includes(z)}
 /* ensureFrame(): jika bingkai terpilih tidak cocok dengan tata letak (mis. setelah ganti grid di langkah 1), pindah ke bingkai pertama yang cocok */
 function ensureFrame(){const f=FR[S.fr];if(S.custom||(f&&frameOk(f)))return;const k=FR.findIndex(x=>!x.upload&&frameOk(x));if(k>=0)S.fr=k}
 /* [FITUR] UNGGAH BACKGROUND/BINGKAI SENDIRI: gambar menjadi latar di semua tata letak (PNG/JPG/WebP maks 10 MB). Warna tulisan dipilih otomatis dari terang/gelapnya bagian bawah gambar */
