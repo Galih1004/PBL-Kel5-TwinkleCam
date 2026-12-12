@@ -212,6 +212,44 @@ const FREE=1,DK='twinkle_downloads';let memDl=0;
 const used=()=>Math.max(TC.store.get(DK,0),memDl),left=()=>TC.auth.isLoggedIn()?Infinity:Math.max(0,FREE-used());
 /* [FITUR] syncCount(): jika jumlah foto berubah (mis. pindah ke susunan asli template), foto lama dihapus agar tidak tercampur */
 function syncCount(){const n=cnt();if(S.cntPrev!==null&&S.cntPrev!==n){S.photos=[];S.clips=[]}S.cntPrev=n}
+/* [FITUR] SIMPAN SESI: foto + pilihan hias disimpan di IndexedDB browser (bukan server), jadi bila kamu pindah ke halaman lain
+   (mis. Riwayat Album) lalu menekan Back, hasil foto TIDAK hilang. Dipulihkan hanya bila alamatnya #/template, #/shoot, #/edit atau #/result
+   dan umur simpanan < SESS_TTL. Dihapus otomatis saat tombol "Foto baru" / "Ulang semua foto" ditekan. */
+const SESS_KEY='photobooth',SESS_TTL=12*3600*1000,sBlob=new WeakMap();
+function sessDB(){return new Promise((ok,no)=>{const q=indexedDB.open('twinklecam-session',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function sessGet(){const d=await sessDB();return new Promise((ok,no)=>{const r=d.transaction('kv').objectStore('kv').get(SESS_KEY);r.onsuccess=()=>{d.close();ok(r.result)};r.onerror=()=>{d.close();no(r.error)}})}
+async function sessSet(v){const d=await sessDB();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');if(v)t.objectStore('kv').put(v,SESS_KEY);else t.objectStore('kv').delete(SESS_KEY);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)}})}
+const toBlobP=c=>{let b=sBlob.get(c);if(!b){b=new Promise(r=>c.toBlob(r,'image/jpeg',.93));sBlob.set(c,b)}return b}; // tiap kanvas hanya di-encode sekali
+let sessT=0;
+function saveSession(delay=350){clearTimeout(sessT);sessT=setTimeout(async()=>{try{
+  const n=cnt(),ph=Array.from({length:n},(_,i)=>S.photos[i]||null);
+  if(!ph.some(Boolean)){await sessSet(null);return}
+  const f=FR[S.fr];
+  const photos=await Promise.all(ph.map(p=>p?toBlobP(p):null));
+  const clips=await Promise.all(ph.map((_,i)=>S.clips[i]?Promise.all(S.clips[i].map(toBlobP)):null));
+  await sessSet({t:Date.now(),lay:S.lay,fr:f&&!f.upload?f.id:null,custom:S.custom,fi:S.fi,st:S.st,cap:S.cap,capF:S.capF,zoom:S.zoom,grow:S.grow,native:S.native,ar:AR,
+    free:S.free.filter(x=>!x.img).map(x=>({...x})),photos,clips});
+}catch(e){console.warn('Sesi tidak tersimpan',e)}},delay)}
+async function blobCanvas(b){const bm=await createImageBitmap(b),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);if(bm.close)bm.close();return c}
+async function restoreSession(){
+  try{
+    const hv=location.hash.slice(2).split('/')[0];
+    if(!['template','shoot','edit','result'].includes(hv)||S.photos.some(Boolean))return;
+    const d=await sessGet();
+    if(!d||Date.now()-d.t>SESS_TTL||!LAY[d.lay]||!d.photos||!d.photos.some(Boolean))return;
+    const k=d.fr?FR.findIndex(x=>x.id===d.fr):-1;
+    const old={lay:S.lay,fr:S.fr,custom:S.custom};
+    S.lay=d.lay;if(k>=0)S.fr=k;S.custom=d.custom||null;
+    if(d.photos.length!==cnt()){S.lay=old.lay;S.fr=old.fr;S.custom=old.custom;return}
+    if(d.ar&&Math.abs(d.ar-AR)>=.01)setAr(d.ar);
+    const photos=await Promise.all(d.photos.map(b=>b?blobCanvas(b):null));
+    const clips=await Promise.all((d.clips||[]).map(async(cl,i)=>{if(!cl)return null;const arr=await Promise.all(cl.map(b=>blobCanvas(b)));if(photos[i])arr[arr.length-1]=photos[i];return arr}));
+    S.photos=photos;S.clips=clips;
+    ['fi','st','cap','capF','zoom','grow','native'].forEach(key=>{if(d[key]!==undefined)S[key]=d[key]});
+    S.free=d.free||[];S.sel=null;S.cntPrev=cnt();
+  }catch(e){console.warn('Sesi tidak bisa dipulihkan',e)}
+}
+addEventListener('pagehide',()=>saveSession(0));
 function renderLimit(){const l=left(),h=$('#limitHint');h.textContent=l===Infinity?'Kamu sudah login, unduh sepuasnya.':l>0?'Guest hanya bisa 1x unduh gratis (foto, live photo, atau kirim ke HP). Login untuk tanpa batas.':'Jatah unduh gratis habis. Login untuk lanjut tanpa batas.'}
 /* [FITUR] gate(fn) membungkus tombol unduh/bagikan/QR agar mengikuti batas guest */
 function gate(fn){
@@ -280,7 +318,7 @@ function drawFree(c,ui){
       c.fillStyle='#fff';c.font='700 '+hr*1.3+'px sans-serif';c.fillText('✕',-h,-h+1)}
     c.restore()});
 }
-function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.height!==h*K)cv.height=h*K;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingQuality='high';paint(ctx,ui);ctx.setTransform(1,0,0,1,0,0);window.RoomHost.onRender()}
+function render(ui=true){const{w,h}=dims();if(cv.width!==w*K)cv.width=w*K;if(cv.height!==h*K)cv.height=h*K;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingQuality='high';paint(ctx,ui);ctx.setTransform(1,0,0,1,0,0);window.RoomHost.onRender();saveSession()}
 
 /* ---------- halaman 1: pilih ---------- */
 /* [BAGIAN 4: LANGKAH 1] pengelompokan kartu tata letak. Format: [nama grup, [kunci LAY]]. LDESC = deskripsi di panel ringkasan */
@@ -402,7 +440,7 @@ function renderLive(){
 }
 /* buildSlots(): dipanggil setiap foto berubah: gambar ulang pratinjau, progres, dan tombol */
 function buildSlots(){
-  renderLive();
+  renderLive();saveSession();
   const dn=done();$('#btnNext').disabled=!dn;$('#btnNext').classList.toggle('pulse',dn);
   $('#btnReset').disabled=!S.photos.some((p,i)=>p&&i<cnt());
   window.RoomHost.refresh();
@@ -613,7 +651,7 @@ function route(){
     if(v==='result')showResult();
     if(v==='terima')startReceive(arg);
   }catch(e){console.error(e);note='Ups, ada kendala'+(e&&e.name?' ('+e.name+')':'')+'. Coba ulangi ya'}
-  prevV=v;scrollTo(0,0);if(note)toast(note);
+  prevV=v;scrollTo(0,0);if(note)toast(note);saveSession();
 }
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g||g.disabled)return;const k=g.dataset.go;
@@ -776,7 +814,7 @@ function startReceive(id){
   st.classList.remove('bad');st.textContent='Menghubungkan ke perangkat pengirim…';
   if(!id||typeof Peer==='undefined'){fail('Link tidak valid.');return}
   const p=qPeer=new Peer(PEER_OPTS);let opened=false,cur=null,total=0,doneN=0;
-  const to=setTimeout(()=>{if(!opened)fail('Tidak bisa terhubung. Pastikan halaman di komputer masih terbuka, lalu pindai ulang QR-nya.')},30000);
+  const to=setTimeout(()=>{if(!opened)fail('Tidak bisa terhubung. Pastikan halaman di komputer masih terbuka. Kalau HP memakai data seluler, coba sambungkan HP ke Wi-Fi yang sama dengan komputer, lalu pindai ulang QR-nya.')},30000);
   p.on('error',e=>{clearTimeout(to);fail('Gagal menyambung ('+(e.type||e.message)+'). Pastikan halaman pengirim masih terbuka.')});
   p.on('open',()=>{
     const c=p.connect(id,{reliable:true});
@@ -809,4 +847,4 @@ function startReceive(id){
    [BAGIAN 11: FOTO BERSAMA] dipindah ke room-host.js (sisi pengundang), room-proto.js (aturan & protokol)
    dan menu/gabung.php + gabung.js (halaman khusus HP teman). Kode room 1 teman yang lama sudah dihapus dari sini.
    =================================================================== */
-applyAr();setTimer(3);route();
+applyAr();setTimer(3);restoreSession().then(route,route);
