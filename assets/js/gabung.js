@@ -113,9 +113,10 @@
         try { c && c.close() } catch {}
         try { p && p.destroy() } catch {}
     }
-    function connect() {
+    async function connect() {
         closeNet();
         showState("Menghubungkan…", "Mencari pengundang…", { spin: true });
+        await window.TC_ICE;
         const p = (G.peer = new Peer(window.PEER_OPTS || {}));
         let opened = false;
         const fail = (title, text, retry) => { clearTimeout(to); showState(title, text, { retry }) };

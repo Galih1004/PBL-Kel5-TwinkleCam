@@ -121,7 +121,7 @@ window.RoomHost = (() => {
     const joinUrl = (id) => new URL(TC.link("join"), location.href).href.split("#")[0] + "?r=" + encodeURIComponent(id);
 
     /* ---------- Buat / tutup room ---------- */
-    function createRoom() {
+    async function createRoom() {
         if (typeof Peer === "undefined" || typeof qrcode === "undefined") return toast("Library QR/PeerJS belum termuat. Muat ulang halaman.");
         if (S.busy) return toast("Tunggu sesi foto selesai dulu ya");
         R.N = R.setupN;
@@ -136,6 +136,7 @@ window.RoomHost = (() => {
         setStat("Menghubungkan…");
         showPanel("lobby");
         renderLobby();
+        await window.TC_ICE;
         const id = "tcr" + P_.rand(7) + Date.now().toString(36).slice(-4),
             p = (R.peer = new Peer(id, window.PEER_OPTS || {}));
         R.id = id;

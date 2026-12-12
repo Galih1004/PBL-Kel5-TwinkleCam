@@ -10,6 +10,10 @@ services:
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       MIDTRANS_SERVER_KEY: "${MIDTRANS_SERVER_KEY:-}"
       MIDTRANS_IS_PRODUCTION: "${MIDTRANS_IS_PRODUCTION:-0}"
+      CF_TURN_KEY_ID: "${CF_TURN_KEY_ID:-}"
+      CF_TURN_API_TOKEN: "${CF_TURN_API_TOKEN:-}"
+      METERED_APP: "${METERED_APP:-}"
+      METERED_API_KEY: "${METERED_API_KEY:-}"
     expose:
       - "8000"
     volumes:

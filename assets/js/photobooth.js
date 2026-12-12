@@ -787,11 +787,12 @@ async function serve(conn){
   conn.on('error',()=>setQ('Koneksi ke HP bermasalah. Pindai ulang QR-nya.',true));
 }
 /* [BAGIAN 10: KIRIM KE HP] membuka pop-up QR, menyiapkan server PeerJS sementara untuk mengirim file ke HP */
-function openQR(){
+async function openQR(){
   $('#qrModal').classList.add('on');$('#qrLink').value='';closePeer();
   const cv2=$('#qrCanvas');cv2.getContext('2d').clearRect(0,0,cv2.width,cv2.height);
   if(typeof Peer==='undefined'||typeof qrcode==='undefined'){setQ('Library QR belum termuat. Muat ulang halaman.',true);return}
   setQ('Menghubungkan…');
+  await window.TC_ICE;if(!$('#qrModal').classList.contains('on'))return;
   const id='tc'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),p=qPeer=new Peer(id,PEER_OPTS);
   p.on('open',()=>{
     const url=location.href.split('#')[0]+'#/terima/'+id;$('#qrLink').value=url;qrDraw(url);
@@ -808,13 +809,14 @@ if($('#resZoomClose'))$('#resZoomClose').onclick=()=>$('#resZoomModal').close();
 if($('#resZoomModal'))$('#resZoomModal').addEventListener('click',e=>{if(e.target===$('#resZoomModal'))$('#resZoomModal').close()});
 $('#qrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#qrLink').value);toast('Link disalin')}catch(e){$('#qrLink').select();toast('Tekan Salin manual (Ctrl+C)')}};
 /* sisi HP: menerima file */
-function startReceive(id){
+async function startReceive(id){
   closePeer();const st=$('#recvStat'),items=$('#recvItems'),bar=$('#recvBar');items.innerHTML='';bar.style.width='0';
   const fail=m=>{st.textContent=m;st.classList.add('bad');items.innerHTML='<button class="pri" id="recvRetry">Coba lagi</button>';$('#recvRetry').onclick=()=>startReceive(id)};
   st.classList.remove('bad');st.textContent='Menghubungkan ke perangkat pengirim…';
   if(!id||typeof Peer==='undefined'){fail('Link tidak valid.');return}
+  await window.TC_ICE;
   const p=qPeer=new Peer(PEER_OPTS);let opened=false,cur=null,total=0,doneN=0;
-  const to=setTimeout(()=>{if(!opened)fail('Tidak bisa terhubung. Pastikan halaman di komputer masih terbuka. Kalau HP memakai data seluler, coba sambungkan HP ke Wi-Fi yang sama dengan komputer, lalu pindai ulang QR-nya.')},30000);
+  const to=setTimeout(()=>{if(!opened)fail('Tidak bisa terhubung. Pastikan halaman di komputer masih terbuka, lalu pindai ulang QR-nya.')},30000);
   p.on('error',e=>{clearTimeout(to);fail('Gagal menyambung ('+(e.type||e.message)+'). Pastikan halaman pengirim masih terbuka.')});
   p.on('open',()=>{
     const c=p.connect(id,{reliable:true});

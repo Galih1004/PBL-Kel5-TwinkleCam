@@ -18,7 +18,12 @@ window.TC_CONFIG = {
    Layanan TURN gratis/murah: Open Relay (metered.ca), Cloudflare Realtime TURN, Twilio, atau coturn di VPS sendiri.
    Foto TETAP tidak disimpan di server; TURN hanya meneruskan data terenkripsi.
    ========================================================= */
-const TURN_SERVERS = [];
+/* Cadangan terakhir bila /api/turn belum diatur: relay publik gratis (dipakai bersama banyak orang, tidak dijamin stabil).
+   Untuk hasil andal, atur CF_TURN_KEY_ID + CF_TURN_API_TOKEN (atau METERED_APP + METERED_API_KEY) di environment server. */
+const TURN_SERVERS = [
+    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turn:openrelay.metered.ca:443?transport=tcp", "turns:openrelay.metered.ca:443?transport=tcp"],
+      username: "openrelayproject", credential: "openrelayproject" },
+];
 window.PEER_OPTS = {
     debug: 0,
     config: {
@@ -26,8 +31,25 @@ window.PEER_OPTS = {
             { urls: "stun:stun.l.google.com:19302" },
             { urls: "stun:stun1.l.google.com:19302" },
             { urls: "stun:global.stun.twilio.com:3478" },
-            ...TURN_SERVERS,
         ],
         iceCandidatePoolSize: 4,
     },
 };
+
+/* Ambil kredensial TURN dari server (/api/turn). Semua kode yang membuat Peer harus `await window.TC_ICE` dulu.
+   Daftar iceServers diubah di tempat (in-place) supaya semua rujukan ke PEER_OPTS ikut ter-update. */
+window.TC_ICE = (async () => {
+    const list = window.PEER_OPTS.config.iceServers;
+    let ok = false;
+    try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+        const r = await fetch("/api/turn", { cache: "no-store", signal: ctl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+            const j = await r.json();
+            if (Array.isArray(j.iceServers) && j.iceServers.length) { list.push(...j.iceServers); ok = true; }
+        }
+    } catch (e) {}
+    if (!ok) list.push(...TURN_SERVERS);
+    window.TC_TURN_OK = ok;
+})();
