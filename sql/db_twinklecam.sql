@@ -1,11 +1,10 @@
 -- =====================================================================
 -- TWINKLE CAM — Database untuk PostgreSQL 12+ (diuji di PostgreSQL)
--- Dibuat dari ERD kelompok 5 dan kode web rev15.
--- Cara pakai (pgAdmin): buat database kosong bernama twinkle_cam, buka Query Tool pada database itu,
+-- Dibuat dari ERD kelompok 5 dan kode web.
 -- lalu jalankan seluruh berkas ini. Aman dijalankan ulang (tabel lama dihapus lebih dulu).
 -- =====================================================================
 
-DROP TABLE IF EXISTS ruang_bersama, hasil_foto, format_hasil, stiker_terpasang, foto, sesi_foto, stiker, filter, slot_foto, template_bingkai, tata_letak, ukuran_bingkai, pengguna CASCADE;
+DROP TABLE IF EXISTS langganan, paket_membership, ruang_bersama, hasil_foto, format_hasil, stiker_terpasang, foto, sesi_foto, stiker, filter, slot_foto, template_bingkai, tata_letak, ukuran_bingkai, pengguna CASCADE;
 
 CREATE TABLE pengguna (
   id_pengguna INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -467,4 +466,40 @@ CREATE INDEX IF NOT EXISTS ix_langganan_pengguna ON langganan (id_pengguna);
 CREATE INDEX IF NOT EXISTS ix_sesi_foto_pengguna ON sesi_foto (id_pengguna);
 
 -- 4) Menjadikan seseorang admin (ganti emailnya, jalankan manual di pgAdmin/psql):
---    UPDATE pengguna SET role = 'admin' WHERE email = 'emailkamu@gmail.com';
+    UPDATE pengguna SET role = 'admin' WHERE email = 'mochgalihputrapratama@gmail.com';
+	UPDATE pengguna SET role = 'admin' WHERE email = 'syifaramadhani247@gmail.com';
+	
+
+-- =====================================================================
+-- Migrasi revisi dosen: relasi slot_foto -> foto dan ruang_bersama -> foto
+-- Jalankan SEKALI pada database yang sudah berjalan (db_twinklecam).
+-- Aman diulang: kolom dan index memakai IF NOT EXISTS, FK dicek dulu.
+-- =====================================================================
+
+BEGIN;
+
+-- 1) Dua kolom baru di tabel foto (boleh kosong supaya foto lama dan
+--    foto mode solo tetap valid)
+ALTER TABLE public.foto ADD COLUMN IF NOT EXISTS id_slot integer;
+ALTER TABLE public.foto ADD COLUMN IF NOT EXISTS id_room integer;
+
+-- 2) Foreign key
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_foto_id_slot') THEN
+    ALTER TABLE ONLY public.foto
+      ADD CONSTRAINT fk_foto_id_slot FOREIGN KEY (id_slot)
+      REFERENCES public.slot_foto (id_slot) ON UPDATE CASCADE ON DELETE SET NULL;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_foto_id_room') THEN
+    ALTER TABLE ONLY public.foto
+      ADD CONSTRAINT fk_foto_id_room FOREIGN KEY (id_room)
+      REFERENCES public.ruang_bersama (id_room) ON UPDATE CASCADE ON DELETE SET NULL;
+  END IF;
+END $$;
+
+-- 3) Index untuk mempercepat join
+CREATE INDEX IF NOT EXISTS idx_foto_id_slot ON public.foto USING btree (id_slot);
+CREATE INDEX IF NOT EXISTS idx_foto_id_room ON public.foto USING btree (id_room);
+
+COMMIT;
