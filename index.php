@@ -57,7 +57,7 @@ $user = $_SESSION['user'] ?? null;
                         <span class="hero__accent">momenmu berkesan</span>
                     </h1>
                     <p class="hero__desc">
-                        Ajak teman, pilih tata letak dan template favorit, lalu jepret. Hasilnya langsung jadi foto dan live photo yang siap kamu bagikan.
+                        Ajak teman kalian, pilih tata letak dan bingkai favorit, lalu ambil foto. Hasilnya langsung jadi foto dan live photo yang siap kamu bagikan.
                     </p>
                     <div class="hero__cta">
                         <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
