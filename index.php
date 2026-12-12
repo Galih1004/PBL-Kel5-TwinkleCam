@@ -51,13 +51,13 @@ $user = $_SESSION['user'] ?? null;
                 <div class="hero__text">
                     <!-- Teks kecil di atas judul (label) -->
                     
-                    <p class="eyebrow">Photobooth online · gratis · tanpa aplikasi</p>
+                    <p class="eyebrow">Photobooth online · tanpa aplikasi · gratis untuk pertama kali</p>
                     <h1 class="hero__title">
                         Photobooth online yang bikin
-                        <span class="hero__accent">momenmu berkilau</span>
+                        <span class="hero__accent">momenmu berkesan</span>
                     </h1>
                     <p class="hero__desc">
-                        Ajak teman, pilih tata letak dan bingkai favorit, lalu jepret. Hasilnya langsung jadi foto dan live photo yang siap kamu bagikan.
+                        Ajak teman, pilih tata letak dan template favorit, lalu jepret. Hasilnya langsung jadi foto dan live photo yang siap kamu bagikan.
                     </p>
                     <div class="hero__cta">
                         <a href="menu/photobooth.php" class="btn btn--cta btn--glow">Mulai foto sekarang</a>
