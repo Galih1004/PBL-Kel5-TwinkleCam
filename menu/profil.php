@@ -104,6 +104,7 @@ $user = $_SESSION['user'] ?? null;
         </main>
         <footer class="footer" id="site-footer"></footer>
         <script src="../assets/js/layout.js"></script>
+        <script src="../assets/js/vendor/qrcode.js"></script>
         <script src="../assets/js/albumdb.js"></script>
         <script src="../assets/js/profile.js"></script>
     </body>

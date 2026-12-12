@@ -132,6 +132,13 @@ function requireAdmin(PDO $pdo): array {
 
 /* Paket aktif pengguna: baris paket_membership + 'berakhir'. Tanpa langganan aktif => Bronze. */
 function activePlan(PDO $pdo, int $idPengguna): array {
+    /* Admin otomatis berstatus Platinum, tidak perlu membeli paket. */
+    $r = $pdo->prepare('SELECT role FROM pengguna WHERE id_pengguna = :id');
+    $r->execute(['id' => $idPengguna]);
+    if ($r->fetchColumn() === 'admin') {
+        return $pdo->query("SELECT kode, nama, tingkat, harga_bulanan, kuota_album, fitur, NULL AS mulai, NULL AS berakhir FROM paket_membership WHERE kode = 'platinum'")->fetch();
+    }
+    
     $stmt = $pdo->prepare(
         "SELECT p.kode, p.nama, p.tingkat, p.harga_bulanan, p.kuota_album, p.fitur, l.mulai, l.berakhir
          FROM langganan l JOIN paket_membership p ON p.kode = l.kode_paket

@@ -185,9 +185,11 @@
             el(
                 "p",
                 "",
-                cur.kode === "bronze"
-                    ? "Kamu memakai paket Bronze (gratis). Upgrade untuk kapasitas album lebih besar."
-                    : "Paket " + cur.nama + " aktif sampai " + fmtDate(cur.berakhir) + ".",
+                data.user.role === "admin"
+                    ? "Akun admin otomatis memakai paket Platinum, tanpa batas waktu dan tanpa pembayaran."
+                    : cur.kode === "bronze"
+                      ? "Kamu memakai paket Bronze (gratis). Upgrade untuk kapasitas album lebih besar."
+                      : "Paket " + cur.nama + " aktif sampai " + fmtDate(cur.berakhir) + ".",
             ),
         );
 
@@ -204,6 +206,12 @@
             p.fitur.forEach((f) => ul.append(el("li", "", f)));
             card.append(ul);
             const isCur = p.kode === cur.kode;
+                if (data.user.role === "admin") {
+                /* Admin otomatis Platinum: tidak ada tombol beli/turun paket */
+                card.append(el("p", "plan__note", isCur ? "Paket admin (otomatis)" : ""));
+                box.append(card);
+                return;
+            }
             const label = isCur
                 ? "Paket aktif"
                 : p.tingkat > cur.tingkat
@@ -220,7 +228,125 @@
         });
     }
 
+    /* ---------- Pembayaran QRIS (Midtrans) ---------- */
+    async function bayarApi(body, query) {
+        const token = (TC.auth.user() || {}).token;
+        const res = await fetch(TC.api("bayar") + (query || ""), {
+            method: body ? "POST" : "GET",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "Terjadi kesalahan");
+        return json.pembayaran || json;
+    }
+
+    function drawQr(holder, text) {
+        holder.textContent = "";
+        if (typeof qrcode !== "function") {
+            holder.append(el("p", "pay__err", "Library QR belum termuat. Muat ulang halaman."));
+            return;
+        }
+        const qr = qrcode(0, "M");
+        qr.addData(text);
+        qr.make();
+        holder.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); // SVG dibuat library dari data QR
+    }
+
+    function openPay(p) {
+        const dlg = document.createElement("dialog");
+        dlg.className = "modal";
+        const box = el("div", "modal__box pay");
+        const title = el("h2", "modal__title", "Bayar paket " + p.nama);
+        const amount = el("p", "pay__amount", "Rp" + p.harga_bulanan.toLocaleString("id-ID"));
+        const qrBox = el("div", "pay__qr");
+        const timer = el("p", "pay__timer", "Menyiapkan kode QRIS…");
+        const hint = el("p", "pay__hint", "Buka aplikasi e-wallet atau m-banking apa saja, pilih Scan/QRIS, lalu pindai kode di atas. Paket aktif otomatis setelah pembayaran berhasil.");
+        const actions = el("div", "modal__actions");
+        const closeBtn = el("button", "btn btn--outline", "Tutup");
+        closeBtn.type = "button";
+        actions.append(closeBtn);
+        box.append(title, amount, qrBox, timer, hint, actions);
+        dlg.append(box);
+        document.body.append(dlg);
+        dlg.showModal();
+
+        let order = null,
+            sisa = 0,
+            stopped = false,
+            tickT = null,
+            pollT = null;
+        const stop = () => {
+            stopped = true;
+            clearInterval(tickT);
+            clearInterval(pollT);
+        };
+        dlg.addEventListener("close", () => {
+            stop();
+            dlg.remove();
+        });
+        closeBtn.addEventListener("click", () => dlg.close());
+
+        const showEnd = (msg, retry) => {
+            stop();
+            qrBox.textContent = "";
+            qrBox.classList.add("is-off");
+            timer.textContent = msg;
+            hint.hidden = true;
+            if (retry) {
+                const again = el("button", "btn btn--cta", "Buat QR baru");
+                again.type = "button";
+                again.addEventListener("click", () => {
+                    dlg.close();
+                    openPay(p);
+                });
+                actions.prepend(again);
+            }
+        };
+        const fmt = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        const poll = async () => {
+            if (stopped || !order) return;
+            try {
+                const st = await bayarApi(null, "?order_id=" + encodeURIComponent(order));
+                if (stopped) return;
+                if (st.status === "paid") {
+                    stop();
+                    data = await api();
+                    renderHead();
+                    renderPlans();
+                    TC.toast("Pembayaran berhasil! Paket sekarang: " + data.paket_aktif.nama);
+                    dlg.close();
+                } else if (st.status === "expired") showEnd("Kode QR sudah kedaluwarsa.", true);
+                else if (st.status === "gagal" || st.status === "batal") showEnd("Pembayaran dibatalkan atau gagal.", true);
+                else sisa = st.sisa_detik; // sinkron ulang dengan jam server
+            } catch {
+                /* koneksi putus sementara: coba lagi di putaran berikutnya */
+            }
+        };
+
+        (async () => {
+            try {
+                const st = await bayarApi({ action: "buat", paket: p.kode });
+                if (stopped) return;
+                order = st.order_id;
+                sisa = st.sisa_detik;
+                drawQr(qrBox, st.qr_string);
+                timer.textContent = "Berlaku " + fmt(sisa);
+                tickT = setInterval(() => {
+                    sisa = Math.max(0, sisa - 1);
+                    timer.textContent = "Berlaku " + fmt(sisa);
+                    if (sisa === 0) poll();
+                }, 1000);
+                pollT = setInterval(poll, 3000);
+            } catch (e) {
+                showEnd(e.message, false);
+            }
+        })();
+    }
+
     function choose(p) {
+        if (p.kode !== "bronze") return openPay(p);
         const down = p.kode === "bronze";
         TC.openModal({
             icon: down ? "↩️" : "💎",

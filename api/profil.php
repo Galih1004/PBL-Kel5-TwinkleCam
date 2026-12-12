@@ -92,6 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if (($me['role'] ?? 'user') === 'admin') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Admin otomatis berstatus Platinum']);
+        exit;
+    }
+    if ($kode !== 'bronze') {
+        http_response_code(402);
+        echo json_encode(['error' => 'Paket ini berbayar', 'kode' => 'perlu_pembayaran']);
+        exit;
+    }
+
     $pdo->beginTransaction();
     try {
         /* Tutup langganan aktif lama (termasuk yang sudah lewat masa berlaku), lalu buat yang baru. */

@@ -17,10 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 $t       = sesiTimeSql('s');
 $joined  = penggunaJoinSql('p');
-$planCte = "SELECT DISTINCT ON (l.id_pengguna) l.id_pengguna, l.kode_paket, l.berakhir
-            FROM langganan l JOIN paket_membership pm ON pm.kode = l.kode_paket
-            WHERE l.status = 'aktif' AND (l.berakhir IS NULL OR l.berakhir > NOW())
-            ORDER BY l.id_pengguna, pm.tingkat DESC";
+$planCte = "SELECT DISTINCT ON (x.id_pengguna) x.id_pengguna, x.kode_paket, x.berakhir
+            FROM (
+                SELECT l.id_pengguna, l.kode_paket, l.berakhir, pm.tingkat
+                FROM langganan l JOIN paket_membership pm ON pm.kode = l.kode_paket
+                WHERE l.status = 'aktif' AND (l.berakhir IS NULL OR l.berakhir > NOW())
+                UNION ALL
+                SELECT a.id_pengguna, 'platinum', NULL::timestamp, pm.tingkat
+                FROM pengguna a JOIN paket_membership pm ON pm.kode = 'platinum' WHERE a.role = 'admin'
+            ) x
+            ORDER BY x.id_pengguna, x.tingkat DESC";
 $fotoCte = "SELECT s.id_pengguna, COUNT(*) AS total,
                    COUNT(*) FILTER (WHERE $t >= date_trunc('month', NOW())) AS bulan_ini,
                    MAX($t) AS terakhir
@@ -34,7 +40,8 @@ if ($action === 'ringkasan') {
          SELECT COUNT(*) AS pengguna,
                 COALESCE(SUM(foto.total), 0) AS foto,
                 COUNT(*) FILTER (WHERE foto.terakhir >= NOW() - INTERVAL '7 days') AS aktif_7_hari,
-                COUNT(*) FILTER (WHERE COALESCE(plan.kode_paket, 'bronze') <> 'bronze') AS member_berbayar
+                COUNT(*) FILTER (WHERE COALESCE(plan.kode_paket, 'bronze') <> 'bronze' AND p.role <> 'admin') AS member_berbayar,
+                COUNT(*) FILTER (WHERE COALESCE(plan.kode_paket, 'bronze') <> 'bronze') AS non_bronze
          FROM pengguna p
          LEFT JOIN plan ON plan.id_pengguna = p.id_pengguna
          LEFT JOIN foto ON foto.id_pengguna = p.id_pengguna"
@@ -50,7 +57,7 @@ if ($action === 'ringkasan') {
          GROUP BY pm.kode, pm.nama, pm.tingkat ORDER BY pm.tingkat"
     )->fetchAll();
     /* Bronze = semua pengguna tanpa langganan berbayar aktif */
-    $bronze = (int) $row['pengguna'] - (int) $row['member_berbayar'];
+    $bronze = (int) $row['pengguna'] - (int) $row['non_bronze'];
     array_unshift($perPaket, ['kode' => 'bronze', 'nama' => 'Bronze', 'jumlah' => $bronze]);
     foreach ($perPaket as &$pp) $pp['jumlah'] = (int) $pp['jumlah'];
     unset($pp);
