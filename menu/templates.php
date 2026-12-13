@@ -54,4 +54,4 @@ $user = $_SESSION['user'] ?? null;
         <script src="../assets/js/frames-data.js"></script>
         <script src="../assets/js/templates.js"></script>
     </body>
-</html> 
+</html>

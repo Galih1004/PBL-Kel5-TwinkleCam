@@ -34,8 +34,9 @@ for t in T:
             if not any(a <= hx0 + 1 and b <= hy0 + 1 and c >= hx1 - 1 and e >= hy1 - 1 for a, b, c, e in sl):
                 warns.append(f"{t['id']}: lubang transparan ({hx0},{hy0})-({hx1},{hy1}) lebih besar dari slot foto (bisa jadi area transparan dekoratif; cek tampilannya)")
     sig = json.dumps([t["w"], t["h"], t["slots"]])
-    if t["n"] not in ref: ref[t["n"]] = (sig, t["id"])
-    elif ref[t["n"]][0] != sig: problems.append(f"{t['id']}: ukuran/jendela beda dengan {ref[t['n']][1]} (kelas {t['n']} foto)")
+    key = (t["n"], bool(t.get("ref")))  # template dengan foto referensi (ref) = kelas sendiri
+    if key not in ref: ref[key] = (sig, t["id"])
+    elif ref[key][0] != sig: problems.append(f"{t['id']}: ukuran/jendela beda dengan {ref[key][1]} (kelas {t['n']} foto)")
 print("OK, semua template seragam." if not problems else "\n".join(["MASALAH:"] + problems))
 if warns: print("\n".join(["Catatan (bukan error):"] + warns))
 sys.exit(1 if problems else 0)

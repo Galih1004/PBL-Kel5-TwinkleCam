@@ -1253,6 +1253,98 @@ window.TIMG = [
    0.0488,
    0.0919
   ]
+ },
+ {
+  "id": "monkey-pose-gelap-4x1",
+  "name": "Monkey Pose Gelap",
+  "cat": "standar",
+  "n": 4,
+  "ref": true,
+  "w": 1066,
+  "h": 1600,
+  "ov": "monkey-pose-gelap-4x1.webp",
+  "bg": "monkey-pose-gelap-4x1-bg.jpg",
+  "slots": [
+   [
+    0.0225,
+    0.0319,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.2544,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.4775,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.7013,
+    0.4559,
+    0.2087
+   ]
+  ],
+  "c1": "#131315",
+  "c2": "#0e0e10",
+  "ink": "#f5d78a",
+  "ins": [
+   0.0225,
+   0.0338,
+   0.5,
+   0.0919
+  ]
+ },
+ {
+  "id": "monkey-pose-terang-4x1",
+  "name": "Monkey Pose Terang",
+  "cat": "standar",
+  "n": 4,
+  "ref": true,
+  "w": 1066,
+  "h": 1600,
+  "ov": "monkey-pose-terang-4x1.webp",
+  "bg": "monkey-pose-terang-4x1-bg.jpg",
+  "slots": [
+   [
+    0.0225,
+    0.0319,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.2544,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.4775,
+    0.4559,
+    0.2087
+   ],
+   [
+    0.0225,
+    0.7013,
+    0.4559,
+    0.2087
+   ]
+  ],
+  "c1": "#fbf6ec",
+  "c2": "#f3e9d6",
+  "ink": "#7a1d3a",
+  "ins": [
+   0.0225,
+   0.0338,
+   0.5,
+   0.0919
+  ]
  }
 ];
 
@@ -1271,9 +1363,9 @@ window.TSIZE_LAY = { "1x1": "p1", "2x1": "s2", "3x1": "s3", "4x1": "s4", "2x2": 
 (function () {
     const ref = {};
     window.TIMG.forEach((t) => {
-        const sig = JSON.stringify([t.w, t.h, t.slots]);
-        if (!ref[t.n]) ref[t.n] = { sig, id: t.id };
-        else if (ref[t.n].sig !== sig)
-            console.warn('[Twinkle Cam] Template "' + t.id + '" beda ukuran/jendela dengan "' + ref[t.n].id + '" (kelas ' + t.n + ' foto). Hasil foto bisa bergeser.');
+        const sig = JSON.stringify([t.w, t.h, t.slots]), key = t.n + (t.ref ? "r" : ""); // rev19: template dengan foto referensi (ref) punya ukuran sendiri
+        if (!ref[key]) ref[key] = { sig, id: t.id };
+        else if (ref[key].sig !== sig)
+            console.warn('[Twinkle Cam] Template "' + t.id + '" beda ukuran/jendela dengan "' + ref[key].id + '" (kelas ' + t.n + ' foto). Hasil foto bisa bergeser.');
     });
 })();
