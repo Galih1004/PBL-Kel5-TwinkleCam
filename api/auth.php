@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once dirname(__DIR__) . '/config/db.php';
+require_once dirname(__DIR__) . '/config/mail.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -12,6 +13,48 @@ $input  = json_decode(file_get_contents('php://input'), true) ?? [];
 $action = $input['action'] ?? 'login';
 $email  = strtolower(trim($input['email'] ?? ''));
 $pass   = $input['password'] ?? '';
+
+/* ---- Kirim ulang email verifikasi (tanpa password) ---- */
+if ($action === 'resend') {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Email tidak valid']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare(
+        "SELECT id_pengguna, nama, email, email_terverifikasi,
+                (token_kedaluwarsa IS NOT NULL
+                 AND token_kedaluwarsa > NOW() + INTERVAL '23 hours 58 minutes') AS baru_dikirim
+         FROM pengguna WHERE email = :email"
+    );
+    $stmt->execute(['email' => $email]);
+    $u = $stmt->fetch();
+
+    // Kirim hanya jika: akun ada, wajib verifikasi, belum terverifikasi, dan sudah lewat 2 menit sejak kiriman terakhir
+    if ($u && emailPerluVerifikasi($u['email']) && !$u['email_terverifikasi'] && !$u['baru_dikirim']) {
+        [$tokenVerif, $tokenHash] = buatTokenVerifikasi();
+        $up = $pdo->prepare(
+            "UPDATE pengguna
+             SET token_verifikasi = :th, token_kedaluwarsa = NOW() + INTERVAL '24 hours'
+             WHERE id_pengguna = :id"
+        );
+        $up->execute(['th' => $tokenHash, 'id' => $u['id_pengguna']]);
+
+        try {
+            kirimEmailVerifikasi($u['email'], $u['nama'], $tokenVerif);
+        } catch (Throwable $e) {
+            error_log('[verifikasi] gagal kirim ulang: ' . $e->getMessage());
+        }
+    }
+
+    // Jawaban sama untuk semua kasus agar tidak membocorkan email mana yang terdaftar
+    echo json_encode([
+        'ok'      => true,
+        'message' => 'Jika email terdaftar dan belum terverifikasi, tautan baru sudah dikirim. Tunggu 2 menit sebelum meminta lagi.',
+    ]);
+    exit;
+}
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
     http_response_code(400);
@@ -51,9 +94,15 @@ if ($action === 'signup') {
     $user = $stmt->fetch();
 
     if ($perlu) {
-        kirimEmailVerifikasi($email, $nama, $tokenVerif);
+        $terkirim = true;
+        try {
+            kirimEmailVerifikasi($email, $nama, $tokenVerif);
+        } catch (Throwable $e) {
+            $terkirim = false;
+            error_log('[verifikasi] gagal kirim email: ' . $e->getMessage());
+        }
         http_response_code(202);
-        echo json_encode(['needVerification' => true, 'email' => $email]);
+        echo json_encode(['needVerification' => true, 'email' => $email, 'emailSent' => $terkirim]);
         exit;
     }
 } else {

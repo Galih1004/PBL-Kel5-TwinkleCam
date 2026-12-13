@@ -530,3 +530,21 @@ CREATE TABLE IF NOT EXISTS pembayaran (
   CONSTRAINT fk_pembayaran_paket FOREIGN KEY (kode_paket) REFERENCES paket_membership (kode) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 CREATE INDEX IF NOT EXISTS ix_pembayaran_pengguna ON pembayaran (id_pengguna, status);
+
+-- =====================================================================
+-- TWINKLE CAM — Rev19: verifikasi email
+-- ADITIF dan AMAN dijalankan berulang (tidak menghapus data).
+-- Untuk database yang SUDAH BERISI DATA: jalankan berkas ini saja,
+-- JANGAN jalankan ulang db_twinklecam.sql (diawali DROP TABLE).
+-- =====================================================================
+
+-- Pengguna yang sudah ada otomatis dianggap terverifikasi (DEFAULT TRUE hanya
+-- mengisi baris lama saat kolom pertama kali dibuat), lalu default untuk
+-- pengguna baru diubah menjadi FALSE.
+ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS email_terverifikasi BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE pengguna ALTER COLUMN email_terverifikasi SET DEFAULT FALSE;
+
+ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS token_verifikasi  VARCHAR(64) NULL;
+ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS token_kedaluwarsa TIMESTAMP   NULL;
+
+CREATE INDEX IF NOT EXISTS idx_pengguna_token_verifikasi ON pengguna (token_verifikasi);

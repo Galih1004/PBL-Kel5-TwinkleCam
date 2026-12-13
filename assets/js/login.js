@@ -150,8 +150,9 @@
 
                 // Pendaftaran berhasil tapi wajib verifikasi email (status 202): jangan simpan sesi
                 if (data.needVerification) {
-                    if (formError) formError.textContent =
-                        "Kami mengirim tautan verifikasi ke " + data.email + ". Cek inbox atau folder spam, lalu login.";
+                    if (formError) formError.textContent = data.emailSent === false
+                        ? "Akun dibuat, tetapi email verifikasi gagal terkirim. Coba login lalu tekan \"Kirim ulang email verifikasi\"."
+                        : "Kami mengirim tautan verifikasi ke " + data.email + ". Cek inbox atau folder spam, lalu login.";
                     return;
                 }
 

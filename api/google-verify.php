@@ -38,11 +38,17 @@ $nama    = substr($t['name'] ?? explode('@', $email)[0], 0, 80);
 $picture = (isset($t['picture']) && str_starts_with($t['picture'], 'https://')) ? $t['picture'] : null;
 
 $stmt = $pdo->prepare(
-    "INSERT INTO pengguna (nama, email, url_foto, provider)
-     VALUES (:nama, :email, :foto, 'google')
+    "INSERT INTO pengguna (nama, email, url_foto, provider, email_terverifikasi)
+     VALUES (:nama, :email, :foto, 'google', TRUE)
      ON CONFLICT (email) DO UPDATE
        SET nama = EXCLUDED.nama,
-           url_foto = COALESCE(EXCLUDED.url_foto, pengguna.url_foto)
+           url_foto = COALESCE(EXCLUDED.url_foto, pengguna.url_foto),
+           -- Google sudah membuktikan pemilik email. Jika akun lama belum terverifikasi
+           -- (mungkin dibuat orang lain lewat form), password-nya dihapus.
+           password = CASE WHEN pengguna.email_terverifikasi THEN pengguna.password ELSE NULL END,
+           email_terverifikasi = TRUE,
+           token_verifikasi = NULL,
+           token_kedaluwarsa = NULL
      RETURNING id_pengguna, nama, email, url_foto, role"
 );
 $stmt->execute(['nama' => $nama, 'email' => $email, 'foto' => $picture]);
