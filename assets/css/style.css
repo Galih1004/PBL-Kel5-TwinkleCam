@@ -65,9 +65,25 @@ h1,h2,h3{letter-spacing:-.025em;line-height:1.12}
 }
 
 /* ===== [BAGIAN] FOOTER (isi dibuat layout.js) ===== */
-.footer{border-top:1px solid var(--line);padding:2rem clamp(1.1rem,4vw,2.5rem);display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center;color:var(--text-soft);font-size:.88rem}
-.footer__info{display:flex;flex-direction:column}.footer__brand{font-weight:700;color:var(--text)}
-.footer__nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}.footer__nav a:hover{color:var(--text)}
+.footer{border-top:1px solid var(--line);padding:3rem clamp(1.1rem,4vw,2.5rem) 1.6rem;color:var(--text-soft);font-size:.9rem}
+.footer__top{max-width:var(--wrap);margin-inline:auto;display:grid;grid-template-columns:minmax(220px,1.1fr) 2.6fr;gap:2.5rem 3rem}
+.footer__brand{display:inline-block;font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:var(--text);margin-bottom:.8rem}
+.footer__about p{max-width:34ch;line-height:1.7}
+.footer__cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem 2rem}
+.footer__title{font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-soft);margin-bottom:1rem}
+.footer__col ul{list-style:none;display:grid;gap:.7rem}
+.footer__col a{color:var(--text);opacity:.88;transition:opacity .15s,color .15s}
+.footer__col a:hover{opacity:1;color:var(--accent-text)}
+.footer__auth{display:flex;gap:1.2rem;margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--line)}
+.footer__auth a{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+.footer__auth a:hover{color:var(--accent-text)}
+.footer__bottom{max-width:var(--wrap);margin-inline:auto;margin-top:2.4rem;padding-top:1.4rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem 1.5rem;justify-content:space-between;align-items:center;font-size:.85rem}
+.footer__social{display:flex;align-items:center;gap:.7rem}
+.footer__mail{margin-right:.6rem;color:var(--text)}.footer__mail:hover{color:var(--accent-text)}
+.footer__ico{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);color:var(--text);transition:background-color .15s,border-color .15s}
+.footer__ico:hover{background:var(--hover);border-color:var(--text)}
+@media(max-width:900px){.footer__top{grid-template-columns:1fr}.footer__cols{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.footer__cols{grid-template-columns:1fr}.footer__bottom{flex-direction:column;align-items:flex-start}}
 
 /* ===== [FITUR] TOAST: notifikasi kecil di bawah layar (TC.toast di layout.js) ===== */
 .toast{position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:100;background:var(--text);color:var(--bg);padding:.7rem 1.2rem;border-radius:99px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow);animation:toast .3s var(--ease)}

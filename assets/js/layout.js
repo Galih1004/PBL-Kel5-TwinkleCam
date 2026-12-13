@@ -37,6 +37,8 @@
         templates: "menu/templates.php",
         join: "menu/gabung.php",
         login: "akun/login.php",
+        about: "menu/tentang.php",
+        info: "menu/info.php",
     };
     const GATED = new Set(["album", "profil", "admin"]); // halaman yang wajib login
     const hasPage = (key) => Object.prototype.hasOwnProperty.call(PAGES, key);
@@ -333,24 +335,72 @@
     });
     syncTheme();
 
-    /* ---------- Footer: tautan ke semua halaman ---------- */
-    const footerLinks = [
-        ["home", "Beranda"],
-        ["booth", "Photobooth"],
-        ["bersama", "Foto bersama Teman"],
-        ["album", "Riwayat Album"],
-        ["templates", "Templates"],
-        ["login", "Login / Sign Up"],
-    ]
-        .map(([key, label]) => `<a href="${link(key)}"${gate(key)}>${label}</a>`)
-        .join("");
+    /* ---------- Footer: brand + 4 kolom tautan (Platform, Solusi, Bantuan, Legal) ---------- */
+    const fLink = (href, label, extra = "") => `<a href="${href}"${extra}>${label}</a>`;
+    const col = (title, items) =>
+        `<div class="footer__col"><h4 class="footer__title">${title}</h4><ul>${items
+            .map((i) => `<li>${i}</li>`)
+            .join("")}</ul></div>`;
+    const infoLink = (hash, label) => fLink(`${link("info")}#${hash}`, label);
+
+    const footerPlatform = [
+        fLink(link("home"), "Beranda"),
+        fLink(link("about"), "Tentang Kami"),
+        fLink(link("booth"), "Photobooth"),
+        fLink(link("bersama"), "Foto bersama Teman"),
+        fLink(link("album"), "Riwayat Album", gate("album")),
+        fLink(link("templates"), "Templates"),
+    ];
+    const footerSolusi = [
+        "Photobooth Online",
+        "Photobooth di Laptop",
+        "Photobooth di HP",
+        "Photobooth Tablet",
+        "Photobooth iPad",
+        "Webcam Filter Lucu",
+        "Foto Webcam Online",
+    ].map((t) => fLink(link("booth"), t));
+    const footerBantuan = [infoLink("faq", "FAQ"), infoLink("kontak", "Kontak")];
+    const footerLegal = [
+        infoLink("privasi", "Kebijakan Privasi"),
+        infoLink("syarat", "Syarat &amp; Ketentuan"),
+        infoLink("pedoman", "Pedoman Komunitas"),
+        infoLink("disclaimer", "Disclaimer"),
+    ];
+    const footerAuth = auth.isLoggedIn()
+        ? fLink(link("profil"), "Profil")
+        : `${fLink(link("login"), "Masuk")}${fLink(link("login") + "?mode=daftar", "Daftar")}`;
+
+    const IG_ICON =
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>';
+    const TT_ICON =
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19.6 6.9a4.7 4.7 0 0 1-3.6-4.1V2h-3.4v13.4a2.8 2.8 0 1 1-2-2.7V9.2a6.2 6.2 0 1 0 5.4 6.2V9a8 8 0 0 0 3.6 1z"/></svg>';
 
     document.getElementById("site-footer").innerHTML = `
-        <div class="footer__info">
-            <span class="footer__brand">Twinkle Cam</span>
-            <span>© ${new Date().getFullYear()} Twinkle Cam. Dibuat untuk momen bareng bestie.</span>
+        <div class="footer__top">
+            <div class="footer__about">
+                <a href="${link("home")}" class="footer__brand">Twinkle Cam</a>
+                <p>Tangkap setiap senyum dan momen berharga bareng bestie dengan photobooth online gratis. Tanpa antre, tanpa aplikasi, hasil instan.</p>
+            </div>
+            <nav class="footer__cols" aria-label="Tautan footer">
+                <div class="footer__col">
+                    <h4 class="footer__title">Platform</h4>
+                    <ul>${footerPlatform.map((i) => `<li>${i}</li>`).join("")}</ul>
+                    <div class="footer__auth">${footerAuth}</div>
+                </div>
+                ${col("Solusi", footerSolusi)}
+                ${col("Bantuan", footerBantuan)}
+                ${col("Legal", footerLegal)}
+            </nav>
         </div>
-        ${document.body.dataset.footerNav === "off" ? "" : `<nav class="footer__nav" aria-label="Tautan footer">${footerLinks}</nav>`}`;
+        <div class="footer__bottom">
+            <span>© ${new Date().getFullYear()} Twinkle Cam. All rights reserved. • Tangkap Momen, Simpan Kenangan.</span>
+            <div class="footer__social">
+                <a href="mailto:halo@twinklecam.example" class="footer__mail">halo@twinklecam.example</a>
+                <a href="https://instagram.com/twinklecam.id" target="_blank" rel="noopener" aria-label="Instagram Twinkle Cam" class="footer__ico">${IG_ICON}</a>
+                <a href="https://tiktok.com/@twinklecam.id" target="_blank" rel="noopener" aria-label="TikTok Twinkle Cam" class="footer__ico">${TT_ICON}</a>
+            </div>
+        </div>`;
 
     /* PWA: bisa dipasang dan  (butuh HTTPS ) */
     if ("serviceWorker" in navigator && isSecureContext)
