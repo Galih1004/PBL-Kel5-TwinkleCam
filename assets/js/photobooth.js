@@ -294,7 +294,8 @@ function paintT(c,t,upTo,cur){
   t.slots.forEach((s,i)=>{
     const src=i<upTo?S.photos[i]:(i===upTo?cur:null);if(!src)return;
     const g=S.grow||1,z=S.zoom||1;
-    c.save();c.beginPath();s.poly.forEach(([x,y],k)=>{const px=s.cx+(x-s.cx)*g,py=s.cy+(y-s.cy)*g;k?c.lineTo(px,py):c.moveTo(px,py)});c.closePath();c.clip();
+    const bl=t.over?3:0; // rev19: foto melebar 3px ke bawah bingkai (bingkai menutupinya) agar tidak ada garis putih tipis di tepi foto
+    c.save();c.beginPath();s.poly.forEach(([x,y],k)=>{const px=s.cx+(x-s.cx)*g+(x>s.cx?bl:-bl),py=s.cy+(y-s.cy)*g+(y>s.cy?bl:-bl);k?c.lineTo(px,py):c.moveTo(px,py)});c.closePath();c.clip();
     c.translate(s.cx,s.cy);c.rotate(s.a);
     const k=Math.max((s.w*1.06*g+10)/src.width,(s.h*1.06*g+10)/src.height)*z,dw=src.width*k,dh=src.height*k,by=(dh-s.h*g)*.08;
     if('filter' in c)c.filter=FI[S.fi].css;c.drawImage(src,-dw/2,-dh/2+by,dw,dh);c.filter='none';

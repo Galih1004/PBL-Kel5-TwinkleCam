@@ -12,6 +12,7 @@
    supaya hasil foto tidak berubah saat ganti template:  2x1 = 709x1063 | 3x1 = 800x1484 | 4x1 = 533x1600 (webp & jpg bg sama ukuran).
    Cek dengan: python3 tools/cek_template.py   (peringatan juga muncul di Console browser bila ada yang beda)
    ========================================================= */
+/* rev19: ditambah 5 template baru per kelas strip (2x1, 3x1, 4x1). Jendela foto dipotong persis (tanpa garis/bayangan di tepi foto). */
 /* rev15: template PORTRAIT/persegi (jendela foto lebih tinggi dari lebar) dihapus karena tidak cocok dengan kamera landscape. Hanya template dengan jendela landscape (rasio >= 1,2) yang dipakai. */
 window.TIMG = [
  {
@@ -106,6 +107,171 @@ window.TIMG = [
   "c1": "#2a5337",
   "c2": "#345c40",
   "ink": "#ffffff",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "peach-gingham-2x1",
+  "name": "Peach Gingham",
+  "cat": "standar",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "peach-gingham-2x1.webp",
+  "bg": "peach-gingham-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#ffd9c2",
+  "c2": "#ffbf9e",
+  "ink": "#5a2a1a",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "matcha-sprinkle-2x1",
+  "name": "Matcha Sprinkle",
+  "cat": "standar",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "matcha-sprinkle-2x1.webp",
+  "bg": "matcha-sprinkle-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#cfe8c0",
+  "c2": "#bddcab",
+  "ink": "#1d3a22",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "lilac-cloud-2x1",
+  "name": "Lilac Cloud",
+  "cat": "standar",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "lilac-cloud-2x1.webp",
+  "bg": "lilac-cloud-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#cdbcff",
+  "c2": "#ffd6ec",
+  "ink": "#3c2a7a",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-sunburst-2x1",
+  "name": "Retro Sunburst",
+  "cat": "standar",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-sunburst-2x1.webp",
+  "bg": "retro-sunburst-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#ffb04a",
+  "c2": "#ff8a3d",
+  "ink": "#4a1d00",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "cherry-cola-2x1",
+  "name": "Cherry Cola",
+  "cat": "standar",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "cherry-cola-2x1.webp",
+  "bg": "cherry-cola-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#c8283a",
+  "c2": "#b21f31",
+  "ink": "#fff1d6",
   "ins": [
    0.0752,
    0.1075,
@@ -301,6 +467,201 @@ window.TIMG = [
   "c1": "#642b2a",
   "c2": "#693434",
   "ink": "#ffffff",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "bubblegum-pop-3x1",
+  "name": "Bubblegum Pop",
+  "cat": "standar",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "bubblegum-pop-3x1.webp",
+  "bg": "bubblegum-pop-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#ff9ccf",
+  "c2": "#ffd0e8",
+  "ink": "#7a0f45",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "ocean-wave-3x1",
+  "name": "Ocean Wave",
+  "cat": "standar",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "ocean-wave-3x1.webp",
+  "bg": "ocean-wave-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#bfe8ff",
+  "c2": "#2f7fd1",
+  "ink": "#ffffff",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "sunny-daisy-3x1",
+  "name": "Sunny Daisy",
+  "cat": "standar",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "sunny-daisy-3x1.webp",
+  "bg": "sunny-daisy-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#ffe97a",
+  "c2": "#ffd84a",
+  "ink": "#6a3b00",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "noir-film-3x1",
+  "name": "Noir Film",
+  "cat": "standar",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "noir-film-3x1.webp",
+  "bg": "noir-film-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#161618",
+  "c2": "#0e0e10",
+  "ink": "#f5d78a",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "strawberry-milk-3x1",
+  "name": "Strawberry Milk",
+  "cat": "standar",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "strawberry-milk-3x1.webp",
+  "bg": "strawberry-milk-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#fff2ee",
+  "c2": "#ffd3dc",
+  "ink": "#7a1d3a",
   "ins": [
    0.0791,
    0.085,
@@ -661,6 +1022,231 @@ window.TIMG = [
   "c1": "#f9e489",
   "c2": "#ebd777",
   "ink": "#1c1433",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "mint-choco-4x1",
+  "name": "Mint Choco",
+  "cat": "standar",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "mint-choco-4x1.webp",
+  "bg": "mint-choco-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#bff0dc",
+  "c2": "#a8e6cf",
+  "ink": "#4a2a1c",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "galaxy-sparkle-4x1",
+  "name": "Galaxy Sparkle",
+  "cat": "standar",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "galaxy-sparkle-4x1.webp",
+  "bg": "galaxy-sparkle-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#1a1250",
+  "c2": "#5b2a9a",
+  "ink": "#ffe9a8",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "sakura-breeze-4x1",
+  "name": "Sakura Breeze",
+  "cat": "standar",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "sakura-breeze-4x1.webp",
+  "bg": "sakura-breeze-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#ffe3ee",
+  "c2": "#ffc2d9",
+  "ink": "#7a1f45",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "pixel-arcade-4x1",
+  "name": "Pixel Arcade",
+  "cat": "standar",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "pixel-arcade-4x1.webp",
+  "bg": "pixel-arcade-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#1b1033",
+  "c2": "#2a1a4d",
+  "ink": "#3df5c8",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "orange-soda-4x1",
+  "name": "Orange Soda",
+  "cat": "standar",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "orange-soda-4x1.webp",
+  "bg": "orange-soda-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#ff9a3c",
+  "c2": "#ffb866",
+  "ink": "#6b2400",
   "ins": [
    0.0507,
    0.0338,

@@ -39,5 +39,33 @@ window.TFRAMES=[
  {id:'fi-bintang-krem',name:'Bintang Krem',bg:'#f2eee4',fg:'#2a2a2a',pat:'timg',ink:'#1e1a14',img:'images/frames/bintang-krem.jpg',sizes:['2x2','3x2','4x2']},
  {id:'fi-bokeh-bintang',name:'Bokeh Bintang',bg:'#17171a',fg:'#4a4a52',pat:'timg',ink:'#ffffff',img:'images/frames/bokeh-bintang.jpg',sizes:['2x2','3x2','4x2']},
  {id:'fi-rajut-krem',name:'Rajut Krem',bg:'#efe6d4',fg:'#cdbd9f',pat:'timg',ink:'#5a4632',img:'images/frames/rajut-krem.jpg',sizes:['2x2','3x2','4x2']},
- {id:'fi-kayu-bintang',name:'Kayu Bintang',bg:'#3a2415',fg:'#6a4426',pat:'timg',ink:'#ffe9a8',img:'images/frames/kayu-bintang.jpg',sizes:['2x2','3x2','4x2']}
+ {id:'fi-kayu-bintang',name:'Kayu Bintang',bg:'#3a2415',fg:'#6a4426',pat:'timg',ink:'#ffe9a8',img:'images/frames/kayu-bintang.jpg',sizes:['2x2','3x2','4x2']},
+
+ /* rev19: 5 bingkai baru khusus 1x1 (gambar latar dibuat per ukuran; tepi foto bersih tanpa garis) */
+ {id:'fi-kue-stroberi',name:'Kue Stroberi',bg:'#ffeef0',fg:'#ff9eb0',pat:'timg',ink:'#8a1f3d',img:'images/frames/kue-stroberi.jpg',sizes:['1x1']},
+ {id:'fi-awan-pastel',name:'Awan Pastel',bg:'#bcd6ff',fg:'#ffd9ee',pat:'timg',ink:'#2d3f7a',img:'images/frames/awan-pastel.jpg',sizes:['1x1']},
+ {id:'fi-kebun-daisy',name:'Kebun Daisy',bg:'#d4eec0',fg:'#9fd37f',pat:'timg',ink:'#2d5a24',img:'images/frames/kebun-daisy.jpg',sizes:['1x1']},
+ {id:'fi-neon-malam',name:'Neon Malam',bg:'#1b1038',fg:'#ff4fd8',pat:'timg',ink:'#7cf5e0',img:'images/frames/neon-malam.jpg',sizes:['1x1']},
+ {id:'fi-boba-taro',name:'Boba Taro',bg:'#d9c8ff',fg:'#b79cf5',pat:'timg',ink:'#43286e',img:'images/frames/boba-taro.jpg',sizes:['1x1']},
+
+ /* rev19: 5 bingkai baru khusus 2x2 (gambar latar dibuat per ukuran; tepi foto bersih tanpa garis) */
+ {id:'fi-soda-cherry',name:'Soda Cherry',bg:'#c8283a',fg:'#e5566a',pat:'timg',ink:'#fff1d6',img:'images/frames/soda-cherry.jpg',sizes:['2x2']},
+ {id:'fi-lautan-biru',name:'Lautan Biru',bg:'#5fb2ec',fg:'#c9ecff',pat:'timg',ink:'#ffffff',img:'images/frames/lautan-biru.jpg',sizes:['2x2']},
+ {id:'fi-taman-lavender',name:'Taman Lavender',bg:'#d9c8ff',fg:'#b79cf5',pat:'timg',ink:'#43286e',img:'images/frames/taman-lavender.jpg',sizes:['2x2']},
+ {id:'fi-jeruk-segar',name:'Jeruk Segar',bg:'#ffb347',fg:'#ff9a3c',pat:'timg',ink:'#6b2400',img:'images/frames/jeruk-segar.jpg',sizes:['2x2']},
+ {id:'fi-pesta-konfeti',name:'Pesta Konfeti',bg:'#126b7f',fg:'#ffd166',pat:'timg',ink:'#fff6d6',img:'images/frames/pesta-konfeti.jpg',sizes:['2x2']},
+
+ /* rev19: 5 bingkai baru khusus 3x2 (gambar latar dibuat per ukuran; tepi foto bersih tanpa garis) */
+ {id:'fi-melon-mint',name:'Melon Mint',bg:'#bff0dc',fg:'#7fdcb8',pat:'timg',ink:'#1f5a44',img:'images/frames/melon-mint.jpg',sizes:['3x2']},
+ {id:'fi-galaksi-ungu',name:'Galaksi Ungu',bg:'#2a1a6a',fg:'#ffe9a8',pat:'timg',ink:'#ffe9a8',img:'images/frames/galaksi-ungu.jpg',sizes:['3x2']},
+ {id:'fi-sakura-pagi',name:'Sakura Pagi',bg:'#ffd0e2',fg:'#ff9ec3',pat:'timg',ink:'#7a1f45',img:'images/frames/sakura-pagi.jpg',sizes:['3x2']},
+ {id:'fi-piksel-arcade',name:'Piksel Arcade',bg:'#1b1033',fg:'#3df5c8',pat:'timg',ink:'#3df5c8',img:'images/frames/piksel-arcade.jpg',sizes:['3x2']},
+ {id:'fi-bunga-mentari',name:'Bunga Mentari',bg:'#ffe35a',fg:'#ffc400',pat:'timg',ink:'#6a3b00',img:'images/frames/bunga-mentari.jpg',sizes:['3x2']},
+
+ /* rev19: 5 bingkai baru khusus 4x2 (gambar latar dibuat per ukuran; tepi foto bersih tanpa garis) */
+ {id:'fi-permen-karet',name:'Permen Karet',bg:'#ffb3d6',fg:'#ff8cc6',pat:'timg',ink:'#8a1550',img:'images/frames/permen-karet.jpg',sizes:['4x2']},
+ {id:'fi-pelangi-pastel',name:'Pelangi Pastel',bg:'#ffe3f0',fg:'#bfa8ff',pat:'timg',ink:'#43286e',img:'images/frames/pelangi-pastel.jpg',sizes:['4x2']},
+ {id:'fi-cokelat-mint',name:'Cokelat Mint',bg:'#bff0dc',fg:'#6b3f2a',pat:'timg',ink:'#4a2a1c',img:'images/frames/cokelat-mint.jpg',sizes:['4x2']},
+ {id:'fi-bintang-emas',name:'Bintang Emas',bg:'#1c2c66',fg:'#f5d78a',pat:'timg',ink:'#f5d78a',img:'images/frames/bintang-emas.jpg',sizes:['4x2']},
+ {id:'fi-apel-merah',name:'Apel Merah',bg:'#ffffff',fg:'#e5566a',pat:'timg',ink:'#7a1020',img:'images/frames/apel-merah.jpg',sizes:['4x2']}
 ];

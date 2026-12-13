@@ -1037,3 +1037,9 @@ body[data-view=join] .stepper{display:none}
 .info-block{padding:1.6rem 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--header-h) + 1rem)}
 .info-block h2{font-size:1.3rem;margin-bottom:.8rem}
 .info-block p{color:var(--text-soft)}.info-block b{color:var(--text)}
+
+/* ===== rev19: halaman Templates — mode "Semua" dipisah per ukuran ===== */
+.tpl-sections{display:grid;gap:2.2rem}
+.tpl-sec__title{font-size:1.35rem;margin:0 0 .9rem;display:flex;align-items:baseline;gap:.6rem}
+.tpl-sec__title small{font-size:.8rem;font-weight:500;color:var(--text-soft)}
+.tpl__strip--grid{border:0}

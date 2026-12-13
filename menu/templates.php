@@ -37,7 +37,7 @@ $user = $_SESSION['user'] ?? null;
         <noscript><p style="padding:1rem;text-align:center;color:#fff">Twinkle Cam membutuhkan JavaScript. Aktifkan JavaScript di browser-mu.</p></noscript>
 
         <!-- ISI: katalog template. Semua kartu dibuat assets/js/templates.js.
-             Data: template-images.js (template gambar, strip 2x1/3x1/4x1, semua landscape) dan frames-data.js (bingkai polos untuk 1x1, 2x2, 3x2, 4x2).
+             Data: template-images.js (template gambar, strip 2x1/3x1/4x1, semua landscape) dan frames-data.js (bingkai untuk 1x1, 2x2, 3x2, 4x2). rev19: tiap ukuran punya 5 template baru; chip "Semua" menampilkan seluruhnya, dikelompokkan per ukuran.
              Tombol "Pakai template" membuka photobooth.php?template=ID (&grid=KUNCI untuk bingkai polos) -->
         <main class="page">
             <h1 class="page__title">Templates</h1>
@@ -54,4 +54,4 @@ $user = $_SESSION['user'] ?? null;
         <script src="../assets/js/frames-data.js"></script>
         <script src="../assets/js/templates.js"></script>
     </body>
-</html>
+</html> 

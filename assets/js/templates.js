@@ -26,7 +26,11 @@ const SIZES = [
 const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));
 const plainFor = (k) => PLAIN.filter((f) => !f.sizes || f.sizes.includes(k));
-const countFor = (k) => (GRID[k] ? plainFor(k).length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
+const countOne = (k) => (GRID[k] ? plainFor(k).length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
+/* rev19: chip "Semua" = jumlah SEMUA template dari semua ukuran (1x1, 2x1, 3x1, 4x1, 2x2, 3x2, 4x2) */
+const countFor = (k) => (k === "all" ? SIZES.filter(([z]) => z !== "all").reduce((a, [z]) => a + countOne(z), 0) : countOne(k));
+/* kartu satu ukuran (template gambar + bingkai polos) */
+const cardsOf = (k) => (GRID[k] ? [...imgFor(k).map(cardImg), ...plainFor(k).map((f) => cardPlain(f, k))] : imgFor(k).map(cardImg));
 
 /* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.php?template=ti-<id> */
 const cardImg = (t) => `<article class="tpl">
@@ -43,7 +47,7 @@ function cardPlain(f, size) {
     const boxes = Array.from({ length: g.n }, (_, i) => `<span class="tpl__ph" aria-hidden="true">${i + 1}</span>`).join("");
     const bg = f.img ? `${f.bg} url('${TC.asset(f.img)}') center/cover` : f.grad ? `linear-gradient(135deg, ${f.bg}, ${f.fg})` : f.bg;
     return `<article class="tpl">
-        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:3px solid ${f.fg}">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}">Lihat detail</button></div>
+        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:0">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}">Lihat detail</button></div>
         <h3 class="tpl__name">${f.name} <small>${size.replace("x", "×")} · ${g.n} foto</small></h3>
         <a class="btn btn--outline btn--block" href="photobooth.php?template=${f.id}&grid=${g.lay}">Pakai template</a></article>`;
 }
@@ -55,16 +59,21 @@ let cur = "all";
 
 /* Menggambar ulang kartu sesuai chip aktif */
 function draw() {
-    const items = GRID[cur]
-        ? [...imgFor(cur).map(cardImg), ...plainFor(cur).map((f) => cardPlain(f, cur))]
-        : imgFor(cur).map(cardImg);
-    grid.className = "tpl-grid tpl-grid--img" + (GRID[cur] ? " tpl-grid--plain" : "");
-    grid.innerHTML = items.join("");
-    note.textContent = GRID[cur]
-        ? `Bingkai polos untuk ukuran ${cur.replace("x", "×")}. Pilih tata letak ${cur.replace("x", "×")} di Photobooth untuk memakainya.`
-        : cur === "all"
-          ? "Semua template gambar. Pilih chip ukuran di atas untuk melihat template yang pas dengan tata letakmu."
-          : "";
+    if (cur === "all") {
+        /* Semua: tiap ukuran punya bagian sendiri dengan judul, jadi seluruh template terlihat sekaligus */
+        grid.className = "tpl-sections";
+        grid.innerHTML = SIZES.filter(([z]) => z !== "all")
+            .map(([z, label]) => {
+                const cards = cardsOf(z);
+                return `<section class="tpl-sec"><h2 class="tpl-sec__title">${label.replace("x", "×")} <small>${cards.length} template</small></h2><div class="tpl-grid tpl-grid--img${GRID[z] ? " tpl-grid--plain" : ""}">${cards.join("")}</div></section>`;
+            })
+            .join("");
+        note.textContent = `Semua ${countFor("all")} template dari semua ukuran. Pilih chip ukuran di atas untuk menyaringnya.`;
+    } else {
+        grid.className = "tpl-grid tpl-grid--img" + (GRID[cur] ? " tpl-grid--plain" : "");
+        grid.innerHTML = cardsOf(cur).join("");
+        note.textContent = GRID[cur] ? `Bingkai untuk ukuran ${cur.replace("x", "×")}. Pilih tata letak ${cur.replace("x", "×")} di Photobooth untuk memakainya.` : "";
+    }
     [...bar.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === cur)));
 }
 
@@ -108,13 +117,20 @@ grid.addEventListener("click", (e) => {
     const f = PLAIN.find((x) => x.id === plainId);
     const g = GRID[size];
     if (!f || !g) return;
-    TC.openModal({
+    const dlg2 = TC.openModal({
         icon: "🎨",
         title: f.name,
-        text: `Bingkai polos · Ukuran ${size.replace("x", "×")} · ${g.n} foto`,
+        text: `Bingkai · Ukuran ${size.replace("x", "×")} · ${g.n} foto`,
         actions: [
             { label: "Pakai template", href: `photobooth.php?template=${f.id}&grid=${g.lay}`, variant: "cta" },
             { label: "Tutup" },
         ],
     });
+    if (f.img) {
+        const box2 = dlg2.querySelector(".modal__box");
+        const prev2 = document.createElement("div");
+        prev2.className = "tpl-modal-prev";
+        prev2.innerHTML = `<img src="${TC.asset(f.img)}" alt="Pratinjau ${f.name}" style="max-height:260px;width:auto;max-width:100%;margin:0.8rem auto 0;border-radius:8px;box-shadow:var(--shadow)">`;
+        box2.insertBefore(prev2, box2.querySelector(".modal__actions"));
+    }
 });
