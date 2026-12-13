@@ -101,8 +101,19 @@ function getAuthUser(): ?array {
     return null;
 }
 
+/* Aturan verifikasi: ubah di sini kalau kebijakannya berubah */
+function emailPerluVerifikasi(string $email): bool {
+    return !preg_match('/@(gmail|googlemail)\.com$/i', $email); // versi Anda
+    // return true;  // versi lebih aman: semua email+password wajib verifikasi
+}
+
+function buatTokenVerifikasi(): array {
+    $token = bin2hex(random_bytes(32));
+    return [$token, hash('sha256', $token)]; // kirim $token, simpan hash-nya
+}
+
 /* ---------------------------------------------------------------------
-   Rev18: membership & admin
+    membership & admin
    --------------------------------------------------------------------- */
 
 /* Pengguna yang sedang login + data segarnya dari database (role dibaca dari DB, bukan dari token/localStorage). */

@@ -31,21 +31,49 @@ if ($action === 'signup') {
     }
 
     $hash = password_hash($pass, PASSWORD_BCRYPT);
+    $perlu = emailPerluVerifikasi($email);
+    [$tokenVerif, $tokenHash] = buatTokenVerifikasi();
+
     $stmt = $pdo->prepare(
-        "INSERT INTO pengguna (nama, email, password, provider)
-         VALUES (:nama, :email, :password, 'local')
+        "INSERT INTO pengguna (nama, email, password, provider, email_terverifikasi, token_verifikasi, token_kedaluwarsa)
+         VALUES (:nama, :email, :password, 'local', :ok, :th,
+                 CASE WHEN :ok2 THEN NULL ELSE NOW() + INTERVAL '24 hours' END)
          RETURNING id_pengguna, nama, email, url_foto, role"
     );
-    $stmt->execute(['nama' => $nama, 'email' => $email, 'password' => $hash]);
+    $stmt->execute([
+        'nama'     => $nama,
+        'email'    => $email,
+        'password' => $hash,
+        'ok'       => $perlu ? 'false' : 'true',
+        'ok2'      => $perlu ? 'false' : 'true',
+        'th'       => $perlu ? $tokenHash : null,
+    ]);
     $user = $stmt->fetch();
+
+    if ($perlu) {
+        kirimEmailVerifikasi($email, $nama, $tokenVerif);
+        http_response_code(202);
+        echo json_encode(['needVerification' => true, 'email' => $email]);
+        exit;
+    }
 } else {
-    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto, role FROM pengguna WHERE email = :email');
+    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto, role, email_terverifikasi FROM pengguna WHERE email = :email');
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
 
     if (!$user || empty($user['password']) || !password_verify($pass, $user['password'])) {
         http_response_code(401);
         echo json_encode(['error' => 'Email atau password salah']);
+        exit;
+    }
+
+    // Aturan verifikasi: tolak login kalau email wajib verifikasi tapi belum terverifikasi
+    if (emailPerluVerifikasi($user['email']) && empty($user['email_terverifikasi'])) {
+        http_response_code(403);
+        echo json_encode([
+            'error' => 'Email belum diverifikasi. Cek kotak masuk atau folder spam Anda.',
+            'code'  => 'EMAIL_BELUM_TERVERIFIKASI',
+        ]);
         exit;
     }
 }

@@ -64,6 +64,13 @@
         const q = new URLSearchParams(window.location.search).get("mode");
         if (q === "daftar" || q === "signup") setMode("signup");
     }
+    // Pesan hasil klik tautan verifikasi di email (?verified=1 / ?verified=0)
+    // Harus setelah setMode(...) karena setMode mengosongkan formError.
+    {
+        const v = new URLSearchParams(window.location.search).get("verified");
+        if (formError && v === "1") formError.textContent = "Email berhasil diverifikasi. Silakan login.";
+        if (formError && v === "0") formError.textContent = "Tautan verifikasi tidak valid atau sudah kedaluwarsa. Coba login untuk meminta tautan baru.";
+    }
     // Tombol mata: tampilkan / sembunyikan password
     const passEye = document.getElementById("passEye");
     if (passEye && passInput) {
@@ -114,6 +121,37 @@
 
                 if (!res.ok) {
                     if (formError) formError.textContent = data.error || "Gagal memproses akun.";
+
+                    // Email belum diverifikasi: tampilkan tombol kirim ulang
+                    if (data.code === "EMAIL_BELUM_TERVERIFIKASI" && formError) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.textContent = "Kirim ulang email verifikasi";
+                        btn.addEventListener("click", async () => {
+                            btn.disabled = true;
+                            try {
+                                const r = await fetch(TC.api("auth"), {
+                                    method: "POST",
+                                    credentials: "same-origin",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ action: "resend", email }),
+                                });
+                                const d = await r.json();
+                                formError.textContent = d.message || d.error || "Selesai.";
+                            } catch {
+                                formError.textContent = "Tidak dapat terhubung ke server.";
+                            }
+                        });
+                        formError.appendChild(document.createElement("br"));
+                        formError.appendChild(btn);
+                    }
+                    return;
+                }
+
+                // Pendaftaran berhasil tapi wajib verifikasi email (status 202): jangan simpan sesi
+                if (data.needVerification) {
+                    if (formError) formError.textContent =
+                        "Kami mengirim tautan verifikasi ke " + data.email + ". Cek inbox atau folder spam, lalu login.";
                     return;
                 }
 
