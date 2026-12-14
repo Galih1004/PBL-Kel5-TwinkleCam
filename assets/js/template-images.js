@@ -2701,6 +2701,7 @@ window.TIMG = [
   "cat": "standar",
   "n": 4,
   "ref": true,
+  "lay": "l4",
   "w": 1066,
   "h": 1600,
   "ov": "monkey-pose-gelap-4x1.webp",
@@ -2747,6 +2748,7 @@ window.TIMG = [
   "cat": "standar",
   "n": 4,
   "ref": true,
+  "lay": "l4",
   "w": 1066,
   "h": 1600,
   "ov": "monkey-pose-terang-4x1.webp",
@@ -3697,7 +3699,10 @@ window.TIMG = [
    ========================================================= */
 window.TSIZE = { p1: "1x1", s2: "2x1", p2: "2x1", s3: "3x1", s4: "4x1", g4: "2x2", l4: "2x2", d3: "3x2", d4: "4x2" };
 window.TSIZE_PLAIN = ["1x1", "2x2", "3x2", "4x2"];
-window.tsizeOf = (t) => ({ 1: "1x1", 2: "2x1", 3: "3x1", 4: "4x1" })[t.n];
+/* rev19c: template dengan lay (mis. "l4" = Life4Cuts) punya kategori sendiri "l4c" dan hanya tampil di tata letak itu */
+window.tsizeOf = (t) => (t.lay ? "l4c" : { 1: "1x1", 2: "2x1", 3: "3x1", 4: "4x1" }[t.n]);
+/* tfits(f, kunciLayout): apakah template gambar f boleh dipakai di tata letak itu */
+window.tfits = (f, key) => (f.lay ? f.lay === key : window.tsizeOf(f) === window.TSIZE[key]);
 window.TSIZE_LAY = { "1x1": "p1", "2x1": "s2", "3x1": "s3", "4x1": "s4", "2x2": "g4", "3x2": "d3", "4x2": "d4" };
 
 /* [PENGECEKAN] template satu kelas (jumlah foto sama) wajib seukuran dan berjendela sama. Bila ada yang beda, muncul peringatan di Console. */

@@ -15,6 +15,7 @@ const GRID = {
 /* [DATA] Daftar chip. k = kunci, test = fungsi penyaring template gambar */
 const SIZES = [
     ["all", "Semua"],
+    ["fav", "Favorit"],
     ["1x1", "1x1"],
     ["2x1", "2x1"],
     ["3x1", "3x1"],
@@ -22,14 +23,24 @@ const SIZES = [
     ["2x2", "2x2"],
     ["3x2", "3x2"],
     ["4x2", "4x2"],
+    ["l4c", "Life4Cuts"],
 ];
+/* rev19c: chip "Favorit" (tidak ikut hitungan "Semua" agar tidak dobel). Isi: template gambar + bingkai pilihan */
+const FAV_IMG = ["monkey-pose-gelap-4x1", "monkey-pose-terang-4x1"];
+const FAV_PLAIN = ["fi-denim-bintang", "fi-denim-galaxy", "fi-gingham-merah", "fi-beludru-merah", "fi-garis-biru", "fi-rajut-krem", "fi-kayu-bintang"];
+const sizeLabel = (k) => (k === "l4c" ? "Life4Cuts" : String(k).replace("x", "×"));
 const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));
 const plainFor = (k) => PLAIN.filter((f) => !f.sizes || f.sizes.includes(k));
 const countOne = (k) => (GRID[k] ? plainFor(k).length + (k === "1x1" ? imgFor("1x1").length : 0) : imgFor(k).length);
 /* rev19: chip "Semua" = jumlah SEMUA template dari semua ukuran (1x1, 2x1, 3x1, 4x1, 2x2, 3x2, 4x2) */
-const countFor = (k) => (k === "all" ? SIZES.filter(([z]) => z !== "all").reduce((a, [z]) => a + countOne(z), 0) : countOne(k));
+const REAL = SIZES.filter(([z]) => z !== "all" && z !== "fav");
+const countFor = (k) => (k === "all" ? REAL.reduce((a, [z]) => a + countOne(z), 0) : k === "fav" ? FAV_IMG.length + FAV_PLAIN.length : countOne(k));
 /* kartu satu ukuran (template gambar + bingkai polos) */
+const favCards = () => [
+    ...FAV_IMG.map((id) => IMG.find((t) => t.id === id)).filter(Boolean).map(cardImg),
+    ...FAV_PLAIN.map((id) => PLAIN.find((f) => f.id === id)).filter(Boolean).map((f) => cardPlain(f, "2x2", true)),
+];
 const cardsOf = (k) => (GRID[k] ? [...imgFor(k).map(cardImg), ...plainFor(k).map((f) => cardPlain(f, k))] : imgFor(k).map(cardImg));
 
 /* Kartu template gambar (bingkai transparan). Tombol Pakai -> photobooth.php?template=ti-<id> */
@@ -42,13 +53,13 @@ const cardImg = (t) => `<article class="tpl">
         <a class="btn btn--outline btn--block" href="photobooth.php?template=ti-${t.id}">Pakai template</a></article>`;
 
 /* Kartu bingkai polos: kotak bernomor mengikuti ukuran. Tombol Pakai -> photobooth.php?template=<id>&grid=<kunci tata letak> */
-function cardPlain(f, size) {
+function cardPlain(f, size, fav) {
     const g = GRID[size];
     const boxes = Array.from({ length: g.n }, (_, i) => `<span class="tpl__ph" aria-hidden="true">${i + 1}</span>`).join("");
     const bg = f.img ? `${f.bg} url('${TC.asset(f.img)}') center/cover` : f.grad ? `linear-gradient(135deg, ${f.bg}, ${f.fg})` : f.bg;
     return `<article class="tpl">
-        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:0">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}">Lihat detail</button></div>
-        <h3 class="tpl__name">${f.name} <small>${size.replace("x", "×")} · ${g.n} foto</small></h3>
+        <div class="tpl__strip tpl__strip--grid" style="--c:${g.c};background:${bg};color:${f.ink};border:0">${boxes}<span class="tpl__brand">Twinkle Cam</span><button type="button" class="hover-pill tpl-detail-btn" data-detail-plain="${f.id}" data-detail-size="${size}"${fav ? ' data-fav="1"' : ""}>Lihat detail</button></div>
+        <h3 class="tpl__name">${f.name} <small>${fav && f.sizes ? f.sizes.map((z) => z.replace("x", "×")).join(" · ") : size.replace("x", "×") + " · " + g.n + " foto"}</small></h3>
         <a class="btn btn--outline btn--block" href="photobooth.php?template=${f.id}&grid=${g.lay}">Pakai template</a></article>`;
 }
 
@@ -59,10 +70,14 @@ let cur = "all";
 
 /* Menggambar ulang kartu sesuai chip aktif */
 function draw() {
-    if (cur === "all") {
+    if (cur === "fav") {
+        grid.className = "tpl-grid tpl-grid--img tpl-grid--plain";
+        grid.innerHTML = favCards().join("");
+        note.textContent = "Template favorit pilihan kami. Bingkai bergambar tersedia di ukuran 2×2, 3×2 dan 4×2; tekan Lihat detail untuk memilih ukurannya.";
+    } else if (cur === "all") {
         /* Semua: tiap ukuran punya bagian sendiri dengan judul, jadi seluruh template terlihat sekaligus */
         grid.className = "tpl-sections";
-        grid.innerHTML = SIZES.filter(([z]) => z !== "all")
+        grid.innerHTML = SIZES.filter(([z]) => z !== "all" && z !== "fav")
             .map(([z, label]) => {
                 const cards = cardsOf(z);
                 return `<section class="tpl-sec"><h2 class="tpl-sec__title">${label.replace("x", "×")} <small>${cards.length} template</small></h2><div class="tpl-grid tpl-grid--img${GRID[z] ? " tpl-grid--plain" : ""}">${cards.join("")}</div></section>`;
@@ -72,7 +87,11 @@ function draw() {
     } else {
         grid.className = "tpl-grid tpl-grid--img" + (GRID[cur] ? " tpl-grid--plain" : "");
         grid.innerHTML = cardsOf(cur).join("");
-        note.textContent = GRID[cur] ? `Bingkai untuk ukuran ${cur.replace("x", "×")}. Pilih tata letak ${cur.replace("x", "×")} di Photobooth untuk memakainya.` : "";
+        note.textContent = GRID[cur]
+            ? `Bingkai untuk ukuran ${cur.replace("x", "×")}. Pilih tata letak ${cur.replace("x", "×")} di Photobooth untuk memakainya.`
+            : cur === "l4c"
+              ? "Template khusus tata letak Life4Cuts: foto kamu di kiri, foto referensi pose di kanan."
+              : "";
     }
     [...bar.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === cur)));
 }
@@ -99,7 +118,7 @@ grid.addEventListener("click", (e) => {
         const dlg = TC.openModal({
             icon: "🖼️",
             title: t.name,
-            text: `Template gambar · Ukuran ${window.tsizeOf(t).replace("x", "×")} · ${t.n} foto`,
+            text: `Template gambar · Ukuran ${sizeLabel(window.tsizeOf(t))} · ${t.n} foto`,
             actions: [
                 { label: "Pakai template", href: `photobooth.php?template=ti-${t.id}`, variant: "cta" },
                 { label: "Tutup" },
@@ -122,7 +141,9 @@ grid.addEventListener("click", (e) => {
         title: f.name,
         text: `Bingkai · Ukuran ${size.replace("x", "×")} · ${g.n} foto`,
         actions: [
-            { label: "Pakai template", href: `photobooth.php?template=${f.id}&grid=${g.lay}`, variant: "cta" },
+            ...(btn.dataset.fav && f.sizes
+                ? f.sizes.map((z) => ({ label: `Pakai di ${z.replace("x", "×")}`, href: `photobooth.php?template=${f.id}&grid=${GRID[z].lay}`, variant: z === "2x2" ? "cta" : undefined }))
+                : [{ label: "Pakai template", href: `photobooth.php?template=${f.id}&grid=${g.lay}`, variant: "cta" }]),
             { label: "Tutup" },
         ],
     });

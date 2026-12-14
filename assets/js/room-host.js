@@ -36,7 +36,7 @@ window.RoomHost = (() => {
         const key = layKey || P_.LAYOUT_FOR[photos],
             targetSize = window.TSIZE ? window.TSIZE[key] : null,
             f = FR[S.fr];
-        if (f && f.ti && (f.n !== photos || (targetSize && window.tsizeOf(f) !== targetSize))) {
+        if (f && f.ti && (f.n !== photos || (window.tfits ? !window.tfits(f, key) : targetSize && window.tsizeOf(f) !== targetSize))) {
             S.fr = Math.max(0, FR.findIndex((x) => x.id === "twinkle"));
         }
         S.lay = key;
@@ -62,7 +62,7 @@ window.RoomHost = (() => {
         const k = layKey || R.setupLay || P_.LAYOUT_FOR[photos],
             f = FR[S.fr],
             targetSize = window.TSIZE ? window.TSIZE[k] : null;
-        return f && f.ti && f.n === photos && (!targetSize || window.tsizeOf(f) === targetSize)
+        return f && f.ti && f.n === photos && (window.tfits ? window.tfits(f, k) : !targetSize || window.tsizeOf(f) === targetSize)
             ? f.name + " (template)"
             : LAY_LABEL[k] || LAY[k].name;
     };

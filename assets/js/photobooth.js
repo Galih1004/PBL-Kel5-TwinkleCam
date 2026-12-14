@@ -20,7 +20,7 @@ TC.TEMPLATES.forEach(t=>FR.push({id:t.id,name:t.name,bg:t.c1,fg:t.c2,pat:t.bg?'p
 const TW=560; // lebar kanvas susunan asli (satuan tata letak; hasil akhir dirender K kali lebih besar)
 (window.TIMG||[]).forEach(t=>{
   const th=Math.round(TW*t.h/t.w);
-  FR.push({id:'ti-'+t.id,tpl:t.id,ti:true,name:t.name,n:t.n,cat:t.cat,bg:t.c1,fg:t.c2,pat:'timg',ink:t.ink,ins:t.ins,img:TC.asset('images/template/'+t.bg)});
+  FR.push({id:'ti-'+t.id,tpl:t.id,ti:true,lay:t.lay,name:t.name,n:t.n,cat:t.cat,bg:t.c1,fg:t.c2,pat:'timg',ink:t.ink,ins:t.ins,img:TC.asset('images/template/'+t.bg)});
   LAY['t_'+t.id]={n:t.n,c:1,name:t.name+' (asli)',tpl:{id:t.id,name:t.name,src:TC.asset('images/template/'+t.ov),w:TW,h:th,over:true,
     slots:t.slots.map(([x,y,w,h])=>{const sx=x*TW,sy=y*th,sw=w*TW,sh=h*th;return{cx:sx+sw/2,cy:sy+sh/2,w:sw,h:sh,a:0,poly:[[sx,sy],[sx+sw,sy],[sx+sw,sy+sh],[sx,sy+sh]]}})}};
 });
@@ -193,7 +193,7 @@ const LK=()=>{const f=FR[S.fr];return !S.custom&&f&&f.ti?'t_'+f.tpl:S.lay};
 const S={native:false,cntPrev:null,lay:'s4',fr:FR.findIndex(f=>f.id==='twinkle'),fi:1,st:1,cap:'Twinkle Cam ✨',photos:[],clips:[],custom:null,mirror:true,busy:false,timer:3,tab:'fi',free:[],sel:null,zoom:1,grow:1,capF:0};
 /* [FITUR] ?template=<id>[&grid=<kunci LAY>] dari halaman Templates: mengisi tata letak + bingkai terpilih */
 {const sp=new URLSearchParams(location.search),q=sp.get('template'),g=sp.get('grid'),i=FR.findIndex(f=>f.id===q);if(i>=0){const f=FR[i];S.fr=i;
-  if(f.ti)S.lay=window.TSIZE_LAY[window.tsizeOf({n:f.n})]||'s4';
+  if(f.ti)S.lay=f.lay||window.TSIZE_LAY[window.tsizeOf({n:f.n})]||'s4';
   else S.lay=LAY[g]&&window.TSIZE_PLAIN.includes(window.TSIZE[g])?g:'g4'}}
 const cv=$('#strip'),ctx=cv.getContext('2d'),video=$('#video');
 let jobP=Promise.resolve(),gifBlob=null,stream=null,gifUrl=null,gifTk=0,prevV='setup';
@@ -395,7 +395,7 @@ function tplSummary(){tplButtons();
 /* [FITUR] FILTER TEMPLATE PER GRID (rev14): tata letak 3x1 hanya menampilkan template 3x1, dst.
    Template gambar -> ukuran sama dengan jumlah fotonya; bingkai polos -> hanya untuk 1x1, 2x2, 3x2, 4x2; unggahan -> selalu tampil */
 const sizeOfLay=()=>window.TSIZE[S.lay];
-function frameOk(f){const z=sizeOfLay();if(f.upload)return true;if(f.ti)return window.tsizeOf({n:f.n})===z;if(f.sizes&&!f.sizes.includes(z))return false;return window.TSIZE_PLAIN.includes(z)}
+function frameOk(f){const z=sizeOfLay();if(f.upload)return true;if(f.ti)return window.tfits?window.tfits(f,S.lay):window.tsizeOf({n:f.n})===z;if(f.sizes&&!f.sizes.includes(z))return false;return window.TSIZE_PLAIN.includes(z)}
 /* ensureFrame(): jika bingkai terpilih tidak cocok dengan tata letak (mis. setelah ganti grid di langkah 1), pindah ke bingkai pertama yang cocok */
 function ensureFrame(){const f=FR[S.fr];if(S.custom||(f&&frameOk(f)))return;const k=FR.findIndex(x=>!x.upload&&frameOk(x));if(k>=0)S.fr=k}
 /* [FITUR] UNGGAH BACKGROUND/BINGKAI SENDIRI: gambar menjadi latar di semua tata letak (PNG/JPG/WebP maks 10 MB). Warna tulisan dipilih otomatis dari terang/gelapnya bagian bawah gambar */
