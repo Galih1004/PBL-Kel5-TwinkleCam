@@ -116,11 +116,25 @@ function buatTokenVerifikasi(): array {
     membership & admin
    --------------------------------------------------------------------- */
 
+/* Pastikan kolom profil tambahan (no_hp, url_foto TEXT) tersedia pada skema lama maupun baru. */
+function ensureProfilColumns(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try {
+        $pdo->exec("ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS no_hp VARCHAR(25) NULL");
+        $pdo->exec("ALTER TABLE pengguna ALTER COLUMN url_foto TYPE TEXT");
+    } catch (Throwable $e) {
+        // Abaikan jika kolom sudah sesuai atau hak akses ALTER terbatas
+    }
+}
+
 /* Pengguna yang sedang login + data segarnya dari database (role dibaca dari DB, bukan dari token/localStorage). */
 function currentUserRow(PDO $pdo): ?array {
     $auth = getAuthUser();
     if (!$auth) return null;
-    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, url_foto, provider, role FROM pengguna WHERE id_pengguna = :id');
+    ensureProfilColumns($pdo);
+    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, url_foto, no_hp, provider, role FROM pengguna WHERE id_pengguna = :id');
     $stmt->execute(['id' => (int) $auth['id_pengguna']]);
     return $stmt->fetch() ?: null;
 }

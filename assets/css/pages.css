@@ -1043,3 +1043,23 @@ body[data-view=join] .stepper{display:none}
 .tpl-sec__title{font-size:1.35rem;margin:0 0 .9rem;display:flex;align-items:baseline;gap:.6rem}
 .tpl-sec__title small{font-size:.8rem;font-weight:500;color:var(--text-soft)}
 .tpl__strip--grid{border:0}
+
+/* ===== rev20: EDIT PROFILE (nama, foto profil, nomor HP) ===== */
+.pf-phone{margin-top:.25rem;color:var(--text-soft);font-size:.92rem;font-weight:500}
+.pf-phone.is-empty{opacity:.75;font-style:italic;font-size:.86rem}
+.pf-edit-btn{flex:none;display:inline-flex;align-items:center;gap:.45rem}
+.pf-edit-box{position:relative;text-align:left;max-width:440px;width:100%}
+.pf-edit-box .modal__title{text-align:center;margin-bottom:.25rem}
+.pf-edit-sub{text-align:center;color:var(--text-soft);font-size:.88rem;margin-bottom:1.2rem}
+.pf-edit-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:.55rem;margin-bottom:1.2rem}
+.pf-edit-avatar{position:relative;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;overflow:visible;background:var(--gradient);color:var(--on-accent);font-size:2.3rem;font-weight:700;border:2px solid var(--line-strong);cursor:pointer;transition:transform .16s var(--ease),border-color .16s}
+.pf-edit-avatar:hover{transform:scale(1.03);border-color:var(--accent)}
+.pf-edit-avatar #editAvatarPreview{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.pf-edit-avatar #editAvatarPreview img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-edit-avatar__badge{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--text);border:1.5px solid var(--line-strong);font-size:.82rem;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.pf-edit-avatar-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.pf-edit-delbtn:hover{border-color:#ef4444;color:#ef4444}
+.pf-edit-hint{font-size:.76rem;color:var(--text-soft)}
+.pf-edit-fields{display:grid;gap:.1rem}
+.pf-edit-actions{justify-content:flex-end;margin-top:1rem}
+@media(max-width:480px){.pf-edit-actions{justify-content:stretch}.pf-edit-actions .btn{flex:1}}

@@ -282,12 +282,16 @@
         const showInitial = () => {
             avatar.textContent = initial;
         };
-        if (user.picture && /^https?:\/\//i.test(user.picture)) {
+        const picUrl =
+            user.picture && /^\/?assets\//.test(user.picture)
+                ? ROOT + user.picture.replace(/^\//, "")
+                : user.picture;
+        if (picUrl && (/^https?:\/\//i.test(picUrl) || /^\/?assets\//.test(user.picture))) {
             const img = new Image();
             img.alt = "";
             img.referrerPolicy = "no-referrer"; // foto Google tidak mau tampil bila referrer dikirim
             img.onerror = showInitial;
-            img.src = user.picture;
+            img.src = picUrl;
             avatar.appendChild(img);
         } else {
             showInitial();

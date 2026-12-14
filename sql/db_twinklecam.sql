@@ -12,7 +12,8 @@ CREATE TABLE pengguna (
   nama VARCHAR(80) NOT NULL,
   email VARCHAR(150) NOT NULL,
   password_hash VARCHAR(255) NULL,
-  url_foto VARCHAR(255) NULL,
+  url_foto TEXT NULL,
+  no_hp VARCHAR(25) NULL,
   provider VARCHAR(10) NOT NULL,
   dibuat_pada TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT pk_pengguna PRIMARY KEY (id_pengguna),
@@ -548,3 +549,13 @@ ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS token_verifikasi  VARCHAR(64) NULL
 ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS token_kedaluwarsa TIMESTAMP   NULL;
 
 CREATE INDEX IF NOT EXISTS idx_pengguna_token_verifikasi ON pengguna (token_verifikasi);
+
+-- =====================================================================
+-- TWINKLE CAM — Rev20: Edit Profil (nama, foto profil, nomor HP)
+-- ADITIF dan AMAN dijalankan berulang (tidak menghapus data).
+-- =====================================================================
+
+ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS no_hp VARCHAR(25) NULL;
+ALTER TABLE pengguna ALTER COLUMN url_foto TYPE TEXT;
+
+

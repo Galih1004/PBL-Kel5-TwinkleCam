@@ -3,6 +3,8 @@ header('Content-Type: application/json');
 require_once dirname(__DIR__) . '/config/db.php';
 require_once dirname(__DIR__) . '/config/mail.php';
 
+ensureProfilColumns($pdo);
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Gunakan metode POST']);
@@ -81,7 +83,7 @@ if ($action === 'signup') {
         "INSERT INTO pengguna (nama, email, password, provider, email_terverifikasi, token_verifikasi, token_kedaluwarsa)
          VALUES (:nama, :email, :password, 'local', :ok, :th,
                  CASE WHEN :ok2 THEN NULL ELSE NOW() + INTERVAL '24 hours' END)
-         RETURNING id_pengguna, nama, email, url_foto, role"
+         RETURNING id_pengguna, nama, email, url_foto, no_hp, role"
     );
     $stmt->execute([
         'nama'     => $nama,
@@ -106,7 +108,7 @@ if ($action === 'signup') {
         exit;
     }
 } else {
-    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto, role, email_terverifikasi FROM pengguna WHERE email = :email');
+    $stmt = $pdo->prepare('SELECT id_pengguna, nama, email, password, url_foto, no_hp, role, email_terverifikasi FROM pengguna WHERE email = :email');
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
 
@@ -135,6 +137,7 @@ $_SESSION['user'] = [
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'no_hp'       => $user['no_hp'] ?? '',
     'role'        => $user['role'] ?? 'user',
 ];
 
@@ -143,6 +146,7 @@ echo json_encode([
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'no_hp'       => $user['no_hp'] ?? '',
     'role'        => $user['role'] ?? 'user',
     'token'       => $token,
 ]);

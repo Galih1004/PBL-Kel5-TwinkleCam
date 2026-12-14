@@ -43,36 +43,70 @@
         return json;
     }
 
-    /* Simpan role terbaru ke localStorage supaya menu Admin muncul/hilang sesuai database */
-    function syncRole(role) {
+    const resolveFotoUrl = (u) => {
+        if (!u || typeof u !== "string") return "";
+        if (/^\/?assets\//.test(u)) return TC.ROOT + u.replace(/^\//, "");
+        if (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) return u;
+        return "";
+    };
+
+    function renderAvatarEl(container, fotoUrl, nama) {
+        if (!container) return;
+        container.textContent = "";
+        const initial = (nama || "?").trim().charAt(0).toUpperCase() || "?";
+        const src = resolveFotoUrl(fotoUrl);
+        if (src) {
+            const img = new Image();
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.src = src;
+            img.onerror = () => {
+                container.textContent = initial;
+                img.remove();
+            };
+            container.append(img);
+        } else {
+            container.textContent = initial;
+        }
+    }
+
+    /* Sinkronkan data user terbaru ke localStorage & header */
+    function syncUserCache(user) {
         try {
-            const u = JSON.parse(localStorage.getItem("twinkle_user") || "null");
-            if (u && u.role !== role) {
-                u.role = role;
-                localStorage.setItem("twinkle_user", JSON.stringify(u));
+            const u = JSON.parse(localStorage.getItem("twinkle_user") || "null") || {};
+            u.id_pengguna = user.id_pengguna;
+            u.name = user.nama;
+            u.email = user.email;
+            u.picture = user.foto || "";
+            u.no_hp = user.no_hp || "";
+            u.role = user.role;
+            localStorage.setItem("twinkle_user", JSON.stringify(u));
+            if (window.TC_PHP_USER) {
+                window.TC_PHP_USER = { ...window.TC_PHP_USER, ...u };
             }
         } catch {}
+
+        const navWho = $("#profileWho");
+        if (navWho) navWho.textContent = user.nama || user.email || "";
+        const navAvatar = $("#profileAvatar");
+        if (navAvatar) renderAvatarEl(navAvatar, user.foto || "", user.nama || user.email || "?");
     }
 
     function renderHead() {
         const u = data.user;
-        const av = $("#pfAvatar");
-        av.textContent = "";
-        if (u.foto && /^https:\/\//.test(u.foto)) {
-            const img = new Image();
-            img.alt = "";
-            img.referrerPolicy = "no-referrer";
-            img.src = u.foto;
-            img.onerror = () => ((av.textContent = (u.nama || "?").trim().charAt(0).toUpperCase()), img.remove());
-            av.append(img);
-        } else av.textContent = (u.nama || "?").trim().charAt(0).toUpperCase();
+        renderAvatarEl($("#pfAvatar"), u.foto, u.nama);
         $("#pfName").textContent = u.nama;
         $("#pfMail").textContent = u.email;
+        const phoneEl = $("#pfPhone");
+        if (phoneEl) {
+            const hp = (u.no_hp || "").trim();
+            phoneEl.textContent = hp ? "📱 " + hp : "📱 Nomor HP belum diatur";
+            phoneEl.classList.toggle("is-empty", !hp);
+        }
         const tier = $("#pfTier");
         tier.textContent = data.paket_aktif.nama;
         tier.className = "tier-badge tier-badge--" + data.paket_aktif.kode;
         $("#pfSince").textContent = "Bergabung " + fmtDate(u.bergabung);
-        $("#pfAdmin").hidden = u.role !== "admin";
 
         const use = data.pemakaian;
         $("#stTotal").textContent = use.foto;
@@ -389,10 +423,169 @@
     $("#tabBtnFoto").addEventListener("click", () => showTab("foto"));
     $("#tabBtnMember").addEventListener("click", () => showTab("member"));
 
+
+    /* ---------- Edit Profile (Nama, Foto Profil, Nomor HP) ---------- */
+    let selectedFotoFile = null;
+    let removeFotoFlag = false;
+
+    function openEditModal() {
+        if (!data || !data.user) return;
+        const u = data.user;
+        selectedFotoFile = null;
+        removeFotoFlag = false;
+        const fileInput = $("#editFotoInput");
+        if (fileInput) fileInput.value = "";
+        $("#editNama").value = u.nama || "";
+        $("#editNoHp").value = u.no_hp || "";
+        $("#pfEditError").textContent = "";
+        renderAvatarEl($("#editAvatarPreview"), u.foto, u.nama);
+        const delBtn = $("#editRemoveFotoBtn");
+        if (delBtn) delBtn.hidden = !u.foto;
+        $("#pfEditModal").showModal();
+    }
+
+    function closeEditModal() {
+        const dlg = $("#pfEditModal");
+        if (dlg && dlg.open) dlg.close();
+    }
+
+    const pfEditBtn = $("#pfEditBtn");
+    if (pfEditBtn) pfEditBtn.addEventListener("click", openEditModal);
+    const pfEditCancel = $("#pfEditCancel");
+    if (pfEditCancel) pfEditCancel.addEventListener("click", closeEditModal);
+    const pfEditCloseX = $("#pfEditCloseX");
+    if (pfEditCloseX) pfEditCloseX.addEventListener("click", closeEditModal);
+    const pfEditModal = $("#pfEditModal");
+    if (pfEditModal) {
+        pfEditModal.addEventListener("click", (e) => {
+            if (e.target === pfEditModal) closeEditModal();
+        });
+    }
+
+    const triggerFotoPicker = () => {
+        const inp = $("#editFotoInput");
+        if (inp) inp.click();
+    };
+    const editAvatarBtn = $("#editAvatarBtn");
+    if (editAvatarBtn) editAvatarBtn.addEventListener("click", triggerFotoPicker);
+    const editPickFotoBtn = $("#editPickFotoBtn");
+    if (editPickFotoBtn) editPickFotoBtn.addEventListener("click", triggerFotoPicker);
+
+    const editFotoInput = $("#editFotoInput");
+    if (editFotoInput) {
+        editFotoInput.addEventListener("change", () => {
+            $("#pfEditError").textContent = "";
+            const file = editFotoInput.files && editFotoInput.files[0];
+            if (!file) return;
+            const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+            if (!allowed.includes(file.type)) {
+                $("#pfEditError").textContent = "Format foto harus JPG, PNG, WEBP, atau GIF.";
+                editFotoInput.value = "";
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                $("#pfEditError").textContent = "Ukuran foto maksimal 5 MB.";
+                editFotoInput.value = "";
+                return;
+            }
+            selectedFotoFile = file;
+            removeFotoFlag = false;
+            const reader = new FileReader();
+            reader.onload = () => {
+                renderAvatarEl($("#editAvatarPreview"), String(reader.result || ""), $("#editNama").value || data.user.nama);
+                const delBtn = $("#editRemoveFotoBtn");
+                if (delBtn) delBtn.hidden = false;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const editRemoveFotoBtn = $("#editRemoveFotoBtn");
+    if (editRemoveFotoBtn) {
+        editRemoveFotoBtn.addEventListener("click", () => {
+            selectedFotoFile = null;
+            removeFotoFlag = true;
+            if (editFotoInput) editFotoInput.value = "";
+            renderAvatarEl($("#editAvatarPreview"), "", $("#editNama").value || data.user.nama);
+            editRemoveFotoBtn.hidden = true;
+        });
+    }
+
+    const editNamaInput = $("#editNama");
+    if (editNamaInput) {
+        editNamaInput.addEventListener("input", () => {
+            if (!selectedFotoFile && (removeFotoFlag || !data.user.foto)) {
+                renderAvatarEl($("#editAvatarPreview"), "", editNamaInput.value || "?");
+            }
+        });
+    }
+
+    const pfEditForm = $("#pfEditForm");
+    if (pfEditForm) {
+        pfEditForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errEl = $("#pfEditError");
+            const saveBtn = $("#pfEditSave");
+            errEl.textContent = "";
+
+            const nama = $("#editNama").value.trim().replace(/\s+/g, " ");
+            const noHp = $("#editNoHp").value.trim();
+
+            if (nama.length < 2 || nama.length > 80) {
+                errEl.textContent = "Nama wajib diisi (2–80 karakter).";
+                $("#editNama").focus();
+                return;
+            }
+            if (noHp !== "") {
+                const digits = (noHp.match(/\d/g) || []).length;
+                if (!/^[0-9+\-\s()]{8,25}$/.test(noHp) || digits < 8 || digits > 16) {
+                    errEl.textContent = "Nomor HP tidak valid (masukkan 8–16 digit angka).";
+                    $("#editNoHp").focus();
+                    return;
+                }
+            }
+
+            const fd = new FormData();
+            fd.append("action", "update_profile");
+            fd.append("nama", nama);
+            fd.append("no_hp", noHp);
+            if (selectedFotoFile) {
+                fd.append("foto", selectedFotoFile);
+            } else if (removeFotoFlag) {
+                fd.append("hapus_foto", "1");
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Menyimpan...";
+            try {
+                const token = (TC.auth.user() || {}).token;
+                const res = await fetch(TC.api("profil"), {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: token ? { Authorization: "Bearer " + token } : {},
+                    body: fd,
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(json.error || "Gagal menyimpan profil");
+
+                data = json;
+                syncUserCache(data.user);
+                renderHead();
+                closeEditModal();
+                TC.toast("Profil berhasil diperbarui!");
+            } catch (err) {
+                errEl.textContent = err.message || "Terjadi kesalahan saat menyimpan.";
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Simpan Perubahan";
+            }
+        });
+    }
+
     (async () => {
         try {
             data = await api();
-            syncRole(data.user.role);
+            syncUserCache(data.user);
             $("#profil").hidden = false;
             renderHead();
             renderPlans();

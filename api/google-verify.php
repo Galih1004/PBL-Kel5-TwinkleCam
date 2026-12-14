@@ -3,6 +3,8 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store');
 require_once dirname(__DIR__) . '/config/db.php';
 
+ensureProfilColumns($pdo);
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Gunakan POST']);
@@ -41,15 +43,15 @@ $stmt = $pdo->prepare(
     "INSERT INTO pengguna (nama, email, url_foto, provider, email_terverifikasi)
      VALUES (:nama, :email, :foto, 'google', TRUE)
      ON CONFLICT (email) DO UPDATE
-       SET nama = EXCLUDED.nama,
-           url_foto = COALESCE(EXCLUDED.url_foto, pengguna.url_foto),
+       SET nama = CASE WHEN COALESCE(pengguna.nama, '') <> '' THEN pengguna.nama ELSE EXCLUDED.nama END,
+           url_foto = CASE WHEN pengguna.url_foto LIKE '/assets/uploads/%' THEN pengguna.url_foto ELSE COALESCE(EXCLUDED.url_foto, pengguna.url_foto) END,
            -- Google sudah membuktikan pemilik email. Jika akun lama belum terverifikasi
            -- (mungkin dibuat orang lain lewat form), password-nya dihapus.
            password = CASE WHEN pengguna.email_terverifikasi THEN pengguna.password ELSE NULL END,
            email_terverifikasi = TRUE,
            token_verifikasi = NULL,
            token_kedaluwarsa = NULL
-     RETURNING id_pengguna, nama, email, url_foto, role"
+     RETURNING id_pengguna, nama, email, url_foto, no_hp, role"
 );
 $stmt->execute(['nama' => $nama, 'email' => $email, 'foto' => $picture]);
 $user = $stmt->fetch();
@@ -62,6 +64,7 @@ $_SESSION['user'] = [
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'no_hp'       => $user['no_hp'] ?? '',
     'role'        => $user['role'] ?? 'user',
 ];
 
@@ -70,6 +73,7 @@ echo json_encode([
     'name'        => $user['nama'],
     'email'       => $user['email'],
     'picture'     => $user['url_foto'] ?? '',
+    'no_hp'       => $user['no_hp'] ?? '',
     'role'        => $user['role'] ?? 'user',
     'token'       => $token,
 ]);
