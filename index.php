@@ -89,9 +89,9 @@ $user = $_SESSION['user'] ?? null;
             
             <section class="stats" aria-label="Ringkasan">
                 <div><b data-count="9">0</b><span>Tata letak</span></div>
-                <div><b data-count="39">0</b><span>Bingkai</span></div>
+                <div><b data-count="251" id="statTemplates">0</b><span>Template</span></div>
                 <div><b data-count="12">0</b><span>Filter tren</span></div>
-                <div><b data-count="3">0</b><span>Format hasil</span></div>
+                <div><b data-count="2">0</b><span>Format hasil</span></div>
             </section>
 
             <!-- [4] FITUR: 6 kartu (.fcard). Tiap kartu = ikon SVG + judul + deskripsi. -->
@@ -119,6 +119,8 @@ $user = $_SESSION['user'] ?? null;
         <!-- SCRIPT: layout.js = header/footer/login/tema/toast/modal | tutorial.js = tutorial pengunjung baru | main.js = animasi & isi dinamis beranda -->
         
         <script src="assets/js/layout.js"></script>
+        <script src="assets/js/frames-data.js"></script>
+        <script src="assets/js/template-images.js"></script>
         <script src="assets/js/tutorial.js"></script>
         <script src="assets/js/main.js"></script>
     </body>

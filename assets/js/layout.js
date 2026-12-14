@@ -352,7 +352,6 @@
         fLink(link("about"), "Tentang Kami"),
         fLink(link("booth"), "Photobooth"),
         fLink(link("bersama"), "Foto bersama Teman"),
-        fLink(link("album"), "Riwayat Album", gate("album")),
         fLink(link("templates"), "Templates"),
     ];
     const footerSolusi = [
@@ -371,9 +370,6 @@
         infoLink("pedoman", "Pedoman Komunitas"),
         infoLink("disclaimer", "Disclaimer"),
     ];
-    const footerAuth = auth.isLoggedIn()
-        ? fLink(link("profil"), "Profil")
-        : `${fLink(link("login"), "Masuk")}${fLink(link("login") + "?mode=daftar", "Daftar")}`;
 
     const IG_ICON =
         '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>';
@@ -390,8 +386,7 @@
                 <div class="footer__col">
                     <h4 class="footer__title">Platform</h4>
                     <ul>${footerPlatform.map((i) => `<li>${i}</li>`).join("")}</ul>
-                    <div class="footer__auth">${footerAuth}</div>
-                </div>
+                                    </div>
                 ${col("Solusi", footerSolusi)}
                 ${col("Bantuan", footerBantuan)}
                 ${col("Legal", footerLegal)}

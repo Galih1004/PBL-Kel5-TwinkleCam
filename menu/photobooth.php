@@ -152,14 +152,13 @@ $user =$_SESSION['user'] ?? null;
   </section>
 
   <!-- ===== LANGKAH 5: SIMPAN =====
-                 Hasil: Foto PNG (#out, ukuran #size) dan Live photo animasi (#gifBox). Tombol unduh dibatasi gate() (batas guest). Simpan album butuh login. -->
+                 Hasil: Foto PNG (#out) dan Live photo animasi (#gifBox). Tombol unduh dibatasi gate() (batas guest). Simpan album butuh login. -->
   
 <section id="v-result" class="view" hidden>
     <div class="pagehead"><h1>Hasil kamu siap! </h1><p>Unduh sesukamu, simpan ke album, atau bagikan ke teman.</p></div>
     <p class="result-status" id="resultStatus" role="status" aria-live="polite" hidden></p>
     <div class="results">
       <figure class="card"><figcaption>Foto</figcaption><div class="gifbox"><img id="out" alt="Hasil foto"></div>
-        <label class="size">Ukuran unduhan <select id="size"><option value="0">Asli, paling tajam (untuk layar)</option><option value="600x1800">Strip 2×6 inci (600×1800)</option><option value="1200x1800">Kartu 4R / 4×6 inci (1200×1800)</option><option value="900x1200">Kartu 3×4 inci (900×1200)</option></select></label>
         <div class="row"><button class="btn btn--cta btn--sm" id="btnSave">Unduh PNG</button><button class="btn btn--outline btn--sm" id="btnShare">Bagikan</button></div></figure>
       <figure class="card"><figcaption>Live photo</figcaption><div class="gifbox" id="gifBox"></div>
         <div class="row"><button class="btn btn--cta btn--sm" id="btnGif" disabled>Unduh live photo</button></div></figure>

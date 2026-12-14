@@ -3,6 +3,24 @@
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.add("js");
 
+/* Total semua template = sama dengan chip "Semua" di halaman Templates (template gambar + bingkai polos per ukuran).
+   Dihitung otomatis dari data; angka di HTML (251) hanya cadangan bila data gagal dimuat. */
+(function () {
+    try {
+        const el = document.getElementById("statTemplates"), IMG = window.TIMG || [], FR = window.TFRAMES || [];
+        if (!el || !IMG.length || !window.tsizeOf || !(window.TC && TC.TEMPLATES)) return;
+        let total = 0;
+        for (const k of ["1x1", "2x1", "3x1", "4x1", "2x2", "3x2", "4x2", "l4c"]) {
+            const img = IMG.filter((t) => window.tsizeOf(t) === k).length;
+            if (window.TSIZE_PLAIN.includes(k)) {
+                const p = TC.TEMPLATES.length + FR.filter((f) => !f.sizes || f.sizes.includes(k)).length;
+                total += p + (k === "1x1" ? img : 0);
+            } else total += img;
+        }
+        if (total > 0) el.dataset.count = total;
+    } catch (e) {}
+})();
+
 /* Angka statistik naik saat terlihat */
 const counter = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;

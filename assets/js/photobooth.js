@@ -742,19 +742,14 @@ $('#btnCancel').onclick=()=>{S.cancel=true};
 $('#camTimer').onclick=()=>{if(!S.busy)setTimer(S.timer===3?5:3)};
 $('#btnReset').onclick=()=>{if(S.busy)return;S.photos=[];S.clips=[];buildSlots();toast('Semua foto diulang. Tekan Mulai foto')};
 $('#btnNew').onclick=()=>{S.photos=[];S.clips=[];S.free=[];S.sel=null;location.hash='#/setup'};
-/* [FITUR] menghasilkan PNG sesuai ukuran pilihan (#size) */
-/* [FITUR] outBlob(): membuat file PNG sesuai ukuran pilihan (#size) sebagai Blob. Blob dipakai (bukan data URL) agar unduhan besar tidak gagal */
+/* [FITUR] outBlob(): membuat file PNG ukuran asli (paling tajam) sebagai Blob. Blob dipakai (bukan data URL) agar unduhan besar tidak gagal */
 async function outBlob(){
   const source=window.resultCanvas||cv;
-  const v=$('#size').value;if(v==='0'){const b=await canvasBlob(source,'image/png');if(b)return b;try{return dataUrlBlob(source.toDataURL('image/png'))}catch(e){return null}}
-  let[tw,th]=v.split('x').map(Number);if((source.width>source.height)!==(tw>th))[tw,th]=[th,tw];
-  const c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  if(source===cv){if(LAY[LK()].tpl){g.fillStyle='#fff';g.fillRect(0,0,tw,th)}else back(g,curFr(),tw,th)}
-  const m=Math.round(Math.min(tw,th)*.03),s=Math.min((tw-2*m)/source.width,(th-2*m)/source.height),dw=source.width*s,dh=source.height*s;
-  g.drawImage(source,(tw-dw)/2,(th-dh)/2,dw,dh);const b=await canvasBlob(c,'image/png');if(b)return b;try{return dataUrlBlob(c.toDataURL('image/png'))}catch(e){return null}
+  const b=await canvasBlob(source,'image/png');if(b)return b;
+  try{return dataUrlBlob(source.toDataURL('image/png'))}catch(e){return null}
 }
 const dl=(u,n)=>{const url=typeof u==='string'?u:URL.createObjectURL(u);const a=document.createElement('a');a.href=url;a.download=n;document.body.appendChild(a);a.click();a.remove();if(typeof u!=='string')setTimeout(()=>URL.revokeObjectURL(url),8000)};
-$('#btnSave').onclick=gate(async()=>{try{const b=await outBlob();if(!b)throw new Error('kosong');dl(b,'twinkle-cam-'+$('#size').value+'.png')}catch(e){console.error(e);toast('Gagal membuat file PNG. Coba ukuran lain atau muat ulang halaman');return false}});
+$('#btnSave').onclick=gate(async()=>{try{const b=await outBlob();if(!b)throw new Error('kosong');dl(b,'twinkle-cam.png')}catch(e){console.error(e);toast('Gagal membuat file PNG. Coba muat ulang halaman');return false}});
 $('#btnGif').onclick=gate(()=>gifUrl?dl(gifUrl,'twinkle-live-photo.gif'):false);
 $('#btnShare').onclick=gate(async()=>{try{
   const b=await outBlob();if(!b)throw new Error('Foto PNG tidak bisa disiapkan.');const f=new File([b],'twinkle-cam.png',{type:'image/png'});
