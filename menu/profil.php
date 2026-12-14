@@ -121,12 +121,12 @@ $user = $_SESSION['user'] ?? null;
                             <span id="editAvatarPreview"></span>
                             <span class="pf-edit-avatar__badge" aria-hidden="true">📷</span>
                         </button>
-                        <input type="file" id="editFotoInput" name="foto" accept="image/jpeg,image/png" hidden />
+                        <input type="file" id="editFotoInput" name="foto" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
                         <div class="pf-edit-avatar-actions">
                             <button type="button" class="btn btn--outline btn--sm" id="editPickFotoBtn">Pilih Foto</button>
                             <button type="button" class="btn btn--outline btn--sm pf-edit-delbtn" id="editRemoveFotoBtn" hidden>Hapus Foto</button>
                         </div>
-                        <small class="pf-edit-hint">JPG, PNG · Maks. 5 MB</small>
+                        <small class="pf-edit-hint">JPG, PNG, WEBP, atau GIF · Maks. 5 MB</small>
                     </div>
 
                     <div class="pf-edit-fields">

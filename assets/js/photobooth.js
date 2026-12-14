@@ -200,7 +200,9 @@ let jobP=Promise.resolve(),gifBlob=null,stream=null,gifUrl=null,gifTk=0,prevV='s
 const load=(box,t)=>{box.innerHTML='<div class="spin"></div><p></p>';box.lastChild.textContent=t};
 const waitC=async ms=>{const t=Date.now();while(Date.now()-t<ms){if(S.cancel)return true;await sleep(Math.min(50,ms))}return !!S.cancel};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const FF=()=>LAY[LK()].F||F,cnt=()=>LAY[LK()].n,done=()=>Array.from({length:cnt()}).every((_,i)=>S.photos[i]);
+const FF=()=>LAY[LK()].F||F,cnt=()=>LAY[LK()].n;
+const usablePhoto=p=>!!(p&&Number.isFinite(p.width)&&Number.isFinite(p.height)&&p.width>0&&p.height>0);
+const done=()=>Array.from({length:cnt()},(_,i)=>usablePhoto(S.photos[i])).every(Boolean);
 const curFr=()=>S.custom?{bg:S.custom,fg:'#ffffff',pat:'dots',ink:'#2d1b69'}:FR[S.fr];
 const toast=t=>TC.toast(t);
 /* [FITUR] FOTO BERSAMA: logika room ada di room-host.js (dimuat setelah file ini). Di sini hanya cadangan kosong supaya langkah awal tidak error sebelum modul itu siap. */
@@ -242,11 +244,22 @@ async function restoreSession(){
     S.lay=d.lay;if(k>=0)S.fr=k;S.custom=d.custom||null;
     if(d.photos.length!==cnt()){S.lay=old.lay;S.fr=old.fr;S.custom=old.custom;return}
     if(d.ar&&Math.abs(d.ar-AR)>=.01)setAr(d.ar);
-    const photos=await Promise.all(d.photos.map(b=>b?blobCanvas(b):null));
-    const clips=await Promise.all((d.clips||[]).map(async(cl,i)=>{if(!cl)return null;const arr=await Promise.all(cl.map(b=>blobCanvas(b)));if(photos[i])arr[arr.length-1]=photos[i];return arr}));
+    // Pulihkan tiap foto secara terpisah. Satu blob yang rusak tidak boleh
+    // menggagalkan pemulihan semua foto lain yang masih dapat dibaca.
+    const photos=await Promise.all(d.photos.map(async b=>{if(!b)return null;try{return await blobCanvas(b)}catch(e){console.warn('Foto sesi dilewati karena tidak bisa dibaca',e);return null}}));
+    if(!photos.some(usablePhoto))return;
+    const clips=await Promise.all((d.clips||[]).map(async(cl,i)=>{if(!Array.isArray(cl)||!cl.length)return null;const arr=await Promise.all(cl.map(async b=>{try{return await blobCanvas(b)}catch(e){return null}}));if(photos[i]&&arr.length)arr[arr.length-1]=photos[i];return arr.filter(usablePhoto).length?arr:null}));
     S.photos=photos;S.clips=clips;
-    ['fi','st','cap','capF','zoom','grow','native'].forEach(key=>{if(d[key]!==undefined)S[key]=d[key]});
-    S.free=d.free||[];S.sel=null;S.cntPrev=cnt();
+    // Data sesi lama/korup tidak boleh membuat render hasil berhenti sebelum foto tampil.
+    if(d.fi!==undefined)S.fi=Number.isInteger(+d.fi)&&+d.fi>=0&&+d.fi<FI.length?+d.fi:1;
+    if(d.st!==undefined)S.st=Number.isInteger(+d.st)&&+d.st>=0&&+d.st<ST.length?+d.st:0;
+    if(d.cap!==undefined)S.cap=String(d.cap).slice(0,28);
+    if(d.capF!==undefined)S.capF=Number.isInteger(+d.capF)&&+d.capF>=0&&+d.capF<CAPF.length?+d.capF:0;
+    if(d.zoom!==undefined)S.zoom=Number.isFinite(+d.zoom)?Math.max(.5,Math.min(3,+d.zoom)):1;
+    if(d.grow!==undefined)S.grow=Number.isFinite(+d.grow)?Math.max(.5,Math.min(2,+d.grow)):1;
+    if(d.native!==undefined)S.native=!!d.native;
+    S.free=Array.isArray(d.free)?d.free.filter(x=>x&&typeof x==='object'&&Number.isFinite(+x.x)&&Number.isFinite(+x.y)&&Number.isFinite(+x.s)).slice(0,40):[];
+    S.sel=null;S.cntPrev=cnt();
   }catch(e){console.warn('Sesi tidak bisa dipulihkan',e)}
 }
 addEventListener('pagehide',()=>saveSession(0));
@@ -621,10 +634,73 @@ async function makeGif(){
   gifBlob=new Blob([gifEncode(frames,gw,gh,16,pal)],{type:'image/gif'});gifUrl=URL.createObjectURL(gifBlob);
   box.innerHTML='';const im=new Image();im.src=gifUrl;im.alt='Hasil live photo';box.appendChild(im);btn.disabled=false;
 }
-/* [FITUR] menampilkan hasil: PNG, lalu membuat live photo (GIF) di latar belakang */
-function showResult(){renderLimit();S.sel=null;render(false);$('#btnAlbum').disabled=false;$('#btnAlbum').textContent='Simpan ke album';cv.toBlob(b=>{if(!b)return;if(window.outObj)URL.revokeObjectURL(window.outObj);window.outObj=URL.createObjectURL(b);const out=$('#out');out.src=window.outObj;out.title='Klik untuk memperbesar pratinjau';out.onclick=()=>{const dlg=$('#resZoomModal'),zi=$('#resZoomImg');if(dlg&&zi&&window.outObj){zi.src=window.outObj;dlg.showModal()}}});jobP=(async()=>{
-    try{await makeGif()}catch(e){console.error(e);$('#gifBox').textContent='Live photo gagal dibuat. Foto tetap bisa diunduh.'}
-  })()}
+/* [FITUR] PENGAMAN HASIL: hasil jepretan wajib tetap terlihat meskipun render dekorasi,
+   ekspor Blob, atau pembuatan GIF gagal. Fallback menampilkan foto asli dalam strip sederhana. */
+let resultRun=0;
+function canvasBlob(canvas,type='image/png'){
+  return new Promise(resolve=>{
+    let settled=false;const finish=b=>{if(settled)return;settled=true;clearTimeout(timer);resolve(b||null)};
+    const timer=setTimeout(()=>finish(null),8000);
+    try{if(!canvas||!canvas.width||!canvas.height||typeof canvas.toBlob!=='function')return finish(null);canvas.toBlob(finish,type)}catch(e){console.warn('Ekspor canvas gagal',e);finish(null)}
+  });
+}
+function dataUrlBlob(url){
+  try{const [head,body]=String(url).split(',');if(!head||!body)return null;const mime=(head.match(/^data:([^;]+)/)||[])[1]||'image/png';const raw=atob(body);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime})}catch(e){return null}
+}
+function fallbackPhotoCanvas(){
+  const photos=S.photos.slice(0,cnt()).filter(usablePhoto);if(!photos.length)throw new Error('Tidak ada foto yang dapat dipulihkan.');
+  const width=960,gap=28,pad=32,heights=photos.map(p=>Math.max(240,Math.round(width*p.height/p.width)));
+  const height=pad*2+heights.reduce((a,b)=>a+b,0)+gap*(photos.length-1);
+  const c=document.createElement('canvas');c.width=width+pad*2;c.height=height;const g=c.getContext('2d');
+  if(!g)throw new Error('Canvas pemulihan tidak tersedia.');
+  g.fillStyle='#f4efff';g.fillRect(0,0,c.width,c.height);let y=pad;
+  photos.forEach((p,i)=>{g.fillStyle='#fff';g.fillRect(pad-8,y-8,width+16,heights[i]+16);g.drawImage(p,pad,y,width,heights[i]);y+=heights[i]+gap});
+  return c;
+}
+function showImageFromCanvas(canvas,out,recovered=false){
+  window.resultCanvas=canvas;window.resultRecovered=!!recovered;
+  // Data URL dipasang lebih dulu agar pratinjau tidak menunggu callback toBlob.
+  const dataUrl=canvas.toDataURL('image/png');if(!dataUrl||dataUrl==='data:,')throw new Error('Foto hasil tidak bisa dibaca.');
+  if(window.outObj&&String(window.outObj).startsWith('blob:'))URL.revokeObjectURL(window.outObj);
+  window.outObj=dataUrl;out.src=dataUrl;out.alt='Hasil foto Twinkle Cam';out.title='Klik untuk memperbesar pratinjau';
+  out.onerror=()=>{
+    out.onerror=null;
+    if(!recovered){try{const backup=fallbackPhotoCanvas();showImageFromCanvas(backup,out,true);const status=$('#resultStatus');if(status){status.hidden=false;status.textContent='Pratinjau utama gagal dimuat. Foto asli berhasil dipulihkan.'}return}catch(e){console.error('Fallback gambar gagal',e)}}
+    out.alt='Foto belum dapat ditampilkan';const status=$('#resultStatus');if(status){status.hidden=false;status.textContent='Browser gagal menampilkan pratinjau. Tekan “Edit lagi” untuk mencoba ulang; foto sesi tetap dipertahankan.'}
+  };
+  out.onclick=()=>{const dlg=$('#resZoomModal'),zi=$('#resZoomImg');if(dlg&&zi&&window.outObj){zi.src=window.outObj;dlg.showModal()}};
+  // Ganti Data URL dengan object URL yang lebih hemat memori setelah Blob tersedia.
+  canvasBlob(canvas,'image/png').then(blob=>{if(!blob||out.src!==dataUrl)return;const url=URL.createObjectURL(blob);window.outObj=url;out.src=url});
+}
+function showResult(){
+  const run=++resultRun,out=$('#out'),gifBox=$('#gifBox'),status=$('#resultStatus');
+  renderLimit();S.sel=null;window.resultCanvas=null;window.resultRecovered=false;gifTk++;if(gifUrl)URL.revokeObjectURL(gifUrl);gifUrl=null;gifBlob=null;$('#btnGif').disabled=true;$('#btnAlbum').disabled=false;$('#btnAlbum').textContent='Simpan ke album';
+  if(status){status.hidden=true;status.textContent=''}
+  out.removeAttribute('src');out.alt='Menyiapkan hasil foto…';out.onclick=null;
+  gifBox.innerHTML='';load(gifBox,'Menyiapkan live photo…');
+  try{
+    render(false);
+    if(!cv.width||!cv.height)throw new Error('Kanvas hasil tidak memiliki ukuran.');
+    showImageFromCanvas(cv,out);
+  }catch(error){
+    console.error('Render hasil utama gagal; mencoba pemulihan foto asli.',error);
+    try{
+      const recovered=fallbackPhotoCanvas();showImageFromCanvas(recovered,out,true);
+      if(status){status.hidden=false;status.textContent='Foto berhasil dipulihkan. Sebagian hiasan mungkin tidak tampil, tetapi hasil jepretanmu tetap tersimpan.'}
+    }catch(recoveryError){
+      console.error('Pemulihan foto gagal.',recoveryError);
+      out.alt='Hasil foto belum dapat ditampilkan.';
+      if(status){status.hidden=false;status.textContent='Pratinjau belum berhasil dimuat. Foto yang sudah diambil tetap tersimpan di sesi ini. Tekan “Edit lagi” lalu coba buka hasil sekali lagi.'}
+      gifBox.textContent='Live photo tidak tersedia karena pratinjau foto belum siap.';
+      return;
+    }
+  }
+  if(window.resultRecovered){gifBox.textContent='Live photo tidak dibuat karena hasil sedang ditampilkan melalui mode pemulihan. Foto utama tetap tersedia.';return}
+  jobP=(async()=>{
+    try{await makeGif();if(run!==resultRun)return}
+    catch(e){console.error('Pembuatan live photo gagal',e);if(run===resultRun)gifBox.textContent='Live photo gagal dibuat. Foto utama tetap bisa dilihat dan diunduh.'}
+  })();
+}
 
 /* ---------- navigasi antar halaman ---------- */
 /* [BAGIAN 9: ROUTER] urutan langkah. Menambah langkah = tambah nama di sini + <section id="v-NAMA"> di photobooth.html + cabang di route() */
@@ -638,7 +714,7 @@ function route(){
   if((v==='edit'||v==='result')&&!done()){v='shoot';note='Selesaikan semua foto dulu ya 📸';history.replaceState(null,'','#/shoot')}
   if(prevV==='shoot'&&v!=='shoot')stopCam();
   window.RoomHost.onRoute(prevV,v); // room: lanjut ke hias / hasil / ditutup bila kembali ke langkah awal
-  if(prevV==='result'&&v!=='result'){gifTk++;$('#qrModal').classList.remove('on');closePeer()}
+  if(prevV==='result'&&v!=='result'){resultRun++;gifTk++;$('#qrModal').classList.remove('on');closePeer()}
   if(prevV==='terima'&&v!=='terima')closePeer();
   VIEWS.forEach(x=>{const el=$('#v-'+x);if(el)el.hidden=x!==v});
   document.body.dataset.view=v;
@@ -668,19 +744,20 @@ $('#btnReset').onclick=()=>{if(S.busy)return;S.photos=[];S.clips=[];buildSlots()
 $('#btnNew').onclick=()=>{S.photos=[];S.clips=[];S.free=[];S.sel=null;location.hash='#/setup'};
 /* [FITUR] menghasilkan PNG sesuai ukuran pilihan (#size) */
 /* [FITUR] outBlob(): membuat file PNG sesuai ukuran pilihan (#size) sebagai Blob. Blob dipakai (bukan data URL) agar unduhan besar tidak gagal */
-function outBlob(){
-  const v=$('#size').value;if(v==='0')return new Promise(r=>cv.toBlob(r,'image/png'));
-  let[tw,th]=v.split('x').map(Number);if((cv.width>cv.height)!==(tw>th))[tw,th]=[th,tw];
+async function outBlob(){
+  const source=window.resultCanvas||cv;
+  const v=$('#size').value;if(v==='0'){const b=await canvasBlob(source,'image/png');if(b)return b;try{return dataUrlBlob(source.toDataURL('image/png'))}catch(e){return null}}
+  let[tw,th]=v.split('x').map(Number);if((source.width>source.height)!==(tw>th))[tw,th]=[th,tw];
   const c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  if(LAY[LK()].tpl){g.fillStyle='#fff';g.fillRect(0,0,tw,th)}else back(g,curFr(),tw,th);
-  const m=Math.round(Math.min(tw,th)*.03),s=Math.min((tw-2*m)/cv.width,(th-2*m)/cv.height),dw=cv.width*s,dh=cv.height*s;
-  g.drawImage(cv,(tw-dw)/2,(th-dh)/2,dw,dh);return new Promise(r=>c.toBlob(r,'image/png'));
+  if(source===cv){if(LAY[LK()].tpl){g.fillStyle='#fff';g.fillRect(0,0,tw,th)}else back(g,curFr(),tw,th)}
+  const m=Math.round(Math.min(tw,th)*.03),s=Math.min((tw-2*m)/source.width,(th-2*m)/source.height),dw=source.width*s,dh=source.height*s;
+  g.drawImage(source,(tw-dw)/2,(th-dh)/2,dw,dh);const b=await canvasBlob(c,'image/png');if(b)return b;try{return dataUrlBlob(c.toDataURL('image/png'))}catch(e){return null}
 }
 const dl=(u,n)=>{const url=typeof u==='string'?u:URL.createObjectURL(u);const a=document.createElement('a');a.href=url;a.download=n;document.body.appendChild(a);a.click();a.remove();if(typeof u!=='string')setTimeout(()=>URL.revokeObjectURL(url),8000)};
 $('#btnSave').onclick=gate(async()=>{try{const b=await outBlob();if(!b)throw new Error('kosong');dl(b,'twinkle-cam-'+$('#size').value+'.png')}catch(e){console.error(e);toast('Gagal membuat file PNG. Coba ukuran lain atau muat ulang halaman');return false}});
 $('#btnGif').onclick=gate(()=>gifUrl?dl(gifUrl,'twinkle-live-photo.gif'):false);
 $('#btnShare').onclick=gate(async()=>{try{
-  const b=await outBlob(),f=new File([b],'twinkle-cam.png',{type:'image/png'});
+  const b=await outBlob();if(!b)throw new Error('Foto PNG tidak bisa disiapkan.');const f=new File([b],'twinkle-cam.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Twinkle Cam'});
   else{toast('Perangkat ini belum mendukung bagikan langsung. Pakai tombol Unduh ya');return false}
 }catch(e){return false}});
@@ -732,8 +809,9 @@ async function saveAlbum(){
   try{
     if(!gifBlob)toast('Menunggu live photo selesai…');
     await jobP;
-    const pb=await new Promise(r=>cv.toBlob(r,'image/png')),t=document.createElement('canvas');
-    t.width=200;t.height=Math.round(200*cv.height/cv.width);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
+    const source=window.resultCanvas||cv;
+    const pb=await canvasBlob(source,'image/png')||dataUrlBlob(source.toDataURL('image/png'));if(!pb)throw new Error('Foto PNG tidak bisa disiapkan.');const t=document.createElement('canvas');
+    t.width=200;t.height=Math.round(200*source.height/source.width);t.getContext('2d').drawImage(source,0,0,t.width,t.height);
     const f=FR[S.fr];
     const kodeLayout=(!S.custom&&f&&f.ti)?({1:'p1',2:'s2',3:'s3',4:'s4'}[f.n]||'s4'):S.lay;
     const kodeTemplate=(!S.custom&&f)?f.id:null;

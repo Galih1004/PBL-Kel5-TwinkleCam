@@ -557,5 +557,3 @@ CREATE INDEX IF NOT EXISTS idx_pengguna_token_verifikasi ON pengguna (token_veri
 
 ALTER TABLE pengguna ADD COLUMN IF NOT EXISTS no_hp VARCHAR(25) NULL;
 ALTER TABLE pengguna ALTER COLUMN url_foto TYPE TEXT;
-
-
