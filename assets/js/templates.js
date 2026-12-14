@@ -27,7 +27,7 @@ const SIZES = [
 ];
 /* rev19c: chip "Favorit" (tidak ikut hitungan "Semua" agar tidak dobel). Isi: template gambar + bingkai pilihan */
 const FAV_IMG = ["monkey-pose-gelap-4x1", "monkey-pose-terang-4x1"];
-const FAV_PLAIN = ["fi-denim-bintang", "fi-denim-galaxy", "fi-gingham-merah", "fi-beludru-merah", "fi-garis-biru", "fi-rajut-krem", "fi-kayu-bintang"];
+const FAV_PLAIN = ["fi-denim-bintang", "fi-gingham-merah", "fi-beludru-merah", "fi-garis-biru", "fi-rajut-krem", "fi-kayu-bintang"];
 const sizeLabel = (k) => (k === "l4c" ? "Life4Cuts" : String(k).replace("x", "×"));
 const imgFor = (k) =>
     IMG.filter((t) => (k === "all" ? true : window.tsizeOf(t) === k));
@@ -39,7 +39,7 @@ const countFor = (k) => (k === "all" ? REAL.reduce((a, [z]) => a + countOne(z), 
 /* kartu satu ukuran (template gambar + bingkai polos) */
 const favCards = () => [
     ...FAV_IMG.map((id) => IMG.find((t) => t.id === id)).filter(Boolean).map(cardImg),
-    ...FAV_PLAIN.map((id) => PLAIN.find((f) => f.id === id)).filter(Boolean).map((f) => cardPlain(f, "2x2", true)),
+    ...FAV_PLAIN.map((id) => PLAIN.find((f) => f.id === id)).filter(Boolean).map((f) => cardPlain(f, "4x2", true)),
 ];
 const cardsOf = (k) => (GRID[k] ? [...imgFor(k).map(cardImg), ...plainFor(k).map((f) => cardPlain(f, k))] : imgFor(k).map(cardImg));
 
@@ -142,7 +142,7 @@ grid.addEventListener("click", (e) => {
         text: `Bingkai · Ukuran ${size.replace("x", "×")} · ${g.n} foto`,
         actions: [
             ...(btn.dataset.fav && f.sizes
-                ? f.sizes.map((z) => ({ label: `Pakai di ${z.replace("x", "×")}`, href: `photobooth.php?template=${f.id}&grid=${GRID[z].lay}`, variant: z === "2x2" ? "cta" : undefined }))
+                ? f.sizes.map((z) => ({ label: `Pakai di ${z.replace("x", "×")}`, href: `photobooth.php?template=${f.id}&grid=${GRID[z].lay}`, variant: z === "4x2" ? "cta" : undefined }))
                 : [{ label: "Pakai template", href: `photobooth.php?template=${f.id}&grid=${g.lay}`, variant: "cta" }]),
             { label: "Tutup" },
         ],
