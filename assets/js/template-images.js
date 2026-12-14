@@ -13,6 +13,7 @@
    Cek dengan: python3 tools/cek_template.py   (peringatan juga muncul di Console browser bila ada yang beda)
    ========================================================= */
 /* rev19: ditambah 5 template baru per kelas strip (2x1, 3x1, 4x1). Jendela foto dipotong persis (tanpa garis/bayangan di tepi foto). */
+/* rev19b: +20 template per kelas strip bergaya Retro, Vintage, Minimal, Modern (cat = nama gaya). */
 /* rev15: template PORTRAIT/persegi (jendela foto lebih tinggi dari lebar) dihapus karena tidak cocok dengan kamera landscape. Hanya template dengan jendela landscape (rasio >= 1,2) yang dipakai. */
 window.TIMG = [
  {
@@ -272,6 +273,666 @@ window.TIMG = [
   "c1": "#c8283a",
   "c2": "#b21f31",
   "ink": "#fff1d6",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-groovy-sunset-2x1",
+  "name": "Retro Groovy Sunset",
+  "cat": "retro",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-groovy-sunset-2x1.webp",
+  "bg": "retro-groovy-sunset-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f6e3c0",
+  "c2": "#f2a541",
+  "ink": "#7a2a14",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-disco-ball-2x1",
+  "name": "Retro Disco Ball",
+  "cat": "retro",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-disco-ball-2x1.webp",
+  "bg": "retro-disco-ball-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#2a1245",
+  "c2": "#6a1f86",
+  "ink": "#ff9bf0",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-soda-diner-2x1",
+  "name": "Retro Soda Diner",
+  "cat": "retro",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-soda-diner-2x1.webp",
+  "bg": "retro-soda-diner-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f7fbf8",
+  "c2": "#a6e0d3",
+  "ink": "#d6283a",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-memphis-80s-2x1",
+  "name": "Retro Memphis 80s",
+  "cat": "retro",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-memphis-80s-2x1.webp",
+  "bg": "retro-memphis-80s-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#fff8ec",
+  "c2": "#ffe9b8",
+  "ink": "#2b2d42",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "retro-smiley-daze-2x1",
+  "name": "Retro Smiley Daze",
+  "cat": "retro",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "retro-smiley-daze-2x1.webp",
+  "bg": "retro-smiley-daze-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#ffe033",
+  "c2": "#ffc400",
+  "ink": "#1f1300",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "vintage-sepia-paper-2x1",
+  "name": "Vintage Sepia Paper",
+  "cat": "vintage",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "vintage-sepia-paper-2x1.webp",
+  "bg": "vintage-sepia-paper-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#e6d3a8",
+  "c2": "#d8c293",
+  "ink": "#5a3a1c",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "vintage-rose-parlour-2x1",
+  "name": "Vintage Rose Parlour",
+  "cat": "vintage",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "vintage-rose-parlour-2x1.webp",
+  "bg": "vintage-rose-parlour-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#ecd2cd",
+  "c2": "#e0bbb5",
+  "ink": "#8a3b47",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "vintage-old-postcard-2x1",
+  "name": "Vintage Old Postcard",
+  "cat": "vintage",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "vintage-old-postcard-2x1.webp",
+  "bg": "vintage-old-postcard-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f1e5ca",
+  "c2": "#ead9b6",
+  "ink": "#2b3a67",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "vintage-botanical-green-2x1",
+  "name": "Vintage Botanical Green",
+  "cat": "vintage",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "vintage-botanical-green-2x1.webp",
+  "bg": "vintage-botanical-green-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#2d4636",
+  "c2": "#223528",
+  "ink": "#e9dcb5",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "vintage-tea-time-2x1",
+  "name": "Vintage Tea Time",
+  "cat": "vintage",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "vintage-tea-time-2x1.webp",
+  "bg": "vintage-tea-time-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f2efe6",
+  "c2": "#c9d6e0",
+  "ink": "#3d5a78",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "minimal-pure-white-2x1",
+  "name": "Minimal Pure White",
+  "cat": "minimal",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "minimal-pure-white-2x1.webp",
+  "bg": "minimal-pure-white-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#fbfbfa",
+  "c2": "#f0f0ee",
+  "ink": "#222222",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "minimal-warm-greige-2x1",
+  "name": "Minimal Warm Greige",
+  "cat": "minimal",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "minimal-warm-greige-2x1.webp",
+  "bg": "minimal-warm-greige-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#e6dfd4",
+  "c2": "#ddd5c8",
+  "ink": "#5d5347",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "minimal-sage-calm-2x1",
+  "name": "Minimal Sage Calm",
+  "cat": "minimal",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "minimal-sage-calm-2x1.webp",
+  "bg": "minimal-sage-calm-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#d3dccd",
+  "c2": "#c8d3c1",
+  "ink": "#3f5441",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "minimal-soft-blush-2x1",
+  "name": "Minimal Soft Blush",
+  "cat": "minimal",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "minimal-soft-blush-2x1.webp",
+  "bg": "minimal-soft-blush-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f4e1de",
+  "c2": "#eed3cf",
+  "ink": "#9a565b",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "minimal-mono-black-2x1",
+  "name": "Minimal Mono Black",
+  "cat": "minimal",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "minimal-mono-black-2x1.webp",
+  "bg": "minimal-mono-black-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#151515",
+  "c2": "#0d0d0d",
+  "ink": "#f0f0f0",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "modern-aurora-gradient-2x1",
+  "name": "Modern Aurora Gradient",
+  "cat": "modern",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "modern-aurora-gradient-2x1.webp",
+  "bg": "modern-aurora-gradient-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#0e1030",
+  "c2": "#3a2a8a",
+  "ink": "#ffffff",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "modern-color-block-2x1",
+  "name": "Modern Color Block",
+  "cat": "modern",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "modern-color-block-2x1.webp",
+  "bg": "modern-color-block-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#3b5bff",
+  "c2": "#ffe14d",
+  "ink": "#111111",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "modern-glass-lilac-2x1",
+  "name": "Modern Glass Lilac",
+  "cat": "modern",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "modern-glass-lilac-2x1.webp",
+  "bg": "modern-glass-lilac-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#f1ecff",
+  "c2": "#e0d6ff",
+  "ink": "#4a3b8f",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "modern-cyber-mint-2x1",
+  "name": "Modern Cyber Mint",
+  "cat": "modern",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "modern-cyber-mint-2x1.webp",
+  "bg": "modern-cyber-mint-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#06201f",
+  "c2": "#0b3a36",
+  "ink": "#7dffe0",
+  "ins": [
+   0.0752,
+   0.1075,
+   0.0752,
+   0.1475
+  ]
+ },
+ {
+  "id": "modern-sunrise-duotone-2x1",
+  "name": "Modern Sunrise Duotone",
+  "cat": "modern",
+  "n": 2,
+  "w": 709,
+  "h": 1063,
+  "ov": "modern-sunrise-duotone-2x1.webp",
+  "bg": "modern-sunrise-duotone-2x1-bg.jpg",
+  "slots": [
+   [
+    0.0748,
+    0.1072,
+    0.8491,
+    0.3528
+   ],
+   [
+    0.0748,
+    0.5005,
+    0.8491,
+    0.3528
+   ]
+  ],
+  "c1": "#ff7a59",
+  "c2": "#ff5f8a",
+  "ink": "#ffffff",
   "ins": [
    0.0752,
    0.1075,
@@ -662,6 +1323,786 @@ window.TIMG = [
   "c1": "#fff2ee",
   "c2": "#ffd3dc",
   "ink": "#7a1d3a",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "retro-groovy-sunset-3x1",
+  "name": "Retro Groovy Sunset",
+  "cat": "retro",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "retro-groovy-sunset-3x1.webp",
+  "bg": "retro-groovy-sunset-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f6e3c0",
+  "c2": "#f2a541",
+  "ink": "#7a2a14",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "retro-disco-ball-3x1",
+  "name": "Retro Disco Ball",
+  "cat": "retro",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "retro-disco-ball-3x1.webp",
+  "bg": "retro-disco-ball-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#2a1245",
+  "c2": "#6a1f86",
+  "ink": "#ff9bf0",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "retro-soda-diner-3x1",
+  "name": "Retro Soda Diner",
+  "cat": "retro",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "retro-soda-diner-3x1.webp",
+  "bg": "retro-soda-diner-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f7fbf8",
+  "c2": "#a6e0d3",
+  "ink": "#d6283a",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "retro-memphis-80s-3x1",
+  "name": "Retro Memphis 80s",
+  "cat": "retro",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "retro-memphis-80s-3x1.webp",
+  "bg": "retro-memphis-80s-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#fff8ec",
+  "c2": "#ffe9b8",
+  "ink": "#2b2d42",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "retro-smiley-daze-3x1",
+  "name": "Retro Smiley Daze",
+  "cat": "retro",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "retro-smiley-daze-3x1.webp",
+  "bg": "retro-smiley-daze-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#ffe033",
+  "c2": "#ffc400",
+  "ink": "#1f1300",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "vintage-sepia-paper-3x1",
+  "name": "Vintage Sepia Paper",
+  "cat": "vintage",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "vintage-sepia-paper-3x1.webp",
+  "bg": "vintage-sepia-paper-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#e6d3a8",
+  "c2": "#d8c293",
+  "ink": "#5a3a1c",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "vintage-rose-parlour-3x1",
+  "name": "Vintage Rose Parlour",
+  "cat": "vintage",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "vintage-rose-parlour-3x1.webp",
+  "bg": "vintage-rose-parlour-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#ecd2cd",
+  "c2": "#e0bbb5",
+  "ink": "#8a3b47",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "vintage-old-postcard-3x1",
+  "name": "Vintage Old Postcard",
+  "cat": "vintage",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "vintage-old-postcard-3x1.webp",
+  "bg": "vintage-old-postcard-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f1e5ca",
+  "c2": "#ead9b6",
+  "ink": "#2b3a67",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "vintage-botanical-green-3x1",
+  "name": "Vintage Botanical Green",
+  "cat": "vintage",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "vintage-botanical-green-3x1.webp",
+  "bg": "vintage-botanical-green-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#2d4636",
+  "c2": "#223528",
+  "ink": "#e9dcb5",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "vintage-tea-time-3x1",
+  "name": "Vintage Tea Time",
+  "cat": "vintage",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "vintage-tea-time-3x1.webp",
+  "bg": "vintage-tea-time-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f2efe6",
+  "c2": "#c9d6e0",
+  "ink": "#3d5a78",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "minimal-pure-white-3x1",
+  "name": "Minimal Pure White",
+  "cat": "minimal",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "minimal-pure-white-3x1.webp",
+  "bg": "minimal-pure-white-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#fbfbfa",
+  "c2": "#f0f0ee",
+  "ink": "#222222",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "minimal-warm-greige-3x1",
+  "name": "Minimal Warm Greige",
+  "cat": "minimal",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "minimal-warm-greige-3x1.webp",
+  "bg": "minimal-warm-greige-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#e6dfd4",
+  "c2": "#ddd5c8",
+  "ink": "#5d5347",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "minimal-sage-calm-3x1",
+  "name": "Minimal Sage Calm",
+  "cat": "minimal",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "minimal-sage-calm-3x1.webp",
+  "bg": "minimal-sage-calm-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#d3dccd",
+  "c2": "#c8d3c1",
+  "ink": "#3f5441",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "minimal-soft-blush-3x1",
+  "name": "Minimal Soft Blush",
+  "cat": "minimal",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "minimal-soft-blush-3x1.webp",
+  "bg": "minimal-soft-blush-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f4e1de",
+  "c2": "#eed3cf",
+  "ink": "#9a565b",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "minimal-mono-black-3x1",
+  "name": "Minimal Mono Black",
+  "cat": "minimal",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "minimal-mono-black-3x1.webp",
+  "bg": "minimal-mono-black-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#151515",
+  "c2": "#0d0d0d",
+  "ink": "#f0f0f0",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "modern-aurora-gradient-3x1",
+  "name": "Modern Aurora Gradient",
+  "cat": "modern",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "modern-aurora-gradient-3x1.webp",
+  "bg": "modern-aurora-gradient-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#0e1030",
+  "c2": "#3a2a8a",
+  "ink": "#ffffff",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "modern-color-block-3x1",
+  "name": "Modern Color Block",
+  "cat": "modern",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "modern-color-block-3x1.webp",
+  "bg": "modern-color-block-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#3b5bff",
+  "c2": "#ffe14d",
+  "ink": "#111111",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "modern-glass-lilac-3x1",
+  "name": "Modern Glass Lilac",
+  "cat": "modern",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "modern-glass-lilac-3x1.webp",
+  "bg": "modern-glass-lilac-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#f1ecff",
+  "c2": "#e0d6ff",
+  "ink": "#4a3b8f",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "modern-cyber-mint-3x1",
+  "name": "Modern Cyber Mint",
+  "cat": "modern",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "modern-cyber-mint-3x1.webp",
+  "bg": "modern-cyber-mint-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#06201f",
+  "c2": "#0b3a36",
+  "ink": "#7dffe0",
+  "ins": [
+   0.0791,
+   0.085,
+   0.079,
+   0.085
+  ]
+ },
+ {
+  "id": "modern-sunrise-duotone-3x1",
+  "name": "Modern Sunrise Duotone",
+  "cat": "modern",
+  "n": 3,
+  "w": 800,
+  "h": 1484,
+  "ov": "modern-sunrise-duotone-3x1.webp",
+  "bg": "modern-sunrise-duotone-3x1-bg.jpg",
+  "slots": [
+   [
+    0.0788,
+    0.0849,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.3747,
+    0.8425,
+    0.25
+   ],
+   [
+    0.0788,
+    0.6651,
+    0.8425,
+    0.25
+   ]
+  ],
+  "c1": "#ff7a59",
+  "c2": "#ff5f8a",
+  "ink": "#ffffff",
   "ins": [
    0.0791,
    0.085,
@@ -1343,6 +2784,906 @@ window.TIMG = [
    0.0225,
    0.0338,
    0.5,
+   0.0919
+  ]
+ },
+ {
+  "id": "retro-groovy-sunset-4x1",
+  "name": "Retro Groovy Sunset",
+  "cat": "retro",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "retro-groovy-sunset-4x1.webp",
+  "bg": "retro-groovy-sunset-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f6e3c0",
+  "c2": "#f2a541",
+  "ink": "#7a2a14",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "retro-disco-ball-4x1",
+  "name": "Retro Disco Ball",
+  "cat": "retro",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "retro-disco-ball-4x1.webp",
+  "bg": "retro-disco-ball-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#2a1245",
+  "c2": "#6a1f86",
+  "ink": "#ff9bf0",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "retro-soda-diner-4x1",
+  "name": "Retro Soda Diner",
+  "cat": "retro",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "retro-soda-diner-4x1.webp",
+  "bg": "retro-soda-diner-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f7fbf8",
+  "c2": "#a6e0d3",
+  "ink": "#d6283a",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "retro-memphis-80s-4x1",
+  "name": "Retro Memphis 80s",
+  "cat": "retro",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "retro-memphis-80s-4x1.webp",
+  "bg": "retro-memphis-80s-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#fff8ec",
+  "c2": "#ffe9b8",
+  "ink": "#2b2d42",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "retro-smiley-daze-4x1",
+  "name": "Retro Smiley Daze",
+  "cat": "retro",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "retro-smiley-daze-4x1.webp",
+  "bg": "retro-smiley-daze-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#ffe033",
+  "c2": "#ffc400",
+  "ink": "#1f1300",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "vintage-sepia-paper-4x1",
+  "name": "Vintage Sepia Paper",
+  "cat": "vintage",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "vintage-sepia-paper-4x1.webp",
+  "bg": "vintage-sepia-paper-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#e6d3a8",
+  "c2": "#d8c293",
+  "ink": "#5a3a1c",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "vintage-rose-parlour-4x1",
+  "name": "Vintage Rose Parlour",
+  "cat": "vintage",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "vintage-rose-parlour-4x1.webp",
+  "bg": "vintage-rose-parlour-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#ecd2cd",
+  "c2": "#e0bbb5",
+  "ink": "#8a3b47",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "vintage-old-postcard-4x1",
+  "name": "Vintage Old Postcard",
+  "cat": "vintage",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "vintage-old-postcard-4x1.webp",
+  "bg": "vintage-old-postcard-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f1e5ca",
+  "c2": "#ead9b6",
+  "ink": "#2b3a67",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "vintage-botanical-green-4x1",
+  "name": "Vintage Botanical Green",
+  "cat": "vintage",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "vintage-botanical-green-4x1.webp",
+  "bg": "vintage-botanical-green-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#2d4636",
+  "c2": "#223528",
+  "ink": "#e9dcb5",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "vintage-tea-time-4x1",
+  "name": "Vintage Tea Time",
+  "cat": "vintage",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "vintage-tea-time-4x1.webp",
+  "bg": "vintage-tea-time-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f2efe6",
+  "c2": "#c9d6e0",
+  "ink": "#3d5a78",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "minimal-pure-white-4x1",
+  "name": "Minimal Pure White",
+  "cat": "minimal",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "minimal-pure-white-4x1.webp",
+  "bg": "minimal-pure-white-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#fbfbfa",
+  "c2": "#f0f0ee",
+  "ink": "#222222",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "minimal-warm-greige-4x1",
+  "name": "Minimal Warm Greige",
+  "cat": "minimal",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "minimal-warm-greige-4x1.webp",
+  "bg": "minimal-warm-greige-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#e6dfd4",
+  "c2": "#ddd5c8",
+  "ink": "#5d5347",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "minimal-sage-calm-4x1",
+  "name": "Minimal Sage Calm",
+  "cat": "minimal",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "minimal-sage-calm-4x1.webp",
+  "bg": "minimal-sage-calm-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#d3dccd",
+  "c2": "#c8d3c1",
+  "ink": "#3f5441",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "minimal-soft-blush-4x1",
+  "name": "Minimal Soft Blush",
+  "cat": "minimal",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "minimal-soft-blush-4x1.webp",
+  "bg": "minimal-soft-blush-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f4e1de",
+  "c2": "#eed3cf",
+  "ink": "#9a565b",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "minimal-mono-black-4x1",
+  "name": "Minimal Mono Black",
+  "cat": "minimal",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "minimal-mono-black-4x1.webp",
+  "bg": "minimal-mono-black-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#151515",
+  "c2": "#0d0d0d",
+  "ink": "#f0f0f0",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "modern-aurora-gradient-4x1",
+  "name": "Modern Aurora Gradient",
+  "cat": "modern",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "modern-aurora-gradient-4x1.webp",
+  "bg": "modern-aurora-gradient-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#0e1030",
+  "c2": "#3a2a8a",
+  "ink": "#ffffff",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "modern-color-block-4x1",
+  "name": "Modern Color Block",
+  "cat": "modern",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "modern-color-block-4x1.webp",
+  "bg": "modern-color-block-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#3b5bff",
+  "c2": "#ffe14d",
+  "ink": "#111111",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "modern-glass-lilac-4x1",
+  "name": "Modern Glass Lilac",
+  "cat": "modern",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "modern-glass-lilac-4x1.webp",
+  "bg": "modern-glass-lilac-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#f1ecff",
+  "c2": "#e0d6ff",
+  "ink": "#4a3b8f",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "modern-cyber-mint-4x1",
+  "name": "Modern Cyber Mint",
+  "cat": "modern",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "modern-cyber-mint-4x1.webp",
+  "bg": "modern-cyber-mint-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#06201f",
+  "c2": "#0b3a36",
+  "ink": "#7dffe0",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
+   0.0919
+  ]
+ },
+ {
+  "id": "modern-sunrise-duotone-4x1",
+  "name": "Modern Sunrise Duotone",
+  "cat": "modern",
+  "n": 4,
+  "w": 533,
+  "h": 1600,
+  "ov": "modern-sunrise-duotone-4x1.webp",
+  "bg": "modern-sunrise-duotone-4x1-bg.jpg",
+  "slots": [
+   [
+    0.045,
+    0.0319,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.2544,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.4775,
+    0.9118,
+    0.2087
+   ],
+   [
+    0.045,
+    0.7013,
+    0.9118,
+    0.2087
+   ]
+  ],
+  "c1": "#ff7a59",
+  "c2": "#ff5f8a",
+  "ink": "#ffffff",
+  "ins": [
+   0.0507,
+   0.0338,
+   0.0488,
    0.0919
   ]
  }
